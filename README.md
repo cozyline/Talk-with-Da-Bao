@@ -12,19 +12,22 @@ App luyện nói tiếng Anh lớp 6 cùng Siro, theo 12 bài của sách Tiến
 - **Mở app lớp 6:** https://cozyline.github.io/Talk-with-Da-Bao/lop6/
 - **Sửa bài học lớp 6:** file `lop6/lessons.txt`
 
-## Hội Tennis: app quản lý hội tennis (12–20 thành viên)
+## Tennis Group: app quản lý hội tennis
 
-Nằm trong thư mục `tennis/`. Mở: https://cozyline.github.io/Talk-with-Da-Bao/tennis/
+Nằm trong thư mục `tennis/`. Một file `tennis/index.html` chạy được ở hai nơi:
+- **Bản web và điện thoại** (giống Đá Bào): https://cozyline.github.io/Talk-with-Da-Bao/tennis/. Cài lên màn hình chính được. Dữ liệu chung lưu trên Firebase (miễn phí). Đăng nhập bằng Google hoặc email, chủ app cấp quyền ghi. Hướng dẫn bật Firebase: [`tennis/HUONG-DAN-FIREBASE.md`](tennis/HUONG-DAN-FIREBASE.md).
+- **Bản trên claude.ai**: https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz (phát hành lại `tennis/index.html` lên artifact).
 
-- **Thành viên:** họ tên, SĐT, trình độ NTRP, vai trò (chủ nhiệm/thủ quỹ), tạm nghỉ
-- **Lịch chơi:** thêm buổi, tạo lịch lặp hàng tuần, điểm danh, thống kê chuyên cần
-- **Chia cặp đánh đôi:** cân bằng theo trình độ hoặc ngẫu nhiên, theo số sân; người nghỉ lượt được ưu tiên lượt sau
-- **Xếp hạng:** ghi tỉ số từng trận, bảng điểm (thắng 3, thua 1)
-- **Quỹ:** đánh dấu đóng phí theo tháng, thu/chi khác, tiền sân tự trừ vào quỹ
-- **Gửi vào nhóm Zalo:** sao chép lịch, kết quả chia cặp, danh sách chưa đóng quỹ, báo cáo quỹ
-- Dữ liệu lưu trên máy của người dùng. Vào **Cài đặt** để tải bản sao lưu hoặc khôi phục từ file.
+Chức năng: thành viên, Ban điều hành, lịch chơi, chia cặp ngẫu nhiên, xếp hạng (thắng 3, hòa 1), hội phí và tiền banh, quỹ minh bạch, tournament, đơn gia nhập (khảo sát 12 kỹ thuật), nhắc phí qua Zalo, slide giới thiệu.
 
-**Bản dùng chung qua mạng:** `tennis/chung.html` (mã nguồn). Bản này chạy trên claude.ai, dữ liệu lưu chung cho cả hội: ai được mời cũng thấy và cập nhật ngay, tự bấm "Tôi tham gia" buổi chơi. Mở trực tiếp file trên GitHub Pages thì chỉ xem được giao diện, không lưu được.
+| File trong `tennis/` | Nội dung |
+|---|---|
+| `index.html` | App Tennis Group |
+| `firebase-config.js` | Cấu hình Firebase của hội (không phải mật khẩu) |
+| `firestore.rules` | Quy tắc bảo mật dữ liệu: dán vào Firebase Console |
+| `HUONG-DAN-FIREBASE.md` | Hướng dẫn bật bản web từng bước |
+| `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi cài lên điện thoại |
+| `ban-cu.html` | Bản cũ chỉ lưu trên máy (giữ lại để lấy dữ liệu cũ nếu cần) |
 
 ## Các file
 | File | Nội dung |
