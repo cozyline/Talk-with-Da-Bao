@@ -337,7 +337,9 @@ function delGuest(id){
 
 /* ============ GIAO DIỆN ============ */
 let tab = location.hash.slice(1) || "home";
-let fundMonth = thisMonth();
+let fundMonth = null;
+/* Tháng thu hội phí: không trước tháng bắt đầu của hội (club.start, VD 2027-01) */
+const feeMonth = () => { const st = S.club.start || ""; return thisMonth() < st ? st : thisMonth(); };
 function go(t){ tab=t; history.replaceState(null,"","#"+t); render(); window.scrollTo(0,0); }
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
 
@@ -352,7 +354,7 @@ function render(){
 }
 
 function home(){
-  const f = fundTotals(), act = active(), up = unpaid(thisMonth());
+  const f = fundTotals(), act = active(), up = unpaid(feeMonth());
   const next = S.sessions.filter(s=>s.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
   const st = standings().slice(0,3);
   if(!S.members.length) return `
@@ -367,7 +369,7 @@ function home(){
   <div class="grid">
     <div class="stat"><small>Thành viên</small><b>${act.length}</b></div>
     <div class="stat"><small>Quỹ hiện có</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
-    <div class="stat"><small>Chưa đóng ${fmtMonth(thisMonth()).toLowerCase()}</small><b style="color:${up.length?"var(--warn)":"var(--green)"}">${up.length}</b></div>
+    <div class="stat"><small>Chưa đóng ${fmtMonth(feeMonth()).toLowerCase()}</small><b style="color:${up.length?"var(--warn)":"var(--green)"}">${up.length}</b></div>
     <div class="stat"><small>Trận đã ghi</small><b>${S.matches.length}</b></div>
   </div>
   <div class="card">
@@ -378,7 +380,7 @@ function home(){
       <button class="btn sm sec" onclick="copy(sessionText('${next.id}'))">Gửi lịch vào nhóm</button></div>`
       : `<div class="muted">Chưa có buổi nào. Thêm lịch để mọi người cùng biết.</div>`}
   </div>
-  ${up.length ? `<div class="card"><h2>💰 Chưa đóng quỹ ${fmtMonth(thisMonth()).toLowerCase()}<span class="sp"></span><button class="btn sm sec" onclick="copy(duesText('${thisMonth()}'))">Nhắc nhóm</button></h2>
+  ${up.length ? `<div class="card"><h2>💰 Chưa đóng quỹ ${fmtMonth(feeMonth()).toLowerCase()}<span class="sp"></span><button class="btn sm sec" onclick="copy(duesText('${feeMonth()}'))">Nhắc nhóm</button></h2>
     <div class="chips">${up.map(m=>`<span class="chip">${esc(m.name)}</span>`).join("")}</div></div>` : ""}
   <div class="card"><h2>🏆 Dẫn đầu bảng xếp hạng</h2>
     ${st.length ? st.map((r,i)=>`<div class="row"><div class="medal">${["🥇","🥈","🥉"][i]}</div><div class="main"><b>${esc(mname(r.id))}</b><small>${r.w} thắng · ${r.l} thua</small></div></div>`).join("")
@@ -504,6 +506,7 @@ function matches(){
 }
 
 function fund(){
+  if(!fundMonth) fundMonth = feeMonth();
   const f = fundTotals(), mo = fundMonth, paid = S.dues[mo] || {}, act = payers();
   const nPaid = act.filter(m=>paid[m.id]).length;
   const moves = [
@@ -539,7 +542,7 @@ function fund(){
 /* ============ DỰ TOÁN NĂM ============ */
 const DEF_BUD = {year:2027, members:14, perHour:400000, perCourt:true, courts:2, hours:2, days:[3,5], guests:6, guestFee:150000, balls:0, reserve:10};
 const bud = () => ({...DEF_BUD, guestFee:S.club.guestFee, ...(S.budget||{})});
-function budgetCalc(b, guestsOverride){
+function budgetCalc(b, guestsOverride, feeOverride){
   const g = guestsOverride ?? b.guests;
   const perSession = b.perHour * b.hours * (b.perCourt ? b.courts : 1);
   const months = Array.from({length:12}, (_,i) => {
@@ -550,15 +553,15 @@ function budgetCalc(b, guestsOverride){
   // Hội phí tự đủ tiền sân + dư reserve% mỗi nửa năm; tiền vãng lai KHÔNG dùng để giảm hội phí
   let need = 0;
   for(const h of [months.slice(0,6), months.slice(6)]) need = Math.max(need, h.reduce((a,x)=>a+x.court,0)*(1+b.reserve/100)/(b.members*6));
-  let fee = Math.ceil(need/10000)*10000;
+  let fee = feeOverride ?? Math.ceil(need/10000)*10000;
   const sim = f => { let op = 0, gp = 0, min = Infinity; const halves = [];
     const rows = months.map(x => { op += f*b.members - x.court; gp += x.guest; min = Math.min(min, op);
       const r = {...x, dues:f*b.members, op, gp};
       if(x.m===6 || x.m===12){ halves.push({surplus:op, guest:gp}); op = 0; gp = 0; } return r; });
     return {rows, min, halves}; };
-  let res = sim(fee); while(res.min < 0){ fee += 10000; res = sim(fee); }
+  let res = sim(fee); if(feeOverride == null) while(res.min < 0){ fee += 10000; res = sim(fee); }
   const tot = k => res.rows.reduce((a,x)=>a+x[k],0);
-  return {fee, perSession, rows:res.rows, halves:res.halves, sessions:tot("n"), court:tot("court"), guest:tot("guest"), dues:tot("dues")};
+  return {fee, min:res.min, perSession, rows:res.rows, halves:res.halves, sessions:tot("n"), court:tot("court"), guest:tot("guest"), dues:tot("dues")};
 }
 function budgetCard(){
   const b = bud(), r = budgetCalc(b);
@@ -572,7 +575,10 @@ function budgetCard(){
       <div class="stat"><small>Liên hoan 6 tháng đầu</small><b>${short(party(r.halves[0]))}</b><small>dư ${short(r.halves[0].surplus)} + VL ${short(r.halves[0].guest)}</small></div>
       <div class="stat"><small>Liên hoan 6 tháng cuối</small><b>${short(party(r.halves[1]))}</b><small>dư ${short(r.halves[1].surplus)} + VL ${short(r.halves[1].guest)}</small></div>
     </div>
-    ${r.fee!==S.club.fee?`<div class="toolbar"><button class="btn sm" onclick="applyFee(${r.fee})">Áp dụng ${money(r.fee)} làm hội phí</button><span class="muted" style="font-size:12px">Đang thu ${money(S.club.fee)}</span></div>`:`<div class="muted" style="font-size:12px;margin-bottom:8px">✓ Hội phí đang dùng đúng mức này.</div>`}
+    ${r.fee===S.club.fee ? `<div class="muted" style="font-size:12px;margin-bottom:8px">✓ Hội phí đang dùng đúng mức này.</div>` : (() => {
+      const a = budgetCalc(b, null, S.club.fee), cost = a.rows.reduce((x,y)=>x+y.court,0), pct = Math.round((a.dues/cost-1)*100);
+      return `<div class="banner" style="background:var(--okbg);color:var(--ink)">Hội đang thu <b>${money(S.club.fee)}</b>/người/tháng (đề xuất tối thiểu ${money(r.fee)}): hội phí dư khoảng <b>${pct}%</b> so với tiền sân${a.min<0?` – <b style="color:var(--warn)">quỹ sân có tháng bị âm</b>`:""}. Quỹ liên hoan & dự phòng ≈ <b>${short(party(a.halves[0]))}</b> (6 tháng đầu) và <b>${short(party(a.halves[1]))}</b> (6 tháng cuối).
+        <div style="margin-top:6px"><button class="btn sm sec" onclick="applyFee(${r.fee})">Đổi về ${money(r.fee)}</button></div></div>`; })()}
     <div class="scroll"><table><tr><th>Tháng</th><th class="n">Buổi</th><th class="n">Tiền sân</th><th class="n">Hội phí</th><th class="n">Quỹ sân</th><th class="n">Vãng lai cộng dồn</th></tr>
     ${r.rows.map(x=>`<tr><td>T${x.m}</td><td class="n">${x.n}</td><td class="n">${short(x.court)}</td><td class="n">${short(x.dues)}</td><td class="n"><b>${short(x.op)}</b></td><td class="n">${short(x.gp)}${x.m%6===0?" 🎉":""}</td></tr>`).join("")}
     <tr><th>Cả năm</th><th class="n">${r.sessions}</th><th class="n">${short(r.court)}</th><th class="n">${short(r.dues)}</th><th></th><th class="n">${short(r.guest)}</th></tr></table></div>
