@@ -99,6 +99,9 @@ header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
 .scroll{overflow-x:auto}
 .stat small+b+small{display:block}
 .court small.sum{margin-top:4px;font-weight:700;opacity:1;color:var(--ball)}
+details summary{cursor:pointer;list-style-position:inside}
+details table{margin-top:4px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 </style>
 </head>
@@ -210,6 +213,20 @@ const mname = id => { const m = mem(id); return m ? m.name + (m.s ? " (VL)" : ""
 const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
 const initials = n => n.trim().split(/\s+/).slice(-1)[0].slice(0,2).toUpperCase();
 const lvl = id => pts((mem(id)||{}).level) / 100;
+/* Bảng tham chiếu trình phong trào HCM – điểm tính theo tổng cặp đánh đôi */
+const TIERS = [
+  {to:560, range:"500 – 550", name:"Newbie / Cơ bản", short:"Cơ bản", desc:"Mới làm quen thi đấu game thực tế; FH và BH còn thiếu ổn định, chủ yếu đưa bóng qua lưới, giao bóng mới dừng ở mức vào ô an toàn."},
+  {to:610, range:"570 – 600", name:"Phong trào sơ cấp", note:"Nữ đồng trình phổ biến", short:"Sơ cấp", desc:"Bắt đầu giữ nhịp rally bền hơn ở cuối sân; biết đánh đôi cơ bản (đứng lưới/đáy sân) nhưng dễ tự đánh hỏng khi bị ép tốc độ."},
+  {to:660, range:"620 – 650", name:"Phong trào trung bình", note:"Nam đồng trình phổ biến", short:"Trung bình", desc:"FH ổn định, chủ động điều bóng về hai góc; BH cắt hoặc hai tay có điểm rơi, bắt volley cơ bản, giữ game giao bóng tương đối tốt."},
+  {to:705, range:"670 – 700", name:"Phong trào khá", short:"Khá", desc:"Bộ chân linh hoạt, đánh có lực và topspin rõ rệt; giao bóng 1 có uy lực, biết ép điểm yếu, phối hợp cắt lưới và lốp bóng chiến thuật."},
+  {to:Infinity, range:"710 – 750+", name:"Phong trào cứng / Bán chuyên", short:"Cứng", desc:"Kỹ thuật toàn diện cuối sân lẫn trên lưới; xử lý tốt bóng khó, chịu nhiệt ở điểm quyết định, có thành tích cao tại giải phong trào lớn."}
+];
+const tierOf = pair => TIERS.find(t => pair <= t.to);
+const tierTable = () => `<details class="card"><summary><b>Bảng tham chiếu điểm trình</b> <span class="muted" style="font-size:13px">· theo tổng cặp đánh đôi</span></summary>
+  <div class="muted" style="font-size:12px;margin:8px 0">Trình của mỗi người ≈ một nửa mốc cặp (cặp 650 ≈ hai người 325). Khi chia trận, app cộng trình hai người để ra trình cặp.</div>
+  <table class="stack"><thead><tr><th>Mốc cặp</th><th>Mỗi người</th><th>Nhóm trình độ</th><th>Kỹ năng thực chiến</th></tr></thead><tbody>
+  ${TIERS.map(t=>{ const [a,b] = t.range.split("–").map(x=>parseInt(x)); return `<tr><td style="white-space:nowrap"><b>${t.range}</b></td><td style="white-space:nowrap">~${Math.round(a/2)}–${Math.round(b/2)}${t.range.includes("+")?"+":""}</td><td>${t.name}${t.note?`<br><small class="muted">${t.note}</small>`:""}</td><td style="font-size:13px">${t.desc}</td></tr>`}).join("")}
+  </tbody></table></details>`;
 const lvTxt = id => String(pts((mem(id)||{}).level));
 const teamPts = ids => ids.reduce((a,id)=>a+pts((mem(id)||{}).level),0);
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),1800); }
@@ -296,7 +313,7 @@ function guestsDlg(sid){
   openDlg(`<h3>Vãng lai · ${fmtDate(s.date)}</h3>
     <div class="muted" style="font-size:13px">${s.attendees.length} thành viên đăng ký · ${gs.length} vãng lai · <b>còn ${Math.max(0,left)} chỗ</b> (tối đa ${S.club.cap} người). Phí vãng lai ${money(S.club.guestFee)}/buổi, đánh dấu đã đóng thì tự cộng vào quỹ.</div>
     <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">trình ${pts(g.level)}</small></span>${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
-    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${LEVELS.map(l=>`<option ${l==="300"?"selected":""}>${l}</option>`).join("")}</select></div>
+    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${LEVELS.map(l=>`<option value="${l}" ${l==="300"?"selected":""}>${l} · ${tierOf(2*l).short}</option>`).join("")}</select></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Xong</button><button class="btn" value="ok">+ Thêm</button></div>`,
   fd => {
     const name = fd.get("gname").trim(); if(!name){ toast("Nhập tên người vãng lai"); return false; }
@@ -372,12 +389,13 @@ function members(){
   const all = S.members.slice().sort((a,b)=>(b.active!==false)-(a.active!==false) || a.name.localeCompare(b.name,"vi"));
   const n = active().length;
   return `<h2>Thành viên <span class="tag">${n} đang sinh hoạt</span><span class="sp"></span><button class="btn sm" onclick="editMember()">+ Thêm</button></h2>
+  ${tierTable()}
   ${n>20?`<div class="card muted" style="font-size:13px">Hội đang có hơn 20 thành viên – nhớ cân nhắc thêm sân hoặc chia ca.</div>`:""}
   <div class="card">${all.length ? all.map(m=>`
     <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
       <div class="av">${esc(initials(m.name))}</div>
       <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}</b><small>${esc(m.phone||"Chưa có SĐT")}</small></div>
-      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`<span class="tag">Trình ${pts(m.level)}</span>`}
+      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`<span class="tag">${pts(m.level)} · ${tierOf(2*pts(m.level)).short}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
 }
 
@@ -438,8 +456,8 @@ function pair(){
   ${plan.map((r,ri)=>`<h2 style="font-size:15px;margin-top:16px">Lượt ${ri+1}</h2>
     ${r.games.map((g,i)=>{ const mt = g.m && S.matches.find(x=>x.id===g.m);
       return `<div class="court"><div class="n">Sân ${i+1} · ${g.a.length===1?"đánh đơn":"đánh đôi"}</div><div class="t">
-      <div>${g.a.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.a.length>1?`<small class="sum">Cặp ${teamPts(g.a)}</small>`:""}</div><span class="vs">VS</span>
-      <div>${g.b.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.b.length>1?`<small class="sum">Cặp ${teamPts(g.b)}</small>`:""}</div></div>
+      <div>${g.a.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.a.length>1?`<small class="sum">Cặp ${teamPts(g.a)} · ${tierOf(teamPts(g.a)).short}</small>`:""}</div><span class="vs">VS</span>
+      <div>${g.b.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.b.length>1?`<small class="sum">Cặp ${teamPts(g.b)} · ${tierOf(teamPts(g.b)).short}</small>`:""}</div></div>
       <div style="text-align:center;margin-top:8px;position:relative"><button class="btn sm" style="background:var(--ball);color:#1f5f3f" onclick="scoreGame(${ri},${i})">${mt?`✓ ${mt.sa}–${mt.sb}`:"Ghi tỉ số"}</button></div></div>`}).join("")}
     ${r.rest.length?`<div class="muted" style="font-size:13px;margin:-2px 0 8px">Nghỉ: ${r.rest.map(id=>esc(mname(id))).join(", ")}</div>`:""}`).join("")}`;
 }
@@ -638,10 +656,10 @@ function editMember(id){
   openDlg(`<h3>${id?"Sửa":"Thêm"} thành viên</h3>
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
-    <div><label>Trình (điểm)</label><select name="level">${LEVELS.map(l=>`<option ${+l===pts(m.level)?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div><label>Trình (điểm)</label><select name="level">${LEVELS.map(l=>`<option value="${l}" ${+l===pts(m.level)?"selected":""}>${l} · ${tierOf(2*l).short}</option>`).join("")}</select></div></div>
     <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Trình phong trào: 250 mới chơi · 300–350 phong trào · 400+ khá/giỏi (tương đương NTRP × 100). Dùng để chia cặp cân bằng; khi chia trận app hiện tổng trình mỗi cặp, như giải 650.</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Trình cá nhân ≈ nửa mốc cặp: 275 cơ bản · 300 sơ cấp · 325 trung bình · 350 khá · 355+ cứng. Xem bảng tham chiếu ở đầu trang Thành viên.</div>
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
     const d = {name:fd.get("name").trim(), phone:fd.get("phone").trim(), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1"};
