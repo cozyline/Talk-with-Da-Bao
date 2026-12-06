@@ -94,10 +94,11 @@ dialog .list{max-height:42vh;overflow:auto;border:1px solid var(--line);border-r
 header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
 .me{font-size:13px;color:var(--muted);margin:-4px 0 10px}.me a{color:var(--green)}
 .banner{background:var(--nobg);color:var(--warn);border-radius:var(--r);padding:10px 12px;font-size:14px;margin-bottom:12px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin-top:4px}
 .chip small{opacity:.7;font-size:11px}
 .scroll{overflow-x:auto}
 .stat small+b+small{display:block}
+.court small.sum{margin-top:4px;font-weight:700;opacity:1;color:var(--ball)}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 </style>
 </head>
@@ -124,7 +125,9 @@ header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
 <script>
 "use strict";
 /* ============ DỮ LIỆU DÙNG CHUNG (db) ============ */
-const LEVELS = ["2.5","3.0","3.5","4.0","4.5","5.0"];
+const LEVELS = ["200","225","250","275","300","325","350","375","400","425","450","500"];
+/* Thang trình phong trào (điểm trăm). Dữ liệu cũ dạng NTRP 3.0 được hiểu là 300. */
+const pts = v => { const n = parseFloat(v || "300"); return Math.round(n < 10 ? n*100 : n); };
 const DEF_CLUB = {name:"Hội Tennis", fee:200000, guestFee:150000, cap:20, courts:2, place:""};
 const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests"];
 const C = {club:{}, budget:null, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
@@ -206,7 +209,9 @@ const mem = id => S.members.find(m => m.id === id) || S.guests.find(g => g.id ==
 const mname = id => { const m = mem(id); return m ? m.name + (m.s ? " (VL)" : "") : "(đã xoá)"; };
 const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
 const initials = n => n.trim().split(/\s+/).slice(-1)[0].slice(0,2).toUpperCase();
-const lvl = id => parseFloat((mem(id)||{}).level || "3.0");
+const lvl = id => pts((mem(id)||{}).level) / 100;
+const lvTxt = id => String(pts((mem(id)||{}).level));
+const teamPts = ids => ids.reduce((a,id)=>a+pts((mem(id)||{}).level),0);
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),1800); }
 async function copy(text){
   try{ await navigator.clipboard.writeText(text); toast("Đã sao chép – dán vào nhóm Zalo nhé"); }
@@ -290,8 +295,8 @@ function guestsDlg(sid){
   const gs = s.guests, left = slotsLeft(s);
   openDlg(`<h3>Vãng lai · ${fmtDate(s.date)}</h3>
     <div class="muted" style="font-size:13px">${s.attendees.length} thành viên đăng ký · ${gs.length} vãng lai · <b>còn ${Math.max(0,left)} chỗ</b> (tối đa ${S.club.cap} người). Phí vãng lai ${money(S.club.guestFee)}/buổi, đánh dấu đã đóng thì tự cộng vào quỹ.</div>
-    <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">${esc(g.level||"3.0")}</small></span>${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
-    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${LEVELS.map(l=>`<option ${l==="3.0"?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">trình ${pts(g.level)}</small></span>${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
+    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${LEVELS.map(l=>`<option ${l==="300"?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Xong</button><button class="btn" value="ok">+ Thêm</button></div>`,
   fd => {
     const name = fd.get("gname").trim(); if(!name){ toast("Nhập tên người vãng lai"); return false; }
@@ -372,7 +377,7 @@ function members(){
     <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
       <div class="av">${esc(initials(m.name))}</div>
       <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}</b><small>${esc(m.phone||"Chưa có SĐT")}</small></div>
-      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`<span class="tag">NTRP ${esc(m.level||"3.0")}</span>`}
+      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`<span class="tag">Trình ${pts(m.level)}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
 }
 
@@ -433,8 +438,8 @@ function pair(){
   ${plan.map((r,ri)=>`<h2 style="font-size:15px;margin-top:16px">Lượt ${ri+1}</h2>
     ${r.games.map((g,i)=>{ const mt = g.m && S.matches.find(x=>x.id===g.m);
       return `<div class="court"><div class="n">Sân ${i+1} · ${g.a.length===1?"đánh đơn":"đánh đôi"}</div><div class="t">
-      <div>${g.a.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div><span class="vs">VS</span>
-      <div>${g.b.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div></div>
+      <div>${g.a.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.a.length>1?`<small class="sum">Cặp ${teamPts(g.a)}</small>`:""}</div><span class="vs">VS</span>
+      <div>${g.b.map(id=>`${esc(mname(id))}<small>${lvTxt(id)}</small>`).join("")}${g.b.length>1?`<small class="sum">Cặp ${teamPts(g.b)}</small>`:""}</div></div>
       <div style="text-align:center;margin-top:8px;position:relative"><button class="btn sm" style="background:var(--ball);color:#1f5f3f" onclick="scoreGame(${ri},${i})">${mt?`✓ ${mt.sa}–${mt.sb}`:"Ghi tỉ số"}</button></div></div>`}).join("")}
     ${r.rest.length?`<div class="muted" style="font-size:13px;margin:-2px 0 8px">Nghỉ: ${r.rest.map(id=>esc(mname(id))).join(", ")}</div>`:""}`).join("")}`;
 }
@@ -452,7 +457,7 @@ function doPair(){
 }
 function pairText(){
   return `🎾 ${S.club.name} – chia trận ${fmtDate(today())}\n` + pairState.plan.map((r,ri)=>`\nLượt ${ri+1}:\n` +
-    r.games.map((g,i)=>`  Sân ${i+1}: ${g.a.map(mname).join(" & ")}  vs  ${g.b.map(mname).join(" & ")}`).join("\n") +
+    r.games.map((g,i)=>`  Sân ${i+1}: ${g.a.map(mname).join(" & ")} (${teamPts(g.a)})  vs  ${g.b.map(mname).join(" & ")} (${teamPts(g.b)})`).join("\n") +
     (r.rest.length?`\n  Nghỉ: ${r.rest.map(mname).join(", ")}`:"")).join("");
 }
 function scoreGame(r, i){
@@ -629,14 +634,14 @@ cf.querySelector("form").onsubmit = e => { if(e.submitter && e.submitter.value==
 function delBtn(fn){ return `<button type="button" class="btn danger" style="margin-right:auto" onclick="ask('Xoá mục này? Mọi người trong hội sẽ không thấy nữa.',()=>{${fn};dlg.close()})">Xoá</button>`; }
 
 function editMember(id){
-  const m = id ? mem(id) : {name:"",phone:"",level:"3.0",role:"",active:true};
+  const m = id ? mem(id) : {name:"",phone:"",level:"300",role:"",active:true};
   openDlg(`<h3>${id?"Sửa":"Thêm"} thành viên</h3>
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
-    <div><label>Trình độ (NTRP)</label><select name="level">${LEVELS.map(l=>`<option ${l===m.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div><label>Trình (điểm)</label><select name="level">${LEVELS.map(l=>`<option ${+l===pts(m.level)?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">NTRP: 2.5 mới chơi · 3.0–3.5 phong trào · 4.0+ khá/giỏi. Dùng để chia cặp cân bằng.</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Trình phong trào: 250 mới chơi · 300–350 phong trào · 400+ khá/giỏi (tương đương NTRP × 100). Dùng để chia cặp cân bằng; khi chia trận app hiện tổng trình mỗi cặp, như giải 650.</div>
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
     const d = {name:fd.get("name").trim(), phone:fd.get("phone").trim(), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1"};
