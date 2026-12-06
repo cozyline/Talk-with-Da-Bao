@@ -38,6 +38,7 @@ window.onerror=function(msg,src,line,col){
 --card:var(--ld4);--me:var(--ld5);--line:var(--ld6)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+body{height:100vh;height:100dvh}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
@@ -143,6 +144,59 @@ textarea{width:100%;height:50vh;font:13px/1.45 ui-monospace,Menlo,monospace;bord
 .out:empty{display:none}
 .out{background:var(--bg);border-radius:12px;padding:8px 12px}
 #check{font-size:13px;color:var(--soft);white-space:pre-wrap;margin-top:8px}
+
+/* Màn hình thấp (iPhone 7/8/SE, Safari có thanh công cụ): thu gọn phần trên để chừa chỗ cho hội thoại */
+@media (max-height:700px){
+  header{padding-top:calc(4px + env(safe-area-inset-top))}
+  .top{gap:8px}
+  header #pip{width:44px;height:44px}
+  header .top h1{font-size:19px}
+  .top p{display:none}
+  .right{flex-direction:row;align-items:center;gap:8px}
+  .stars{font-size:15px;padding:2px 10px}
+  .parent{font-size:12px;min-height:32px}
+  .hill{height:10px}
+  .bar{padding-top:2px}
+  .nav{gap:6px;padding:2px 0 6px}
+  .nav .arrow{width:40px;min-height:44px;font-size:20px;border-radius:14px}
+  #pick{min-height:44px;padding:4px 10px;border-radius:14px}
+  #pick b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick>span:first-child{min-width:0;flex:1}
+  .prog{height:6px;margin-bottom:4px}
+  .wlabel{font-size:13px;min-height:26px;margin-bottom:2px}
+  .words{gap:6px;padding-bottom:6px}
+  .words .wc{width:auto;height:44px;min-height:44px;flex-direction:row;gap:6px;padding:4px 12px;border-radius:99px;border-width:2px;box-shadow:none}
+  .wc .pic{font-size:20px}
+  .wc .w{font-size:16px;margin:0;white-space:nowrap;overflow-wrap:normal}
+  .wc>*{flex:none}
+  .top h1,.parent{white-space:nowrap}
+  .top>div:nth-child(2){min-width:0}
+  .top h1{overflow:hidden;text-overflow:ellipsis}
+  .wc .m{font-size:12px;margin:0;white-space:nowrap}
+  .opts{gap:6px;padding-bottom:4px}
+  .tog{min-height:34px;font-size:13px;padding:0 10px}
+  .speed button{min-height:30px;font-size:13px;padding:0 8px}
+  main{padding:2px 10px 8px}
+  .msg{margin:6px 0}
+  .bub{padding:8px 12px}
+  .en{font-size:19px}
+  .vi{font-size:13px}
+  .say{margin-top:4px}
+  .say button{min-height:34px;font-size:13px;padding:0 10px}
+  .sugg{gap:6px;margin:6px 0 2px}
+  .sg .pick{min-height:44px;padding:6px 12px;font-size:17px;border-radius:14px}
+  .sg .ear{width:44px;min-height:44px;font-size:18px;border-radius:14px}
+  .dock{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  #mic{width:56px;height:56px}
+  #mic svg{width:24px;height:24px}
+  #txt{min-height:44px}
+  #send{min-height:44px;padding:0 14px}
+  .kbtip{font-size:13px;padding:6px 10px;margin-bottom:6px}
+  .card{padding:16px}
+  .card h2{font-size:22px}
+  .big{min-height:50px;font-size:20px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:430px){.top p{display:none}.parent{min-height:24px}.dd .lb{display:none}#pick b{font-size:17px}}
 @media(max-width:400px){.top h1{font-size:24px}#pip{width:64px;height:64px}.en{font-size:21px}.wc{width:100px;min-height:104px}}
