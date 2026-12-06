@@ -434,18 +434,26 @@ function react(q,alts){
 /* ---------- speaking ---------- */
 let voice=null,enVoices=[],talkId=0;
 const GOOD=/(enhanced|premium|natural|neural|samantha|ava|allison|susan|jenny|aria|google us english)/i;
+const ONLINE_V=v=>!v.localService||/online|google/i.test(v.name);
+function localVoice(){
+  const us=enVoices.filter(v=>/^en[-_]US/i.test(v.lang)&&!ONLINE_V(v)),en=enVoices.filter(v=>!ONLINE_V(v));
+  return us.find(v=>/samantha|zira|aria|jenny|ava|allison|susan/i.test(v.name))||us[0]||en[0]||null;
+}
 function pickVoice(){
   try{
     enVoices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-    const us=enVoices.filter(v=>/^en[-_]US/i.test(v.lang)),want=store.get("pipVoice");
-    voice=enVoices.find(v=>v.name===want)||us.find(v=>GOOD.test(v.name)&&/(enhanced|premium|natural|neural)/i.test(v.name))||us.find(v=>/samantha/i.test(v.name))||us.find(v=>GOOD.test(v.name))||us.find(v=>v.localService)||us[0]||enVoices[0]||null;
+    const off=navigator.onLine===false||store.get("pipLocalOnly")==="1";
+    const pool=off?enVoices.filter(v=>!ONLINE_V(v)):enVoices;
+    const us=pool.filter(v=>/^en[-_]US/i.test(v.lang)),want=store.get("pipVoice");
+    voice=pool.find(v=>v.name===want)||us.find(v=>GOOD.test(v.name)&&/(enhanced|premium|natural|neural)/i.test(v.name))||us.find(v=>/samantha/i.test(v.name))||us.find(v=>GOOD.test(v.name))||us.find(v=>v.localService)||us[0]||pool[0]||localVoice()||null;
     fillVoices();
   }catch(e){}
 }
+window.addEventListener("online",pickVoice);window.addEventListener("offline",pickVoice);
 function fillVoices(){
   const s=$("#vSel");if(!s)return;s.textContent="";
   if(!enVoices.length){s.append(new Option("Giọng mặc định của máy",""));return}
-  enVoices.forEach(v=>{const o=new Option(v.name+" ("+v.lang+")",v.name);o.selected=voice&&v.name===voice.name;s.append(o)});
+  enVoices.forEach(v=>{const o=new Option(v.name+" ("+v.lang+")"+(ONLINE_V(v)?" – cần Internet":""),v.name);o.selected=voice&&v.name===voice.name;s.append(o)});
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 /* đọc từng câu một, nghỉ giữa các câu cho bé kịp nghe.
@@ -456,7 +464,8 @@ let tts=null,useTts=!SS,keep=[],dog=0,warned=false;
 try{if(window.claude&&claude.use)claude.use("tts").then(x=>{if(x){tts=x;x.onState(({state})=>pip.classList.toggle("talk",state==="speaking"))}}).catch(()=>{})}catch(e){}
 function noSound(){
   if(warned)return;warned=true;
-  hint("Đá Bào chưa phát được tiếng. Hãy tăng âm lượng, gạt nút im lặng bên hông iPhone sang chế độ chuông, rồi bấm 🔊 Nghe lại. Vẫn không được: vào Phụ huynh › Kiểm tra âm thanh.");
+  hint(IOS?"Đá Bào chưa phát được tiếng. Hãy tăng âm lượng, gạt nút im lặng bên hông iPhone sang chế độ chuông, rồi bấm 🔊 Nghe lại. Vẫn không được: vào Phụ huynh › Kiểm tra âm thanh."
+    :"Đá Bào chưa phát được tiếng. Hãy kiểm tra loa/âm lượng của máy và tab trình duyệt không bị tắt tiếng, rồi bấm 🔊 Nghe lại. Vẫn không được: vào Phụ huynh › Kiểm tra âm thanh.");
 }
 function ttsSay(text,r){
   if(!tts){noSound();return}
@@ -488,12 +497,20 @@ document.addEventListener("keydown",unlockAudio,{capture:true,once:true});
 let plainVoice=false;
 function ssSay(parts,r,id,text,tryNo){
   tryNo=tryNo||0;
-  let started=false;keep=[];
-  const useV=voice&&!plainVoice&&tryNo===0;
+  let started=false,t0=0,silent=false;keep=[];
+  const v=tryNo===0?(plainVoice?localVoice():voice):localVoice();
   parts.forEach((s,i)=>{
-    const u=new SpeechSynthesisUtterance(s);u.lang=useV?voice.lang:"en-US";if(useV)u.voice=voice;u.rate=r;u.pitch=1.1;u.volume=1;
-    u.onstart=()=>{started=true;clearTimeout(dog);if(id===talkId)pip.classList.add("talk")};
-    u.onend=()=>{started=true;if(id===talkId&&i===parts.length-1)pip.classList.remove("talk")};
+    const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=r;u.pitch=1.1;u.volume=1;
+    u.onstart=()=>{started=true;if(!t0)t0=Date.now();clearTimeout(dog);if(id===talkId)pip.classList.add("talk")};
+    u.onend=()=>{
+      started=true;
+      /* "đọc xong" quá nhanh so với độ dài câu = giọng không phát ra tiếng (vd. giọng Online khi mất mạng) */
+      if(i===0&&t0&&s.length>=12&&Date.now()-t0<s.length*18/r&&tryNo===0&&!silent){
+        silent=true;
+        if(v&&ONLINE_V(v)){plainVoice=true;try{SS.cancel()}catch(e){}setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text,1)},150);return}
+      }
+      if(id===talkId&&i===parts.length-1)pip.classList.remove("talk");
+    };
     u.onerror=ev=>{if(id!==talkId)return;pip.classList.remove("talk");
       if(!started&&ev.error!=="interrupted"&&ev.error!=="canceled"){clearTimeout(dog);fail()}};
     keep.push(u);/* giữ tham chiếu để Safari không xóa câu giữa chừng */
@@ -502,14 +519,13 @@ function ssSay(parts,r,id,text,tryNo){
   try{SS.resume()}catch(e){}
   function fail(){
     if(id!==talkId)return;
-    if(tryNo===0&&useV){try{SS.cancel()}catch(e){}setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text,1)},150);return}
+    if(tryNo===0){plainVoice=true;try{SS.cancel()}catch(e){}setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text,1)},150);return}
     if(tts){useTts=true;ttsSay(text,r)}else noSound();
   }
   clearTimeout(dog);
   dog=setTimeout(()=>{
     if(id!==talkId||started)return;
     if(SS.speaking){started=true;return}/* Safari đôi khi không báo onstart dù vẫn đang đọc */
-    if(tryNo===0&&useV)plainVoice=true;
     fail();
   },3000);
 }
@@ -741,7 +757,7 @@ $("#eReset").onclick=async()=>{
 $("#eCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#ed").value);$("#check").textContent="Đã sao chép. Giờ dán vào lessons.txt trên GitHub."}catch(e){$("#ed").select();$("#check").textContent="Hãy bấm giữ vào ô chữ, chọn Chọn tất cả rồi Sao chép."}};
 $("#eStars").onclick=()=>{stars=0;addStar(0);$("#moreMsg").textContent="✓ Đã đặt lại số sao về 0."};
 $("#eDone").onclick=()=>{done={};store.del("pipDone");renderTopics();$("#moreMsg").textContent="✓ Đã xóa đánh dấu bài đã học."};
-$("#vSel").onchange=e=>{store.set("pipVoice",e.target.value);pickVoice()};
+$("#vSel").onchange=e=>{store.set("pipVoice",e.target.value);plainVoice=false;pickVoice()};
 /* cài thành app máy tính (chỉ có khi mở trong app Claude trên máy tính) */
 let inst=null;
 async function instCheck(){
@@ -778,16 +794,29 @@ $("#sTest").onclick=()=>{
   if(!SS){log("2. Máy này KHÔNG có giọng đọc (speechSynthesis). "+(tts?"Sẽ dùng giọng Claude.":"Hãy thử Safari/Chrome bản mới."));return}
   let vs=[];try{vs=SS.getVoices()}catch(e){}
   const en=vs.filter(v=>/^en/i.test(v.lang));
-  log("2. Số giọng: "+vs.length+" (tiếng Anh: "+en.length+"). Giọng đang chọn: "+(voice?voice.name+" "+voice.lang:"mặc định")+(plainVoice?" (đã chuyển sang giọng mặc định)":""));
-  setTimeout(()=>{
-    const u=new SpeechSynthesisUtterance("Hello! I am Dah Bow. Can you hear me?");u.lang="en-US";u.rate=0.9;u.volume=1;
-    const t0=Date.now();let st=false;
-    u.onstart=()=>{st=true;log("3. Giọng đọc: BẮT ĐẦU đọc sau "+(Date.now()-t0)+" ms.")};
-    u.onend=()=>log("4. Giọng đọc: đọc XONG. Máy đã đọc nhưng không nghe thấy = iPhone đang tắt tiếng trang web: gạt nút bên hông sang chế độ CHUÔNG (không có vạch cam), tăng âm lượng bằng nút bên hông.");
-    u.onerror=e=>log("3. Giọng đọc: LỖI \""+e.error+"\"");
+  log("2. Số giọng: "+vs.length+" (tiếng Anh: "+en.length+"). Giọng đang chọn: "+(voice?voice.name+" "+voice.lang:"mặc định")+(plainVoice?" – đã tự chuyển sang giọng có sẵn trong máy":""));
+  log("Internet: "+(navigator.onLine===false?"KHÔNG có mạng":"có mạng")+". Giọng có sẵn trong máy (không cần mạng): "+((localVoice()||{}).name||"không có"));
+  const testVoice=(v,label,next)=>{
+    const u=new SpeechSynthesisUtterance("Hello! I am Dah Bow. Can you hear me?");u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=0.9;u.volume=1;
+    let t0=0,done=false;
+    u.onstart=()=>{t0=Date.now()};
+    u.onend=()=>{done=true;const d=t0?Date.now()-t0:0;
+      log(label+": đọc xong sau "+d+" ms"+(d<700?" – QUÁ NHANH, giọng này không phát ra tiếng"+(v&&ONLINE_V(v)?" (giọng Online cần Internet)":""):" – bình thường"));
+      next&&setTimeout(next,400)};
+    u.onerror=e=>{done=true;log(label+": LỖI \""+e.error+"\"");next&&setTimeout(next,400)};
     keep=[u];SS.speak(u);
-    setTimeout(()=>{if(!st)log("3. Giọng đọc: sau 4 giây vẫn chưa bắt đầu (speaking="+SS.speaking+", pending="+SS.pending+"). Thử: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › English, tải một giọng.")},4000);
+    setTimeout(()=>{if(!t0&&!done){log(label+": sau 4 giây vẫn chưa đọc.");next&&next()}},4000);
+  };
+  setTimeout(()=>{
+    const lv=localVoice();
+    testVoice(voice,"3. Giọng đang chọn ("+(voice?voice.name:"mặc định")+")",
+      lv&&lv!==voice?()=>testVoice(lv,"4. Giọng có sẵn trong máy ("+lv.name+")",tail):tail);
   },900);
+  function tail(){
+    log(IOS?"Nếu máy đọc bình thường mà không nghe thấy: gạt nút bên hông iPhone sang chế độ CHUÔNG và tăng âm lượng."
+      :"Nếu máy đọc bình thường mà không nghe thấy: kiểm tra âm lượng Windows/Mac, loa hoặc tai nghe Bluetooth, và tab trình duyệt không bị tắt tiếng (chuột phải vào tab › Unmute site).");
+  }
+
 };
 $("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sInfo").textContent);$("#sCopy").textContent="Đã sao chép"}catch(e){}};
 $("#mHelp").onclick=()=>{$("#parentOv").hidden=true;kbFromMic=false;$("#kbOv").hidden=false};
