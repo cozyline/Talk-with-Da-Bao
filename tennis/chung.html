@@ -218,7 +218,9 @@ function fundTotals(){
   const otherOut = S.expenses.reduce((a,x)=>a+(+x.amount||0),0);
   return {duesIn, otherIn, courtOut, otherOut, balance: duesIn+otherIn-courtOut-otherOut};
 }
-const unpaid = mo => active().filter(m => !(S.dues[mo]||{})[m.id]);
+const payers = () => active().filter(m => m.role !== "Vãng lai");
+const unpaid = mo => payers().filter(m => !(S.dues[mo]||{})[m.id]);
+const tm = s => esc(s.time) + (s.end ? "–" + esc(s.end) : "");
 
 /* ============ XẾP HẠNG ============ */
 function standings(){
@@ -290,7 +292,7 @@ function home(){
   </div>
   <div class="card">
     <h2>📅 Buổi chơi sắp tới<span class="sp"></span><button class="btn sm sec" onclick="editSession()">+ Thêm</button></h2>
-    ${next ? `<b>${fmtDate(next.date)} · ${esc(next.time)}</b><div class="muted">${esc(next.court||S.club.place||"")}</div>
+    ${next ? `<b>${fmtDate(next.date)} · ${tm(next)}</b><div class="muted">${esc(next.court||S.club.place||"")}</div>
       <div style="margin-top:6px"><span class="tag">${next.attendees.length} người đăng ký</span></div>
       <div class="toolbar" style="margin:10px 0 0">${joinBtn(next)}<button class="btn sm sec" onclick="attend('${next.id}')">Điểm danh</button>
       <button class="btn sm sec" onclick="copy(sessionText('${next.id}'))">Gửi lịch vào nhóm</button></div>`
@@ -321,7 +323,7 @@ function sessions(){
   const up = S.sessions.filter(s=>s.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const past = S.sessions.filter(s=>s.date<today()).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   const item = s => `<div class="row">
-      <div class="main" onclick="editSession('${s.id}')" style="cursor:pointer"><b>${fmtDate(s.date)} · ${esc(s.time)}</b>
+      <div class="main" onclick="editSession('${s.id}')" style="cursor:pointer"><b>${fmtDate(s.date)} · ${tm(s)}</b>
       <small>${esc(s.court||S.club.place||"")}${s.cost?` · tiền sân ${money(s.cost)}`:""}</small></div>
       ${s.date>=today()?joinBtn(s):""}<button class="btn sm sec" onclick="attend('${s.id}')">${s.attendees.length} 👤</button>
     </div>`;
@@ -396,7 +398,7 @@ function matches(){
 }
 
 function fund(){
-  const f = fundTotals(), mo = fundMonth, paid = S.dues[mo] || {}, act = active();
+  const f = fundTotals(), mo = fundMonth, paid = S.dues[mo] || {}, act = payers();
   const nPaid = act.filter(m=>paid[m.id]).length;
   const moves = [
     ...S.incomes.map(x=>({...x, kind:"in", src:"incomes"})),
@@ -429,7 +431,7 @@ function fund(){
 /* ============ VĂN BẢN GỬI NHÓM ============ */
 function sessionText(id){
   const s = S.sessions.find(x=>x.id===id);
-  return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Đã đăng ký (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\nAi tham gia thả ❤️ nhé!`;
+  return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}${s.end?"–"+s.end:""}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Đã đăng ký (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\nAi tham gia thả ❤️ nhé!`;
 }
 function duesText(mo){
   const u = unpaid(mo);
@@ -480,7 +482,7 @@ function editMember(id){
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
     <div><label>Trình độ (NTRP)</label><select name="level">${LEVELS.map(l=>`<option ${l===m.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
-    <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
+    <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký","Vãng lai"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
     <div class="muted" style="font-size:12px;margin-top:8px">NTRP: 2.5 mới chơi · 3.0–3.5 phong trào · 4.0+ khá/giỏi. Dùng để chia cặp cân bằng.</div>
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
@@ -494,16 +496,16 @@ function delMember(id){ D("members/"+id); Object.values(C.rsvp).filter(r=>r.m===
 
 function editSession(id){
   const last = S.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))[0] || {};
-  const s = id ? S.sessions.find(x=>x.id===id) : {date:today(), time:last.time||"17:30", court:last.court||S.club.place||"", cost:last.cost||"", note:""};
+  const s = id ? S.sessions.find(x=>x.id===id) : {date:today(), time:last.time||"20:00", end:last.end||"22:00", court:last.court||S.club.place||"", cost:last.cost||"", note:""};
   openDlg(`<h3>${id?"Sửa":"Thêm"} buổi chơi</h3>
     <div class="two"><div><label>Ngày</label><input name="date" type="date" required value="${esc(s.date)}"></div>
-    <div><label>Giờ</label><input name="time" type="time" required value="${esc(s.time)}"></div></div>
+    <div class="two"><div><label>Từ</label><input name="time" type="time" required value="${esc(s.time)}"></div><div><label>Đến</label><input name="end" type="time" value="${esc(s.end||"")}"></div></div></div>
     <label>Sân / địa điểm</label><input name="court" value="${esc(s.court)}" placeholder="VD: Sân Lan Anh, sân 3-4">
     <label>Tiền sân buổi này (trừ vào quỹ)</label><input name="cost" type="number" inputmode="numeric" min="0" step="1000" value="${esc(s.cost)}" placeholder="0">
     <label>Ghi chú</label><input name="note" value="${esc(s.note)}" placeholder="VD: mang bóng mới">
     <div class="act">${id?delBtn(`delSession('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const d = {date:fd.get("date"), time:fd.get("time"), court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:fd.get("note").trim()};
+    const d = {date:fd.get("date"), time:fd.get("time"), end:fd.get("end")||"", court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:fd.get("note").trim()};
     W("sessions/"+(id||uid()), d).then(ok=>ok&&toast("Đã lưu lịch"));
   });
 }
@@ -511,7 +513,8 @@ function delSession(id){ D("sessions/"+id); Object.values(C.rsvp).filter(r=>r.s=
 function repeatSessions(){
   openDlg(`<h3>Tạo lịch lặp hàng tuần</h3>
     <label>Các thứ trong tuần</label><div class="chips">${["T2","T3","T4","T5","T6","T7","CN"].map((d,i)=>`<label class="chip"><input type="checkbox" name="wd" value="${(i+1)%7}" style="width:auto"> ${d}</label>`).join("")}</div>
-    <div class="two"><div><label>Giờ</label><input name="time" type="time" value="17:30" required></div><div><label>Số tuần</label><input name="weeks" type="number" value="4" min="1" max="26"></div></div>
+    <div class="two"><div><label>Từ</label><input name="time" type="time" value="20:00" required></div><div><label>Đến</label><input name="end" type="time" value="22:00"></div></div>
+    <div class="two"><div><label>Số tuần</label><input name="weeks" type="number" value="4" min="1" max="26"></div><div></div></div>
     <label>Sân / địa điểm</label><input name="court" value="${esc(S.club.place)}">
     <label>Tiền sân mỗi buổi</label><input name="cost" type="number" step="1000" min="0" placeholder="0">
     <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Tạo lịch</button></div>`,
@@ -522,7 +525,7 @@ function repeatSessions(){
     const d = new Date(); d.setHours(12);
     for(let i=0;i<weeks*7;i++){ if(wds.includes(d.getDay())){
       const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-      if(!S.sessions.some(s=>s.date===ds && s.time===time)) list.push({date:ds, time, court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:""});
+      if(!S.sessions.some(s=>s.date===ds && s.time===time)) list.push({date:ds, time, end:fd.get("end")||"", court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:""});
     } d.setDate(d.getDate()+1); }
     for(const s of list) if(!await W("sessions/"+uid(), s)) return;
     toast(`Đã tạo ${list.length} buổi`);
@@ -531,7 +534,7 @@ function repeatSessions(){
 }
 function attend(id){
   const s = S.sessions.find(x=>x.id===id);
-  openDlg(`<h3>Điểm danh · ${fmtDate(s.date)}</h3><div class="muted" style="font-size:13px">${esc(s.time)} · ${esc(s.court||"")}</div>
+  openDlg(`<h3>Điểm danh · ${fmtDate(s.date)}</h3><div class="muted" style="font-size:13px">${tm(s)} · ${esc(s.court||"")}</div>
     <div class="toolbar" style="margin:8px 0"><button type="button" class="btn ghost sm" onclick="dlg.querySelectorAll('[name=a]').forEach(c=>c.checked=true)">Chọn hết</button>
     <button type="button" class="btn ghost sm" onclick="dlg.querySelectorAll('[name=a]').forEach(c=>c.checked=false)">Bỏ hết</button></div>
     <div class="list">${active().map(m=>`<label class="chk"><input type="checkbox" name="a" value="${m.id}" ${s.attendees.includes(m.id)?"checked":""}>${esc(m.name)}</label>`).join("")}</div>
