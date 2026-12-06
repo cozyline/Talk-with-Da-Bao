@@ -336,7 +336,11 @@ const tm = s => esc(s.time) + (s.end ? "–" + esc(s.end) : "");
 
 /* ============ XẾP HẠNG ============ */
 /* ============ ĐIỀU LỆ & QUY TẮC ============ */
-const isPresRole = m => !!m && (m.role === "Hội trưởng" || m.role === "Chủ nhiệm");
+const ROLES = ["", "Chủ tịch", "Phó chủ tịch – Tài chính", "Ủy viên – Tổ chức", "Ủy viên dự khuyết"];
+const roleOf = r => ({"Hội trưởng":"Chủ tịch", "Chủ nhiệm":"Chủ tịch", "Thủ quỹ":"Phó chủ tịch – Tài chính"})[r] || r || "";
+const isPresRole = m => !!m && roleOf(m.role) === "Chủ tịch";
+const isFinRole = m => !!m && roleOf(m.role) === "Phó chủ tịch – Tài chính";
+const byRole = r => S.members.filter(m => m.active !== false && roleOf(m.role) === r);
 const president = () => S.members.find(isPresRole);
 const isPres = () => isPresRole(mem(ME));
 const isMember = id => S.members.some(m => m.id === id);
@@ -350,7 +354,7 @@ const joinFields = () => `
     <div class="seg"><label><input type="radio" name="type" value="cd" checked> <span><b>Thành viên cố định</b><small>Phí tháng ${money(due())}</small></span></label>
       <label><input type="radio" name="type" value="vl"> <span><b>Vãng lai</b><small>${money(S.club.guestFee)}/buổi tham gia</small></span></label></div>
     <label>Trình tự đánh giá (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
-    <div class="muted" style="font-size:12px;margin-top:6px">Số Zalo dùng để hội liên lạc, gửi lịch chơi và nhắc phí. Đăng ký cần Hội trưởng duyệt; nên đọc Điều lệ trước.</div>`;
+    <div class="muted" style="font-size:12px;margin-top:6px">Số Zalo dùng để hội liên lạc, gửi lịch chơi và nhắc phí. Đăng ký cần Chủ tịch duyệt; nên đọc Điều lệ trước.</div>`;
 function saveJoin(fd){
   const name = (fd.get("name")||"").trim(), phone = normPhone(fd.get("phone")), type = fd.get("type") === "vl" ? "vl" : "cd";
   if(!name){ toast("Nhập họ tên"); return false; }
@@ -358,7 +362,7 @@ function saveJoin(fd){
   if(S.members.some(m => normPhone(m.phone) === phone)){ toast("Số Zalo này đã có trong hội"); return false; }
   const id = uid();
   W("members/"+id, {name, phone, type, level:fd.get("level"), role:"", active:false, pending:true, joinAt:today()}).then(ok => {
-    if(!ok) return; whoTab = "hoi"; setMe(id); toast("Đã gửi đăng ký – chờ Hội trưởng duyệt"); });
+    if(!ok) return; whoTab = "hoi"; setMe(id); toast("Đã gửi đăng ký – chờ Chủ tịch duyệt"); });
   return true;
 }
 function joinDlg(){
@@ -367,7 +371,7 @@ function joinDlg(){
 }
 let whoTab = "hoi";
 function approveJoin(id, on){
-  if(!isPres()) return toast("Chỉ Hội trưởng được duyệt thành viên");
+  if(!isPres()) return toast("Chỉ Chủ tịch được duyệt thành viên");
   const m = S.members.find(x => x.id === id); if(!m) return;
   if(!on) return ask(`Từ chối đăng ký của ${m.name}?`, () => D("members/"+id));
   if(!isGuestMem(m) && active().filter(x=>!isGuestMem(x)).length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} thành viên cố định`);
@@ -414,12 +418,12 @@ function offDlg(mid){
 }
 function delOff(id, mid){ D("offs/"+id).then(ok => { if(ok){ rebuild(); render(); offDlg(mid); } }); }
 
-/* --- Vãng lai: mỗi thành viên giới thiệu 1 lần/tháng, Hội trưởng duyệt --- */
+/* --- Vãng lai: mỗi thành viên giới thiệu 1 lần/tháng, Chủ tịch duyệt --- */
 const guestMonth = g => sDate(g.s).slice(0,7);
 const introUsed = (mid, mo, exceptId) => S.guests.find(g => g.by === mid && guestMonth(g) === mo && g.id !== exceptId);
 function approveGuest(id, on){
   const g = S.guests.find(x=>x.id===id); if(!g) return;
-  if(!isPres()) return toast("Chỉ Hội trưởng được duyệt vãng lai");
+  if(!isPres()) return toast("Chỉ Chủ tịch được duyệt vãng lai");
   W("guests/"+id, {...g, approved:on, approvedBy:on?ME:null}).then(ok => { if(ok){ rebuild(); render(); guestsDlg(g.s); toast(on?"Đã duyệt":"Đã huỷ duyệt"); } });
 }
 
@@ -472,7 +476,7 @@ function suggestLevel(r){
   return {cur, next: Math.max(450, Math.min(800, cur + delta)), delta, note:""};
 }
 function applyLevels(period){
-  if(!isPres()) return toast("Chỉ Hội trưởng được chốt điểm trình");
+  if(!isPres()) return toast("Chỉ Chủ tịch được chốt điểm trình");
   const ch = standings(period).map(r => ({r, s:suggestLevel(r)})).filter(x => x.s.delta);
   if(!ch.length) return toast("Không có thay đổi điểm trình");
   ask(`Chốt điểm trình kỳ ${periodName(period)} cho ${ch.length} người?`, async () => {
@@ -496,19 +500,23 @@ function charterDefault(){
 Điều 1. Thành viên và lịch sinh hoạt
 - Hội có ${b.members} thành viên cố định, tối đa ${S.club.cap} người; mỗi buổi chỗ còn trống dành cho vãng lai.
 - Lịch chơi: ${b.days.map(d=>["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][d]).join(" và ")} hàng tuần, ${b.courts} sân.
-- Hội trưởng: ${pres ? pres.name : "(chưa chọn)"}.
+- Ban điều hành:
+- Chủ tịch: ${pres ? pres.name : "(chưa chọn)"} – điều hành chung, duyệt thành viên mới và vãng lai, chốt điểm trình.
+- Phó chủ tịch phụ trách tài chính: ${byRole("Phó chủ tịch – Tài chính").map(m=>m.name).join(", ") || "(chưa chọn)"} – thu hội phí, tiền banh, quản lý quỹ, nhắc phí.
+- Ủy viên phụ trách tổ chức: ${byRole("Ủy viên – Tổ chức").map(m=>m.name).join(", ") || "(chưa chọn)"} – lịch chơi, đặt sân, chia trận, tổ chức tournament.
+- Ủy viên dự khuyết: ${byRole("Ủy viên dự khuyết").map(m=>m.name).join(", ") || "(chưa chọn)"} – hỗ trợ và thay thế khi thành viên Ban điều hành vắng.
 
 Điều 2. Hội phí
 - Phí tháng: ${dueTxt()}/người/tháng.
 - Tiền banh: ${bud().ballBoxes} hộp/tháng × ${money(bud().ballPrice)}, chia đều cho thành viên cố định.
 - Thành viên đóng đủ hội phí hàng tháng dù có tham gia đầy đủ các buổi hay không.
-- Hạn đóng: ngày ${dueDay()} hàng tháng; Hội trưởng/Thủ quỹ nhắc qua Zalo từ đầu tháng.
+- Hạn đóng: ngày ${dueDay()} hàng tháng; Phó chủ tịch tài chính nhắc qua Zalo từ đầu tháng.
 - Hội phí dùng trả tiền sân; phần dư chuyển vào quỹ tổ chức tournament.
 
 Điều 3. Vãng lai
 - Phí vãng lai: ${money(S.club.guestFee)}/người/buổi, đưa vào quỹ tổ chức tournament (không dùng để giảm hội phí).
 - Mỗi thành viên chỉ được giới thiệu vãng lai 1 lần/tháng.
-- Vãng lai phải được Hội trưởng phê duyệt trên app trước khi vào sân.
+- Vãng lai phải được Chủ tịch phê duyệt trên app trước khi vào sân.
 
 Điều 4. Tạm nghỉ (off)
 - Nghỉ từ 1 tháng trở lên phải báo trước tối thiểu 3 tuần, đăng ký trên app.
@@ -525,7 +533,7 @@ function charterDefault(){
 - Bảng xếp hạng tính theo kỳ 6 tháng (T1–T6 và T7–T12). Bằng điểm xét tỉ lệ thắng (hoà tính nửa trận thắng), rồi hiệu số game.
 
 Điều 7. Điểm trình và tournament
-- Cuối mỗi kỳ 6 tháng, điểm trình được điều chỉnh theo kết quả các trận hợp lệ (đề xuất: mỗi 10% tỉ lệ thắng trên/dưới 50% là ±10 điểm, tối đa ±30, cần ít nhất ${MIN_MATCHES} trận). Hội trưởng chốt.
+- Cuối mỗi kỳ 6 tháng, điểm trình được điều chỉnh theo kết quả các trận hợp lệ (đề xuất: mỗi 10% tỉ lệ thắng trên/dưới 50% là ±10 điểm, tối đa ±30, cần ít nhất ${MIN_MATCHES} trận). Chủ tịch chốt.
 - Mỗi năm tổ chức 2 tournament: lần 1 sau 2 quý (cuối tháng 6), lần 2 vào cuối năm (tháng 12).
 - Tournament ghép cặp theo bảng xếp hạng kỳ 6 tháng: hạng cao nhất đánh cặp với hạng thấp nhất để cân bằng.
 
@@ -605,7 +613,7 @@ function guestsDlg(sid){
     <div class="muted" style="font-size:13px">${s.attendees.length} thành viên đăng ký · ${gs.length} vãng lai · <b>còn ${Math.max(0,left)} chỗ</b> (tối đa ${S.club.cap} người). Phí vãng lai ${money(S.club.guestFee)}/buổi, đánh dấu đã đóng thì tự cộng vào quỹ.</div>
     <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">${pts(g.level)} · ${tierOf(pts(g.level)).short}</small></span><br><small class="muted">GT: ${g.by?esc(mname(g.by)):"—"}</small></span>${g.approved?`<span class="tag ok">Đã duyệt</span>`:isPres()?`<button type="button" class="btn sm" onclick="approveGuest('${g.id}',true)">Duyệt</button>`:`<span class="tag">Chờ duyệt</span>`}${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
     <label>Thêm người vãng lai</label><select name="gby" required><option value="">— Thành viên giới thiệu —</option>${active().map(m=>{ const u = introUsed(m.id, s.date.slice(0,7)); return `<option value="${m.id}" ${u?"disabled":""} ${m.id===ME&&!u?"selected":""}>${esc(m.name)}${u?" (đã giới thiệu tháng này)":""}</option>`; }).join("")}</select>
-    <div class="muted" style="font-size:12px;margin:4px 0">Điều lệ: mỗi thành viên giới thiệu vãng lai 1 lần/tháng; Hội trưởng${president()?" ("+esc(president().name)+")":""} phải duyệt thì vãng lai mới được chia trận.</div>
+    <div class="muted" style="font-size:12px;margin:4px 0">Điều lệ: mỗi thành viên giới thiệu vãng lai 1 lần/tháng; Chủ tịch${president()?" ("+esc(president().name)+")":""} phải duyệt thì vãng lai mới được chia trận.</div>
     <div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${TIERS.map(t=>`<optgroup label="${t.short}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${l==="550"?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Xong</button><button class="btn" value="ok">+ Thêm</button></div>`,
   fd => {
@@ -702,7 +710,7 @@ function members(){
   <div class="card">${all.length ? all.map(m=>`
     <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
       <div class="av">${esc(initials(m.name))}</div>
-      <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}${isGuestMem(m)&&m.role!=="Vãng lai"?` <span class="tag">Vãng lai</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}</small></div>
+      <div class="main"><b>${esc(m.name)}${m.role&&m.role!=="Vãng lai"?` <span class="tag">${esc(roleOf(m.role))}</span>`:""}${isGuestMem(m)&&m.role!=="Vãng lai"?` <span class="tag">Vãng lai</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}</small></div>
       ${m.active!==false?`<button class="btn sm ghost zl" title="Mời qua Zalo" onclick="event.stopPropagation();inviteDlg('${m.id}')">Zalo</button>`:""}
       ${m.pending?`<span class="tag no">Chờ duyệt</span>`:m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
@@ -961,12 +969,12 @@ const moNum = mo => `${+mo.slice(5)}/${mo.slice(0,4)}`;
 const dueDate = mo => `${String(dueDay()).padStart(2,"0")}/${mo.slice(5)}/${mo.slice(0,4)}`;
 const overdue = mo => mo < thisMonth() || (mo === thisMonth() && +today().slice(8) > dueDay());
 const remindOf = (mo, mid) => S.reminds.find(r => r.mo === mo && r.m === mid);
-const canRemind = () => { const me = ME && mem(ME); return !president() || isPres() || (me && me.role === "Thủ quỹ"); };
+const canRemind = () => { const me = ME && mem(ME); return !president() || isPres() || isFinRole(me); };
 function remindMsg(m, mo){
   return `🎾 ${S.club.name} – nhắc phí tháng ${moNum(mo)}
 Chào ${m.name}! Phí tháng ${moNum(mo)} của bạn là ${dueTxt()}.
 ⏰ Hạn đóng: ${dueDate(mo)}${overdue(mo) ? " (đã quá hạn)" : ""}.
-${S.club.bank ? `🏦 Chuyển khoản: ${S.club.bank}\n📝 Nội dung: ${m.name} phi T${moNum(mo)}\n` : ""}Đóng xong báo Thủ quỹ hoặc Hội trưởng đánh dấu trên app: ${appLink()}
+${S.club.bank ? `🏦 Chuyển khoản: ${S.club.bank}\n📝 Nội dung: ${m.name} phi T${moNum(mo)}\n` : ""}Đóng xong báo Phó chủ tịch tài chính (${byRole("Phó chủ tịch – Tài chính").map(m=>m.name).join(", ")||"Ban điều hành"}) đánh dấu trên app: ${appLink()}
 Cảm ơn bạn! 🙏`;
 }
 function remindDlg(mid, mo){
@@ -1090,7 +1098,7 @@ function toggleJoin(sid){
 }
 function whoAmI(){
   const act = active(); if(!act.length) return "";
-  if(ME && mem(ME)) return `<div class="me">Bạn là <b>${esc(mname(ME))}</b>${isGuestMem(mem(ME))?` <span class="tag">Vãng lai</span>`:""}${mem(ME).pending?` <span class="tag no">Chờ Hội trưởng duyệt</span>`:""} · <a href="#" onclick="setMe(null);return false">đổi</a></div>`;
+  if(ME && mem(ME)) return `<div class="me">Bạn là <b>${esc(mname(ME))}</b>${isGuestMem(mem(ME))?` <span class="tag">Vãng lai</span>`:""}${mem(ME).pending?` <span class="tag no">Chờ Chủ tịch duyệt</span>`:""} · <a href="#" onclick="setMe(null);return false">đổi</a></div>`;
   const fixed = act.filter(m=>!isGuestMem(m)), vl = act.filter(isGuestMem);
   const chip = m => `<button class="chip" onclick="setMe('${m.id}')">${esc(m.name)}</button>`;
   return `<div class="card"><h2 style="font-size:15px">Bạn là ai trong hội?</h2>
@@ -1146,7 +1154,7 @@ function editMember(id){
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>SĐT Zalo</label><input name="phone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" value="${esc(m.phone)}"></div>
     <div><label>Trình (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===pts(m.level)?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div></div>
-    <div class="two"><div><label>Vai trò</label><select name="role">${["","Hội trưởng","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role==="Chủ nhiệm"?"Hội trưởng":m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
+    <div class="two"><div><label>Vai trò</label><select name="role">${ROLES.map(r=>`<option value="${r}" ${r===roleOf(m.role)?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Loại</label><select name="type"><option value="cd">Cố định</option><option value="vl" ${isGuestMem(m)?"selected":""}>Vãng lai</option></select></div></div>
     <div class="two"><div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
     <div class="muted" style="font-size:12px;margin-top:8px">Trình phong trào HCM: 500–550 cơ bản · 570–600 sơ cấp · 620–650 trung bình · 670–700 khá · 710+ cứng. Xem bảng tham chiếu ở đầu trang Thành viên.</div>
