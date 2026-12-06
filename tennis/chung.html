@@ -310,14 +310,16 @@ async function copy(text){
 /* ============ QUỸ ============ */
 function fundTotals(){
   let duesIn = 0;
-  for(const mo in S.dues) for(const id in S.dues[mo]) if(S.dues[mo][id]) duesIn += (typeof S.dues[mo][id]==="number" ? S.dues[mo][id] : S.club.fee);
+  for(const mo in S.dues) for(const id in S.dues[mo]) if(S.dues[mo][id]) duesIn += (typeof S.dues[mo][id]==="number" ? S.dues[mo][id] : due());
   const otherIn = S.incomes.reduce((a,x)=>a+(+x.amount||0),0);
   const guestIn = S.guests.filter(g=>g.paid).reduce((a,g)=>a+(+g.amount||S.club.guestFee),0);
   const courtOut = S.sessions.filter(x=>x.date<=today()).reduce((a,x)=>a+(+x.cost||0),0);
   const otherOut = S.expenses.filter(x=>x.pot!=="party").reduce((a,x)=>a+(+x.amount||0),0);
   const partyOut = S.expenses.filter(x=>x.pot==="party").reduce((a,x)=>a+(+x.amount||0),0);
-  const op = duesIn+otherIn-courtOut-otherOut, party = guestIn-partyOut;
-  return {duesIn, otherIn, guestIn, courtOut, otherOut, partyOut, op, party, balance: op+party};
+  const ballMonths = (() => { const out = []; if(!S.club.start) return out; let m = S.club.start; while(m <= thisMonth()){ out.push(m); m = moAdd(m, 1); } return out; })();
+  const ballOut = ballMonths.length * bud().balls;
+  const op = duesIn+otherIn-courtOut-ballOut-otherOut, party = guestIn-partyOut;
+  return {duesIn, otherIn, guestIn, courtOut, ballOut, ballMonths, otherOut, partyOut, op, party, balance: op+party};
 }
 const payers = mo => active().filter(m => m.role !== "Vãng lai" && !(mo && exemptIn(m.id, mo)));
 const unpaid = mo => payers(mo).filter(m => !(S.dues[mo]||{})[m.id]);
@@ -329,6 +331,40 @@ const isPresRole = m => !!m && (m.role === "Hội trưởng" || m.role === "Ch�
 const president = () => S.members.find(isPresRole);
 const isPres = () => isPresRole(mem(ME));
 const isMember = id => S.members.some(m => m.id === id);
+const normPhone = p => { let d = String(p||"").replace(/\D/g,""); if(d.startsWith("84")) d = "0" + d.slice(2); return d; };
+const okPhone = p => /^0\d{9}$/.test(normPhone(p));
+const pendingJoins = () => S.members.filter(m => m.pending);
+function joinDlg(){
+  openDlg(`<h3>Đăng ký gia nhập ${esc(S.club.name)}</h3>
+    <label>Họ tên</label><input name="name" required autofocus placeholder="VD: Anh Minh">
+    <label>Số điện thoại Zalo</label><input name="phone" type="tel" inputmode="tel" required placeholder="09xx xxx xxx">
+    <div class="muted" style="font-size:12px;margin-top:4px">Số dùng Zalo để hội liên lạc, gửi lịch chơi và nhắc hội phí.</div>
+    <label>Trình tự đánh giá (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="muted" style="font-size:12px;margin-top:8px">Phí tháng ${dueTxt()}. Đăng ký cần Hội trưởng duyệt; đọc Điều lệ trước khi gia nhập.</div>
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Gửi đăng ký</button></div>`,
+  fd => {
+    const name = fd.get("name").trim(), phone = normPhone(fd.get("phone"));
+    if(!name) return false;
+    if(!okPhone(phone)){ toast("Số Zalo chưa đúng (10 số, bắt đầu bằng 0)"); return false; }
+    if(S.members.some(m => normPhone(m.phone) === phone)){ toast("Số Zalo này đã có trong hội"); return false; }
+    const id = uid();
+    W("members/"+id, {name, phone, level:fd.get("level"), role:"", active:false, pending:true, joinAt:today()}).then(ok => {
+      if(!ok) return; setMe(id); toast("Đã gửi đăng ký – chờ Hội trưởng duyệt"); });
+  });
+}
+function approveJoin(id, on){
+  if(!isPres()) return toast("Chỉ Hội trưởng được duyệt thành viên");
+  const m = S.members.find(x => x.id === id); if(!m) return;
+  if(!on) return ask(`Từ chối đăng ký của ${m.name}?`, () => D("members/"+id));
+  if(active().length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} người`);
+  W("members/"+id, {...m, active:true, pending:false}).then(ok => ok && (toast(`Đã duyệt ${m.name}`), inviteDlg(id)));
+}
+function joinCard(){
+  const pj = pendingJoins(); if(!pj.length || !isPres()) return "";
+  return `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Đăng ký gia nhập chờ duyệt <span class="tag">${pj.length}</span></h2>
+    ${pj.map(m=>`<div class="row"><div class="main"><b>${esc(m.name)}</b><small>Zalo ${esc(m.phone||"")} · trình ${pts(m.level)} · ${fmtDate(m.joinAt||today())}</small></div>
+    <button class="btn sm sec" onclick="approveJoin('${m.id}',false)">Từ chối</button><button class="btn sm" onclick="approveJoin('${m.id}',true)">Duyệt</button></div>`).join("")}</div>`;
+}
 const moAdd = (mo, k) => { const [y,m] = mo.split("-").map(Number); const d = new Date(y, m-1+k, 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
 const moDiff = (a, b) => { const [y1,m1] = a.split("-").map(Number), [y2,m2] = b.split("-").map(Number); return (y2-y1)*12 + (m2-m1); };
 const daysBetween = (a, b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00")) / 864e5);
@@ -449,7 +485,8 @@ function charterDefault(){
 - Hội trưởng: ${pres ? pres.name : "(chưa chọn)"}.
 
 Điều 2. Hội phí
-- Hội phí: ${money(S.club.fee)}/người/tháng.
+- Phí tháng: ${dueTxt()}/người/tháng.
+- Tiền banh: ${bud().ballBoxes} hộp/tháng × ${money(bud().ballPrice)}, chia đều cho thành viên cố định.
 - Thành viên đóng đủ hội phí hàng tháng dù có tham gia đầy đủ các buổi hay không.
 - Hội phí dùng trả tiền sân; phần dư chuyển vào quỹ tổ chức tournament.
 
@@ -609,7 +646,7 @@ function home(){
     </div>`;
   const pend = pendingForMe();
   const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div><div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div></div>` : "";
-  return pre + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
+  return pre + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
     ${pend.slice(0,3).map(x=>`<div class="row"><div class="main"><b style="white-space:normal">${x.a.map(id=>esc(mname(id))).join(" & ")} vs ${x.b.map(id=>esc(mname(id))).join(" & ")}</b><small>Mã ${esc(x.code||"")} · ${fmtDate(x.date)}</small></div><b class="score-num" style="font-size:20px">${x.sa}–${x.sb}</b><button class="btn sm" onclick="confirmMatch('${x.id}')">Xác nhận</button></div>`).join("")}</div>` : "") + `
   <div class="grid">
     <div class="stat"><small>Thành viên</small><b>${act.length}</b></div>
@@ -643,9 +680,9 @@ function members(){
   <div class="card">${all.length ? all.map(m=>`
     <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
       <div class="av">${esc(initials(m.name))}</div>
-      <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}</b><small>${esc(m.phone||"Chưa có SĐT")}</small></div>
+      <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}</small></div>
       ${m.active!==false?`<button class="btn sm ghost zl" title="Mời qua Zalo" onclick="event.stopPropagation();inviteDlg('${m.id}')">Zalo</button>`:""}
-      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
+      ${m.pending?`<span class="tag no">Chờ duyệt</span>`:m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
 }
 
@@ -780,41 +817,48 @@ function fund(){
     ...S.incomes.map(x=>({...x, kind:"in", src:"incomes"})),
     ...S.expenses.map(x=>({...x, kind:"out", src:"expenses"})),
     ...S.guests.filter(g=>g.paid).map(g=>({id:g.id, date:(S.sessions.find(x=>x.id===g.s)||{}).date||"", desc:"Vãng lai: "+g.name, amount:+g.amount||S.club.guestFee, kind:"in", src:"guest"})),
-    ...S.sessions.filter(s=>+s.cost && s.date<=today()).map(s=>({id:s.id, date:s.date, desc:"Tiền sân "+(s.court||""), amount:s.cost, kind:"out", src:"session"}))
+    ...S.sessions.filter(s=>+s.cost && s.date<=today()).map(s=>({id:s.id, date:s.date, desc:"Tiền sân "+(s.court||""), amount:s.cost, kind:"out", src:"session"})),
+    ...(f.ballOut ? f.ballMonths.map(m=>({id:"ball"+m, date:m+"-01", desc:`Banh ${fmtMonth(m).toLowerCase()} (${bud().ballBoxes} hộp × ${money(bud().ballPrice)})`, amount:bud().balls, kind:"out", src:"ball"})) : [])
   ].sort((a,b)=>b.date.localeCompare(a.date));
   const shift = d => { const [y,m]=mo.split("-").map(Number); const t=new Date(y,m-1+d,1); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`; };
   return `<h2>Quỹ hội</h2>
   <div class="grid">
     <div class="stat"><small>Số dư</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
-    <div class="stat"><small>Quỹ sân</small><b style="color:${f.op<0?"var(--warn)":"var(--green)"}">${money(f.op)}</b><small>hội phí − tiền sân, chi</small></div>
+    <div class="stat"><small>Quỹ sân</small><b style="color:${f.op<0?"var(--warn)":"var(--green)"}">${money(f.op)}</b><small>hội phí − tiền sân, banh, chi</small></div>
     <div class="stat"><small>Quỹ tournament</small><b>${money(f.party)}</b><small>tiền vãng lai − chi tournament</small></div>
-    <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.otherOut+f.partyOut)}</b></div>
+    <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.ballOut+f.otherOut+f.partyOut)}</b></div>
   </div>
   ${monthlyCard()}
   ${budgetCard()}
   <div class="card">
     <div class="toolbar"><button class="btn sm sec" onclick="fundMonth='${shift(-1)}';render()">‹</button>
-      <b style="flex:1;text-align:center">Phí ${fmtMonth(mo).toLowerCase()} · ${money(S.club.fee)}/người</b>
+      <b style="flex:1;text-align:center">Phí ${fmtMonth(mo).toLowerCase()} · ${money(due())}/người</b>
       <button class="btn sm sec" onclick="fundMonth='${shift(1)}';render()">›</button></div>
-    <div class="muted" style="font-size:13px;margin-bottom:4px">Đã đóng ${nPaid}/${act.length} · thu được ${money(act.reduce((a,m)=>a+(paid[m.id]?(typeof paid[m.id]==="number"?paid[m.id]:S.club.fee):0),0))}. Bấm tên để đánh dấu.</div>
+    <div class="muted" style="font-size:13px;margin-bottom:4px">Đã đóng ${nPaid}/${act.length} · thu được ${money(act.reduce((a,m)=>a+(paid[m.id]?(typeof paid[m.id]==="number"?paid[m.id]:due()):0),0))}.${ballShare()?` Gồm hội phí ${money(S.club.fee)} + tiền banh ${money(ballShare())}.`:""} Bấm tên để đánh dấu.</div>
     ${act.map(m=>`<label class="chk"><input type="checkbox" ${paid[m.id]?"checked":""} onchange="payDues('${mo}','${m.id}',this.checked)"><span style="flex:1">${esc(m.name)}</span>${paid[m.id]?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa</span>`}</label>`).join("")}
     ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm sec" onclick="copy(duesText('${mo}'))">Nhắc người chưa đóng</button></div>`:""}
     ${monthDetail(mo)}
   </div>
   <div class="card"><h2 style="font-size:15px">Thu – chi<span class="sp"></span><button class="btn sm sec" onclick="editMoney('in')">+ Thu</button><button class="btn sm" onclick="editMoney('out')">+ Chi</button></h2>
-    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"&&x.src!=="guest"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":x.src==="guest"?" · vào quỹ tournament":x.pot==="party"?" · từ quỹ tournament":""}</small></div>
+    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"&&x.src!=="guest"&&x.src!=="ball"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":x.src==="ball"?" · tự trừ đầu tháng":x.src==="guest"?" · vào quỹ tournament":x.pot==="party"?" · từ quỹ tournament":""}</small></div>
       <span class="${x.kind==="in"?"money-in":"money-out"}">${x.kind==="in"?"+":"−"}${money(x.amount)}</span></div>`).join(""):`<div class="muted">Chưa có khoản thu chi nào. Tiền sân nhập trong Lịch chơi sẽ tự trừ vào quỹ.</div>`}
     <div class="toolbar" style="margin:10px 0 0"><button class="btn sm ghost" onclick="copy(fundText())">Gửi báo cáo quỹ vào nhóm</button></div>
   </div>`;
 }
 
 /* ============ DỰ TOÁN NĂM ============ */
-const DEF_BUD = {year:2027, members:12, perHour:400000, perCourt:true, courts:2, hours:2, days:[3,5], guestRate:10, guestFee:150000, balls:0, reserve:0};
+const DEF_BUD = {year:2027, members:12, perHour:400000, perCourt:true, courts:2, hours:2, days:[3,5], guestRate:10, guestFee:150000, ballBoxes:8, ballPrice:200000, reserve:0};
 const bud = () => { const b = {...DEF_BUD, guestFee:S.club.guestFee, ...(S.budget||{})};
   b.slots = Math.max(0, (S.club.cap||20) - b.members);           // chỗ trống cho vãng lai mỗi buổi
   if(S.budget && S.budget.guests != null && S.budget.guestRate == null) b.guestRate = b.slots ? Math.round(S.budget.guests/b.slots*100) : 0;
   b.guests = Math.round(b.slots * b.guestRate) / 100;              // số vãng lai kỳ vọng mỗi buổi
+  b.balls = (+b.ballBoxes||0) * (+b.ballPrice||0);                 // tiền banh mỗi tháng
   return b; };
+/* Tiền banh chia đều cho thành viên cố định, làm tròn lên 5.000đ; phí tháng = hội phí + tiền banh */
+const ballShare = () => { const b = bud(); return b.balls && b.members ? Math.ceil(b.balls / b.members / 5000) * 5000 : 0; };
+const due = () => (+S.club.fee||0) + ballShare();
+const ballOn = mo => !!(S.club.start && mo >= S.club.start && mo <= thisMonth());   // banh mua đầu mỗi tháng từ khi áp dụng app
+const dueTxt = () => ballShare() ? `${money(due())} (hội phí ${money(S.club.fee)} + banh ${money(ballShare())})` : money(due());
 function budgetCalc(b, guestsOverride, feeOverride){
   const g = guestsOverride ?? b.guests;
   const perSession = b.perHour * b.hours * (b.perCourt ? b.courts : 1);
@@ -826,38 +870,38 @@ function budgetCalc(b, guestsOverride, feeOverride){
   // Hội phí tối thiểu = đủ tiền sân (không đặt mục tiêu dư); tiền vãng lai KHÔNG dùng để giảm hội phí
   let need = 0;
   for(const h of [months.slice(0,6), months.slice(6)]) need = Math.max(need, h.reduce((a,x)=>a+x.court,0)/(b.members*6));
-  let fee = feeOverride ?? Math.ceil(need/10000)*10000;
+  let fee = feeOverride ?? Math.ceil(need/5000)*5000;
   const sim = f => { let op = 0, gp = 0, min = Infinity; const halves = [];
     const rows = months.map(x => { op += f*b.members - x.court; gp += x.guest; min = Math.min(min, op);
       const r = {...x, dues:f*b.members, op, gp};
       if(x.m===6 || x.m===12){ halves.push({surplus:op, guest:gp}); op = 0; gp = 0; } return r; });
     return {rows, min, halves}; };
-  let res = sim(fee); if(feeOverride == null) while(res.min < 0){ fee += 10000; res = sim(fee); }
+  let res = sim(fee); if(feeOverride == null) while(res.min < 0){ fee += 5000; res = sim(fee); }
   const tot = k => res.rows.reduce((a,x)=>a+x[k],0);
   return {fee, min:res.min, perSession, rows:res.rows, halves:res.halves, sessions:tot("n"), court:tot("court"), guest:tot("guest"), dues:tot("dues")};
 }
 function budgetCard(){
-  const b = bud(), rMin = budgetCalc(b), r = S.club.fee > 0 ? budgetCalc(b, null, S.club.fee) : rMin;
+  const b = bud(), rMin = budgetCalc(b), r = S.club.fee > 0 ? budgetCalc(b, null, due()) : rMin, bs = ballShare();
   const short = n => n>=1e6 ? (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1})+"tr" : Math.round(n/1000)+"k";
   const party = h => h.surplus + h.guest;
   return `<div class="card"><h2 style="font-size:15px">Dự toán năm ${b.year}<span class="sp"></span><button class="btn sm sec" onclick="editBudget()">Thông số</button></h2>
-    <div class="muted" style="font-size:13px">${b.members} thành viên cố định · ${b.courts} sân × ${b.hours} giờ × ${money(b.perHour)}/giờ${b.perCourt?"/sân":" (cả "+b.courts+" sân)"} = <b>${money(r.perSession)}/buổi</b> · ${r.sessions} buổi (${b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(", ")})${b.balls?` · banh ${money(b.balls)}/tháng`:" · chưa tính tiền banh"}. Hội phí đủ trả tiền sân, phần dư (không đặt mục tiêu %) cùng tiền vãng lai (${b.slots} chỗ × xác suất ${b.guestRate}% = ${b.guests.toLocaleString("vi-VN")} người/buổi × ${money(b.guestFee)}) cộng dồn riêng cho quỹ tổ chức tournament.</div>
+    <div class="muted" style="font-size:13px">${b.members} thành viên cố định · ${b.courts} sân × ${b.hours} giờ × ${money(b.perHour)}/giờ${b.perCourt?"/sân":" (cả "+b.courts+" sân)"} = <b>${money(r.perSession)}/buổi</b> · ${r.sessions} buổi (${b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(", ")})${b.balls?` · banh ${b.ballBoxes} hộp × ${money(b.ballPrice)} = ${money(b.balls)}/tháng, chia ${b.members} người = ${money(bs)}/người`:" · chưa tính tiền banh"}. Phí tháng (hội phí + banh) đủ trả tiền sân và banh, phần dư (không đặt mục tiêu %) cùng tiền vãng lai (${b.slots} chỗ × xác suất ${b.guestRate}% = ${b.guests.toLocaleString("vi-VN")} người/buổi × ${money(b.guestFee)}) cộng dồn riêng cho quỹ tổ chức tournament.</div>
     <div class="grid" style="margin:12px 0 8px">
-      <div class="stat"><small>Hội phí đang thu</small><b>${money(r.fee)}</b><small>đủ tiền sân từ ${money(rMin.fee)}</small></div>
-      <div class="stat"><small>Tiền sân cả năm</small><b style="color:var(--warn)">${short(r.court)}</b><small>hội phí thu ${short(r.dues)}</small></div>
+      <div class="stat"><small>Phí tháng mỗi người</small><b>${money(r.fee)}</b><small>${bs?`hội phí ${short(S.club.fee)} + banh ${short(bs)} · `:""}đủ chi từ ${short(rMin.fee)}</small></div>
+      <div class="stat"><small>Tiền sân cả năm</small><b style="color:var(--warn)">${short(r.court)}</b><small>${b.balls?`+ banh ${short(b.balls*12)} · `:""}thu ${short(r.dues)}</small></div>
       <div class="stat"><small>Tournament lần 1 (T6)</small><b>${short(party(r.halves[0]))}</b><small>dư ${short(r.halves[0].surplus)} + VL ${short(r.halves[0].guest)}</small></div>
       <div class="stat"><small>Tournament lần 2 (T12)</small><b>${short(party(r.halves[1]))}</b><small>dư ${short(r.halves[1].surplus)} + VL ${short(r.halves[1].guest)}</small></div>
     </div>
-    ${(() => { const pct = Math.round((r.dues/r.court-1)*100);
-      return `<div class="muted" style="font-size:12px;margin-bottom:8px">Hội phí dư khoảng <b>${pct}%</b> so với tiền sân${r.min<0?` – <b style="color:var(--warn)">quỹ sân có tháng bị âm, nên tăng hội phí</b>`:""}.
-        ${r.min<0?`<button class="btn ghost sm" onclick="applyFee(${rMin.fee})">Tăng lên ${money(rMin.fee)} để đủ tiền sân</button>`:""}</div>`; })()}
-    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Buổi</th><th class="n">Tiền sân</th><th class="n">Hội phí</th><th class="n">Quỹ sân</th><th class="n">Vãng lai cộng dồn</th></tr>
+    ${(() => { const pct = Math.round((r.dues/(r.court)-1)*100);
+      return `<div class="muted" style="font-size:12px;margin-bottom:8px">Phí tháng dư khoảng <b>${pct}%</b> so với tiền sân + banh${r.min<0?` – <b style="color:var(--warn)">quỹ sân có tháng bị âm, nên tăng hội phí</b>`:""}.
+        ${r.min<0?`<button class="btn ghost sm" onclick="applyFee(${rMin.fee - bs})">Tăng hội phí lên ${money(rMin.fee - bs)} để đủ chi</button>`:""}</div>`; })()}
+    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Buổi</th><th class="n">Sân + banh</th><th class="n">Phí thu</th><th class="n">Quỹ sân</th><th class="n">Vãng lai cộng dồn</th></tr>
     ${r.rows.map(x=>`<tr><td>T${x.m}</td><td class="n">${x.n}</td><td class="n">${short(x.court)}</td><td class="n">${short(x.dues)}</td><td class="n"><b>${short(x.op)}</b></td><td class="n">${short(x.gp)}${x.m%6===0?" 🏆":""}</td></tr>`).join("")}
     <tr><th>Cả năm</th><th class="n">${r.sessions}</th><th class="n">${short(r.court)}</th><th class="n">${short(r.dues)}</th><th></th><th class="n">${short(r.guest)}</th></tr></table></div>
     <div class="muted" style="font-size:12px;margin-top:6px">Quỹ sân không âm tháng nào. 🏆 Cuối tháng 6 (tournament lần 1) và tháng 12 (tournament lần 2): phần dư quỹ sân + tiền vãng lai dùng tổ chức tournament, sau đó tính lại từ 0.</div>
     <h2 style="font-size:14px;margin-top:14px">Quỹ tổ chức tournament theo xác suất có vãng lai</h2>
     <table><tr><th>Xác suất</th><th class="n">6 tháng đầu</th><th class="n">6 tháng cuối</th></tr>
-    ${[...new Set([0,10,20,30,50,b.guestRate])].sort((x,y)=>x-y).map(p=>{ const g = b.slots*p/100, x = budgetCalc(b, g, S.club.fee > 0 ? S.club.fee : undefined); return `<tr${p===b.guestRate?' style="font-weight:700"':""}><td>${p}% <small class="muted">(${g.toLocaleString("vi-VN")} người/buổi)</small></td><td class="n">${short(party(x.halves[0]))}</td><td class="n">${short(party(x.halves[1]))}</td></tr>`}).join("")}</table>
+    ${[...new Set([0,10,20,30,50,b.guestRate])].sort((x,y)=>x-y).map(p=>{ const g = b.slots*p/100, x = budgetCalc(b, g, S.club.fee > 0 ? due() : undefined); return `<tr${p===b.guestRate?' style="font-weight:700"':""}><td>${p}% <small class="muted">(${g.toLocaleString("vi-VN")} người/buổi)</small></td><td class="n">${short(party(x.halves[0]))}</td><td class="n">${short(party(x.halves[1]))}</td></tr>`}).join("")}</table>
   </div>`;
 }
 function editBudget(){
@@ -868,14 +912,16 @@ function editBudget(){
     <div><label>Giá trên tính cho</label><select name="perCourt"><option value="1">Mỗi sân</option><option value="0" ${b.perCourt?"":"selected"}>Cả các sân</option></select></div></div>
     <div class="two"><div><label>Số sân</label><input name="courts" type="number" min="1" value="${b.courts}"></div><div><label>Số giờ mỗi buổi</label><input name="hours" type="number" step="0.5" min="0.5" value="${b.hours}"></div></div>
     <label>Ngày chơi trong tuần</label><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<label class="chip"><input type="checkbox" name="days" value="${d}" ${b.days.includes(d)?"checked":""} style="width:auto"> ${["CN","T2","T3","T4","T5","T6","T7"][d]}</label>`).join("")}</div>
-    <div class="two"><div><label>Xác suất có vãng lai (%)</label><input name="guestRate" type="number" min="0" max="100" value="${b.guestRate}"></div><div><label>Tiền banh (đ/tháng)</label><input name="balls" type="number" step="10000" min="0" value="${b.balls}"></div></div>
+    <div class="two"><div><label>Xác suất có vãng lai (%)</label><input name="guestRate" type="number" min="0" max="100" value="${b.guestRate}"></div><div></div></div>
+    <div class="two"><div><label>Banh: số hộp/tháng</label><input name="ballBoxes" type="number" min="0" value="${b.ballBoxes}"></div><div><label>Giá mỗi hộp (đ)</label><input name="ballPrice" type="number" step="5000" min="0" value="${b.ballPrice}"></div></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Tiền banh chia đều cho thành viên cố định và cộng vào phí tháng (làm tròn lên 5.000đ).</div>
     <div class="muted" style="font-size:12px;margin-top:6px">Mỗi buổi có ${b.slots} chỗ trống cho vãng lai (tối đa ${S.club.cap} người − ${b.members} thành viên). Xác suất 10% nghĩa là trung bình ${(b.slots*0.1).toLocaleString("vi-VN")} vãng lai/buổi.</div>
     <div class="muted" style="font-size:12px;margin-top:6px">Phí vãng lai lấy từ Cài đặt (${money(S.club.guestFee)}/buổi).</div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Tính lại</button></div>`,
   fd => {
     const d = {year:+fd.get("year")||2027, members:Math.max(1,+fd.get("members")||12), perHour:+fd.get("perHour")||0, perCourt:fd.get("perCourt")==="1",
       courts:Math.max(1,+fd.get("courts")||2), hours:+fd.get("hours")||2, days:fd.getAll("days").map(Number), guestRate:Math.max(0,Math.min(100,+fd.get("guestRate")||0)),
-      balls:+fd.get("balls")||0, reserve:0};
+      ballBoxes:Math.max(0,+fd.get("ballBoxes")||0), ballPrice:Math.max(0,+fd.get("ballPrice")||0), reserve:0};
     if(!d.days.length){ toast("Chọn ít nhất 1 ngày"); return false; }
     W("club/budget", d).then(ok=>ok&&toast("Đã tính lại dự toán"));
   });
@@ -889,22 +935,23 @@ function sessionText(id){
 }
 function duesText(mo){
   const u = unpaid(mo);
-  return `💰 ${S.club.name} – quỹ ${fmtMonth(mo).toLowerCase()}: ${money(S.club.fee)}/người\nCòn ${u.length} bạn chưa đóng: ${u.map(m=>m.name).join(", ")}\nCảm ơn cả nhà! 🎾`;
+  return `💰 ${S.club.name} – quỹ ${fmtMonth(mo).toLowerCase()}: ${dueTxt()}/người\nCòn ${u.length} bạn chưa đóng: ${u.map(m=>m.name).join(", ")}\nCảm ơn cả nhà! 🎾`;
 }
 /* ============ QUỸ THEO THÁNG ============ */
 const inMo = (d, mo) => (d || "").slice(0,7) === mo;
 const sDate = id => (S.sessions.find(x=>x.id===id) || {}).date || "";
 function monthStats(mo){
   const sum = (arr, f=x=>+x.amount||0) => arr.reduce((a,x)=>a+f(x),0);
-  const dues = Object.values(S.dues[mo]||{}).reduce((a,v)=>a+(typeof v==="number"?v:S.club.fee),0);
+  const dues = Object.values(S.dues[mo]||{}).reduce((a,v)=>a+(typeof v==="number"?v:due()),0);
+  const balls = ballOn(mo) ? bud().balls : 0, ballsPlan = S.club.start && mo >= S.club.start ? bud().balls : 0;
   const guest = sum(S.guests.filter(g=>g.paid && inMo(sDate(g.s), mo)), g=>+g.amount||S.club.guestFee);
   const otherIn = sum(S.incomes.filter(x=>inMo(x.date, mo)));
   const ses = S.sessions.filter(s=>inMo(s.date, mo));
   const court = sum(ses.filter(s=>s.date<=today()), s=>+s.cost||0), courtPlan = sum(ses, s=>+s.cost||0);
   const otherOut = sum(S.expenses.filter(x=>x.pot!=="party" && inMo(x.date, mo)));
   const partyOut = sum(S.expenses.filter(x=>x.pot==="party" && inMo(x.date, mo)));
-  return {mo, dues, guest, otherIn, court, courtPlan, otherOut, partyOut, played:ses.filter(s=>s.date<=today()).length, sessions:ses.length,
-    op: dues+otherIn-court-otherOut, party: guest-partyOut};
+  return {mo, dues, guest, otherIn, court, courtPlan, balls, ballsPlan, otherOut, partyOut, played:ses.filter(s=>s.date<=today()).length, sessions:ses.length,
+    op: dues+otherIn-court-balls-otherOut, party: guest-partyOut};
 }
 function monthlyRows(year){
   // số dư đầu năm = mọi thu chi trước năm này
@@ -919,16 +966,16 @@ function monthlyCard(){
   const short = n => (n<0?"−":"") + (Math.abs(n)>=1e6 ? (Math.abs(n)/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1})+"tr" : Math.round(Math.abs(n)/1000)+"k");
   const rows = monthlyRows(year);
   return `<div class="card"><h2 style="font-size:15px">Quỹ theo tháng ${year}</h2>
-    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Hội phí</th><th class="n">Tiền sân</th><th class="n">Quỹ sân</th><th class="n">Vãng lai</th><th class="n">Tournament</th></tr>
+    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Hội phí</th><th class="n">Sân + banh</th><th class="n">Quỹ sân</th><th class="n">Vãng lai</th><th class="n">Tournament</th></tr>
     ${rows.map(r => { const fut = r.mo > cur; const m = +r.mo.slice(5);
       return `<tr${r.mo===fundMonth?' style="background:var(--soft)"':""} onclick="fundMonth='${r.mo}';render()" style="cursor:pointer">
         <td>T${m}</td><td class="n">${r.dues?short(r.dues):"–"}</td>
-        <td class="n">${r.court?short(r.court):"–"}${r.courtPlan>r.court?`<br><small class="muted">dự kiến ${short(r.courtPlan)}</small>`:""}</td>
+        <td class="n">${r.court+r.balls?short(r.court+r.balls):"–"}${r.courtPlan+r.ballsPlan>r.court+r.balls?`<br><small class="muted">dự kiến ${short(r.courtPlan+r.ballsPlan)}</small>`:""}</td>
         <td class="n">${fut?"":`<b style="color:${r.opBal<0?"var(--warn)":"inherit"}">${short(r.opBal)}</b>`}</td>
         <td class="n">${r.guest?short(r.guest):"–"}</td>
         <td class="n">${fut?"":`<b>${short(r.partyBal)}</b>`}</td></tr>`; }).join("")}
     </table></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">Quỹ sân = hội phí + thu khác − tiền sân (buổi đã chơi) − chi khác. Quỹ tournament = tiền vãng lai − chi tournament. Số dư là lũy kế cuối tháng. Bấm một tháng để xem chi tiết.</div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Quỹ sân = hội phí (gồm tiền banh) + thu khác − tiền sân (buổi đã chơi) − tiền banh (trừ đầu tháng) − chi khác. Quỹ tournament = tiền vãng lai − chi tournament. Số dư là lũy kế cuối tháng. Bấm một tháng để xem chi tiết.</div>
   </div>`;
 }
 function monthDetail(mo){
@@ -937,7 +984,7 @@ function monthDetail(mo){
   return `<div style="margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px">
     <b style="font-size:14px">Thu chi ${fmtMonth(mo).toLowerCase()}</b> <span class="muted" style="font-size:12px">· ${r.played}/${r.sessions} buổi đã chơi</span>
     ${line("Hội phí", "+"+money(r.dues), "money-in")}${r.otherIn?line("Thu khác", "+"+money(r.otherIn), "money-in"):""}
-    ${line("Tiền sân", "−"+money(r.court), "money-out")}${r.otherOut?line("Chi khác", "−"+money(r.otherOut), "money-out"):""}
+    ${line("Tiền sân", "−"+money(r.court), "money-out")}${r.balls?line(`Tiền banh (${bud().ballBoxes} hộp)`, "−"+money(r.balls), "money-out"):""}${r.otherOut?line("Chi khác", "−"+money(r.otherOut), "money-out"):""}
     ${line("<b>Quỹ sân trong tháng</b>", `<b>${r.op<0?"−":"+"}${money(Math.abs(r.op))}</b>`)}
     ${line("Vãng lai → quỹ tournament", "+"+money(r.guest), "money-in")}${r.partyOut?line("Chi tournament", "−"+money(r.partyOut), "money-out"):""}
     <div class="toolbar" style="margin:8px 0 0"><button class="btn sm sec" onclick="copy(monthText('${mo}'))">Gửi báo cáo ${fmtMonth(mo).toLowerCase()}</button></div>
@@ -949,7 +996,7 @@ function monthText(mo){
   return `💰 ${S.club.name} – Quỹ ${fmtMonth(mo).toLowerCase()}\n`
     + `🎾 ${r.played}/${r.sessions} buổi đã chơi\n`
     + `QUỸ SÂN\n  Hội phí: +${money(r.dues)} (${paid}/${n} người)\n` + (r.otherIn?`  Thu khác: +${money(r.otherIn)}\n`:"")
-    + `  Tiền sân: −${money(r.court)}\n` + (r.otherOut?`  Chi khác: −${money(r.otherOut)}\n`:"")
+    + `  Tiền sân: −${money(r.court)}\n` + (r.balls?`  Tiền banh (${bud().ballBoxes} hộp): −${money(r.balls)}\n`:"") + (r.otherOut?`  Chi khác: −${money(r.otherOut)}\n`:"")
     + `  👉 Số dư cuối tháng: ${money(r.opBal)}\n`
     + `QUỸ TỔ CHỨC TOURNAMENT\n  Vãng lai: +${money(r.guest)}\n` + (r.partyOut?`  Chi tournament: −${money(r.partyOut)}\n`:"")
     + `  👉 Số dư: ${money(r.partyBal)}\n`
@@ -958,13 +1005,13 @@ function monthText(mo){
 
 function fundText(){
   const f = fundTotals();
-  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nQUỸ SÂN: ${money(f.op)}\n  Hội phí: ${money(f.duesIn)}\n  Thu khác: ${money(f.otherIn)}\n  Tiền sân: −${money(f.courtOut)}\n  Chi khác: −${money(f.otherOut)}\nQUỸ TỔ CHỨC TOURNAMENT: ${money(f.party)}\n  Vãng lai: ${money(f.guestIn)}\n  Đã chi: −${money(f.partyOut)}\n👉 Tổng quỹ: ${money(f.balance)}`;
+  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nQUỸ SÂN: ${money(f.op)}\n  Hội phí: ${money(f.duesIn)}\n  Thu khác: ${money(f.otherIn)}\n  Tiền sân: −${money(f.courtOut)}\n  Tiền banh: −${money(f.ballOut)}\n  Chi khác: −${money(f.otherOut)}\nQUỸ TỔ CHỨC TOURNAMENT: ${money(f.party)}\n  Vãng lai: ${money(f.guestIn)}\n  Đã chi: −${money(f.partyOut)}\n👉 Tổng quỹ: ${money(f.balance)}`;
 }
 
 /* ============ HỘP THOẠI ============ */
-function payDues(mo,id,on){ on ? W(`dues/${mo}__${id}`, {mo, m:id, amount:S.club.fee}) : D(`dues/${mo}__${id}`); }
+function payDues(mo,id,on){ on ? W(`dues/${mo}__${id}`, {mo, m:id, amount:due()}) : D(`dues/${mo}__${id}`); }
 function joinBtn(s){
-  if(!ME || !mem(ME)) return "";
+  if(!ME || !mem(ME) || mem(ME).pending) return "";
   const j = s.attendees.includes(ME);
   return `<button class="btn sm ${j?"sec":""}" onclick="toggleJoin('${s.id}')">${j?"✓ Đã đăng ký":"Tôi tham gia"}</button>`;
 }
@@ -975,9 +1022,10 @@ function toggleJoin(sid){
 }
 function whoAmI(){
   const act = active(); if(!act.length) return "";
-  if(ME && mem(ME)) return `<div class="me">Bạn là <b>${esc(mname(ME))}</b> · <a href="#" onclick="setMe(null);return false">đổi</a></div>`;
+  if(ME && mem(ME)) return `<div class="me">Bạn là <b>${esc(mname(ME))}</b>${mem(ME).pending?` <span class="tag no">Chờ Hội trưởng duyệt</span>`:""} · <a href="#" onclick="setMe(null);return false">đổi</a></div>`;
   return `<div class="card"><h2 style="font-size:15px">Bạn là ai trong hội?</h2><div class="muted" style="font-size:13px;margin-bottom:8px">Chọn tên mình để tự đăng ký buổi chơi bằng một chạm (chỉ nhớ trên máy này).</div>
-    <div class="chips">${act.map(m=>`<button class="chip" onclick="setMe('${m.id}')">${esc(m.name)}</button>`).join("")}</div></div>`;
+    <div class="chips">${act.map(m=>`<button class="chip" onclick="setMe('${m.id}')">${esc(m.name)}</button>`).join("")}</div>
+    <div class="toolbar" style="margin:10px 0 0"><span class="muted" style="font-size:13px">Chưa có tên?</span><button class="btn sm" onclick="joinDlg()">Đăng ký gia nhập</button></div></div>`;
 }
 
 /* ============ HỘP THOẠI ============ */
@@ -1004,7 +1052,7 @@ function inviteText(m){
   return `🎾 ${m ? `Chào ${m.name}!` : "Chào cả nhà!"} Mời ${m ? "bạn" : "mọi người"} vào app ${S.club.name} để đăng ký buổi chơi, xem chia trận, ghi & xác nhận tỉ số, theo dõi hội phí và quỹ tournament.
 👉 Mở app: ${appLink()}
 ✅ Lần đầu mở: bấm "Bạn là ai trong hội?" và chọn ${m ? `tên "${m.name}"` : "đúng tên mình"} (chỉ cần làm 1 lần trên mỗi máy).
-📅 Lịch chơi: ${days} hàng tuần, ${b.courts} sân, 20:00–22:00 · Hội phí ${money(S.club.fee)}/tháng.
+📅 Lịch chơi: ${days} hàng tuần, ${b.courts} sân, 20:00–22:00 · Phí tháng ${money(due())} (gồm tiền banh).
 📜 Đọc Điều lệ hội ở nút "Điều lệ" trên đầu app.`;
 }
 function inviteDlg(id){
@@ -1021,7 +1069,7 @@ function editMember(id){
   const m = id ? mem(id) : {name:"",phone:"",level:"550",role:"",active:true};
   openDlg(`<h3>${id?"Sửa":"Thêm"} thành viên</h3>
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
-    <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
+    <div class="two"><div><label>SĐT Zalo</label><input name="phone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" value="${esc(m.phone)}"></div>
     <div><label>Trình (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===pts(m.level)?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div></div>
     <div class="two"><div><label>Vai trò</label><select name="role">${["","Hội trưởng","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role==="Chủ nhiệm"?"Hội trưởng":m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
@@ -1029,8 +1077,9 @@ function editMember(id){
     ${id?`<div class="toolbar" style="margin:10px 0 0"><button type="button" class="btn sm zalo" onclick="inviteDlg('${id}')">Mời qua Zalo</button><button type="button" class="btn sm sec" onclick="offDlg('${id}')">Đăng ký nghỉ (off)</button>${S.offs.filter(o=>o.m===id).length?`<span class="muted" style="font-size:12px">${S.offs.filter(o=>o.m===id).length} lần đã đăng ký</span>`:""}</div>`:""}
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const d = {name:fd.get("name").trim(), phone:fd.get("phone").trim(), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1"};
+    const d = {name:fd.get("name").trim(), phone:normPhone(fd.get("phone")), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1", pending:false};
     if(!d.name) return false;
+    if(d.phone && !okPhone(d.phone)){ toast("Số Zalo chưa đúng (10 số, bắt đầu bằng 0)"); return false; }
     const nid = id || uid();
     W("members/"+nid, d).then(ok=>{ if(!ok) return; toast("Đã lưu"); if(!id) setTimeout(()=>{ if(mem(nid)) inviteDlg(nid); }, 400); });
   });
@@ -1137,7 +1186,7 @@ function settings(){
   openDlg(`<h3>Cài đặt hội</h3>
     <label>Tên hội</label><input name="name" required value="${esc(S.club.name)}">
     <label>Sân quen / địa điểm mặc định</label><input name="place" value="${esc(S.club.place)}">
-    <div class="two"><div><label>Phí hàng tháng (đ/người)</label><input name="fee" type="number" step="1000" min="0" value="${S.club.fee}"></div>
+    <div class="two"><div><label>Hội phí sân (đ/người/tháng, chưa gồm banh)</label><input name="fee" type="number" step="1000" min="0" value="${S.club.fee}"></div>
     <div><label>Số sân thường thuê</label><input name="courts" type="number" min="1" max="5" value="${S.club.courts}"></div></div>
     <div class="two"><div><label>Phí vãng lai (đ/buổi)</label><input name="guestFee" type="number" step="1000" min="0" value="${S.club.guestFee}"></div>
     <div><label>Tối đa mỗi buổi (người)</label><input name="cap" type="number" min="2" max="40" value="${S.club.cap}"></div></div>
