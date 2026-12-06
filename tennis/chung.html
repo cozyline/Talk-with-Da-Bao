@@ -210,9 +210,9 @@ const LEVELS = Array.from({length:36}, (_,i) => String(450 + i*10)); // 450 … 
 /* Trình cá nhân theo thang trăm HCM (500–750+). Dữ liệu cũ: NTRP 3.0 → 600, thang 300 → 600. */
 const pts = v => { const n = parseFloat(v || "550"); return Math.round(n < 10 ? n*200 : n < 450 ? n*2 : n); };
 const DEF_CLUB = {name:"Hội Tennis", fee:200000, guestFee:150000, cap:16, courts:2, place:""};
-const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests","confirms","offs"];
-const C = {club:{}, budget:null, charter:null, confirms:{}, offs:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
-let S = {club:{...DEF_CLUB}, members:[], guests:[], confirms:[], offs:[], charter:null, sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
+const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests","confirms","offs","reminds"];
+const C = {club:{}, budget:null, charter:null, confirms:{}, offs:{}, reminds:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
+let S = {club:{...DEF_CLUB}, members:[], guests:[], confirms:[], offs:[], reminds:[], charter:null, sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
 let db = null, ready = false, readOnly = false, offline = false;
 const loaded = new Set();
 let ME = null; try{ ME = localStorage.getItem("hoiTennis.me"); }catch(e){}
@@ -229,7 +229,7 @@ function rebuild(){
     dues, incomes: mv.filter(x => x.kind === "in"), expenses: mv.filter(x => x.kind !== "in"),
     matches: Object.values(C.matches).map(x => ({...x, a: x.a || [], b: x.b || []})),
     pairing: C.pairing, budget: C.budget, charter: C.charter,
-    confirms: Object.values(C.confirms), offs: Object.values(C.offs)
+    confirms: Object.values(C.confirms), offs: Object.values(C.offs), reminds: Object.values(C.reminds)
   };
   const p = S.pairing;
   pairState.plan = p && p.date === today() ? JSON.parse(JSON.stringify(p.rounds || (p.games ? [{games:p.games, rest:p.rest||[]}] : []))) : [];
@@ -502,6 +502,7 @@ function charterDefault(){
 - Phí tháng: ${dueTxt()}/người/tháng.
 - Tiền banh: ${bud().ballBoxes} hộp/tháng × ${money(bud().ballPrice)}, chia đều cho thành viên cố định.
 - Thành viên đóng đủ hội phí hàng tháng dù có tham gia đầy đủ các buổi hay không.
+- Hạn đóng: ngày ${dueDay()} hàng tháng; Hội trưởng/Thủ quỹ nhắc qua Zalo từ đầu tháng.
 - Hội phí dùng trả tiền sân; phần dư chuyển vào quỹ tổ chức tournament.
 
 Điều 3. Vãng lai
@@ -683,7 +684,7 @@ function home(){
       <button class="btn sm sec" onclick="copy(sessionText('${next.id}'))">Gửi lịch vào nhóm</button></div>`
       : `<div class="muted">Chưa có buổi nào. Thêm lịch để mọi người cùng biết.</div>`}
   </div>
-  ${up.length ? `<div class="card"><h2>Chưa đóng hội phí ${fmtMonth(feeMonth()).toLowerCase()}<span class="sp"></span><button class="btn sm sec" onclick="copy(duesText('${feeMonth()}'))">Nhắc nhóm</button></h2>
+  ${thisMonth() >= feeMonth() && up.length ? remindCard(feeMonth()) : up.length ? `<div class="card"><h2>Chưa đóng hội phí ${fmtMonth(feeMonth()).toLowerCase()}<span class="sp"></span><button class="btn sm sec" onclick="copy(duesText('${feeMonth()}'))">Nhắc nhóm</button></h2>
     <div class="chips">${up.map(m=>`<span class="chip">${esc(m.name)}</span>`).join("")}</div></div>` : ""}
   <div class="card" onclick="go('charter')" style="cursor:pointer;display:flex;align-items:center;gap:10px"><div class="main" style="flex:1"><b>Điều lệ hội</b><div class="muted" style="font-size:13px">Hội phí, vãng lai, nghỉ phép, xác nhận tỉ số, tính điểm 6 tháng</div></div><span class="btn sm sec">Xem</span></div>
   <div class="card"><h2>Dẫn đầu bảng xếp hạng</h2>
@@ -856,8 +857,8 @@ function fund(){
       <b style="flex:1;text-align:center">Phí ${fmtMonth(mo).toLowerCase()} · ${money(due())}/người</b>
       <button class="btn sm sec" onclick="fundMonth='${shift(1)}';render()">›</button></div>
     <div class="muted" style="font-size:13px;margin-bottom:4px">Đã đóng ${nPaid}/${act.length} · thu được ${money(act.reduce((a,m)=>a+(paid[m.id]?(typeof paid[m.id]==="number"?paid[m.id]:due()):0),0))}.${ballShare()?` Gồm hội phí ${money(S.club.fee)} + tiền banh ${money(ballShare())}.`:""} Bấm tên để đánh dấu.</div>
-    ${act.map(m=>`<label class="chk"><input type="checkbox" ${paid[m.id]?"checked":""} onchange="payDues('${mo}','${m.id}',this.checked)"><span style="flex:1">${esc(m.name)}</span>${paid[m.id]?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa</span>`}</label>`).join("")}
-    ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm sec" onclick="copy(duesText('${mo}'))">Nhắc người chưa đóng</button></div>`:""}
+    ${act.map(m=>`<label class="chk"><input type="checkbox" ${paid[m.id]?"checked":""} onchange="payDues('${mo}','${m.id}',this.checked)"><span style="flex:1">${esc(m.name)}</span>${paid[m.id]?`<span class="tag ok">Đã đóng</span>`:`${remindOf(mo,m.id)?`<small class="muted" style="margin-right:6px">nhắc ${fmtDate(remindOf(mo,m.id).at).replace(/^\S+, /,"")}</small>`:""}<button type="button" class="btn sm ghost zl" onclick="event.preventDefault();remindDlg('${m.id}','${mo}')">Zalo</button> <span class="tag no">Chưa</span>`}</label>`).join("")}
+    ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm zalo" onclick="remindGroup('${mo}')">Nhắc cả nhóm qua Zalo</button></div>`:""}
     ${monthDetail(mo)}
   </div>
   <div class="card"><h2 style="font-size:15px">Thu – chi<span class="sp"></span><button class="btn sm sec" onclick="editMoney('in')">+ Thu</button><button class="btn sm" onclick="editMoney('out')">+ Chi</button></h2>
@@ -954,9 +955,55 @@ function sessionText(id){
   const s = S.sessions.find(x=>x.id===id);
   return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}${s.end?"–"+s.end:""}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Thành viên (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\n${s.guests.length?`Vãng lai (${s.guests.length}): ${s.guests.map(g=>g.name).join(", ")}\n`:""}Còn ${Math.max(0,slotsLeft(s))} chỗ cho vãng lai (${money(S.club.guestFee)}/buổi)\nAi tham gia thả ❤️ nhé!`;
 }
+/* ============ NHẮC PHÍ QUA ZALO HÀNG THÁNG ============ */
+const dueDay = () => +S.club.dueDay || 5;
+const moNum = mo => `${+mo.slice(5)}/${mo.slice(0,4)}`;
+const dueDate = mo => `${String(dueDay()).padStart(2,"0")}/${mo.slice(5)}/${mo.slice(0,4)}`;
+const overdue = mo => mo < thisMonth() || (mo === thisMonth() && +today().slice(8) > dueDay());
+const remindOf = (mo, mid) => S.reminds.find(r => r.mo === mo && r.m === mid);
+const canRemind = () => { const me = ME && mem(ME); return !president() || isPres() || (me && me.role === "Thủ quỹ"); };
+function remindMsg(m, mo){
+  return `🎾 ${S.club.name} – nhắc phí tháng ${moNum(mo)}
+Chào ${m.name}! Phí tháng ${moNum(mo)} của bạn là ${dueTxt()}.
+⏰ Hạn đóng: ${dueDate(mo)}${overdue(mo) ? " (đã quá hạn)" : ""}.
+${S.club.bank ? `🏦 Chuyển khoản: ${S.club.bank}\n📝 Nội dung: ${m.name} phi T${moNum(mo)}\n` : ""}Đóng xong báo Thủ quỹ hoặc Hội trưởng đánh dấu trên app: ${appLink()}
+Cảm ơn bạn! 🙏`;
+}
+function remindDlg(mid, mo){
+  const m = mem(mid); if(!m) return;
+  const r = remindOf(mo, mid), url = zaloLink(m.phone);
+  openDlg(`<h3>Nhắc phí ${esc(m.name)} qua Zalo</h3>
+    <textarea rows="8" readonly id="remTxt">${esc(remindMsg(m, mo))}</textarea>
+    <div class="muted" style="font-size:12px;margin-top:6px">${m.phone ? `Bấm "Mở Zalo" – lời nhắc tự sao chép, chỉ cần dán và gửi cho ${esc(m.phone)}.` : `Chưa có số Zalo của ${esc(m.name)} – thêm trong hồ sơ thành viên.`}
+    ${r ? `Đã nhắc ${fmtDate(r.at)}${r.by && mem(r.by) ? " bởi " + esc(mname(r.by)) : ""}${r.n > 1 ? ` (${r.n} lần)` : ""}.` : ""}</div>
+    <div class="act"><button class="btn sec" value="x">Đóng</button><button type="button" class="btn sec" onclick="copy($('#remTxt').value);markReminded('${mid}','${mo}')">Sao chép</button>
+    <a class="btn zalo" href="${url}" target="_blank" rel="noopener" onclick="copy($('#remTxt').value);markReminded('${mid}','${mo}')">Mở Zalo</a></div>`);
+}
+function markReminded(mid, mo){
+  const r = remindOf(mo, mid);
+  W(`reminds/${mo}__${mid}`, {mo, m:mid, at:today(), by:ME||"", n:(r && r.n || 0) + 1});
+}
+function remindGroup(mo){
+  const u = unpaid(mo); copy(duesText(mo));
+  W(`reminds/${mo}__group`, {mo, m:"group", at:today(), by:ME||"", n:((remindOf(mo,"group")||{}).n||0)+1});
+  window.open("https://zalo.me/", "_blank", "noopener");
+}
+function remindCard(mo, compact){
+  const u = unpaid(mo); if(!u.length) return "";
+  const g = remindOf(mo, "group"), od = overdue(mo), mgr = canRemind();
+  const me = ME && u.find(m => m.id === ME);
+  const mine = me ? `<div class="card" style="border-left:4px solid var(--warn)"><b>Bạn chưa đóng phí tháng ${moNum(mo)}</b>
+      <div class="muted" style="font-size:13px;margin-top:4px">${dueTxt()} · hạn ${dueDate(mo)}${od?` · <b style="color:var(--warn)">đã quá hạn</b>`:""}${S.club.bank?`<br>Chuyển khoản: ${esc(S.club.bank)}`:""}</div></div>` : "";
+  if(!mgr) return mine;
+  return mine + `<div class="card"${compact?"":` style="border-left:4px solid ${od?"var(--warn)":"var(--ball)"}"`}><h2 style="font-size:17px">${od?"Quá hạn":"Nhắc"} phí tháng ${moNum(mo)} qua Zalo<span class="sp"></span><button class="btn sm zalo" onclick="remindGroup('${mo}')">Nhắc cả nhóm</button></h2>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">${u.length} người chưa đóng · hạn ${dueDate(mo)}${g?` · đã nhắc nhóm ${fmtDate(g.at)}`:""}. Bấm Zalo để gửi lời nhắc riêng.</div>
+    ${u.map(m => { const r = remindOf(mo, m.id); return `<div class="row"><div class="main"><b>${esc(m.name)}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}${r?` · đã nhắc ${fmtDate(r.at)}${r.n>1?` (${r.n} lần)`:""}`:""}</small></div>
+      <button class="btn sm ${r?"ghost zl":"zalo"}" onclick="remindDlg('${m.id}','${mo}')">${r?"Nhắc lại":"Zalo"}</button></div>`; }).join("")}
+  </div>`;
+}
 function duesText(mo){
   const u = unpaid(mo);
-  return `💰 ${S.club.name} – quỹ ${fmtMonth(mo).toLowerCase()}: ${dueTxt()}/người\nCòn ${u.length} bạn chưa đóng: ${u.map(m=>m.name).join(", ")}\nCảm ơn cả nhà! 🎾`;
+  return `💰 ${S.club.name} – phí tháng ${moNum(mo)}: ${dueTxt()}/người\n⏰ Hạn đóng: ${dueDate(mo)}\nCòn ${u.length} bạn chưa đóng: ${u.map(m=>m.name).join(", ")}\n${S.club.bank?`🏦 Chuyển khoản: ${S.club.bank}\n`:""}Cảm ơn cả nhà! 🎾`;
 }
 /* ============ QUỸ THEO THÁNG ============ */
 const inMo = (d, mo) => (d || "").slice(0,7) === mo;
@@ -1219,6 +1266,8 @@ function settings(){
     <div><label>Số sân thường thuê</label><input name="courts" type="number" min="1" max="5" value="${S.club.courts}"></div></div>
     <div class="two"><div><label>Phí vãng lai (đ/buổi)</label><input name="guestFee" type="number" step="1000" min="0" value="${S.club.guestFee}"></div>
     <div><label>Tối đa mỗi buổi (người)</label><input name="cap" type="number" min="2" max="40" value="${S.club.cap}"></div></div>
+    <div class="two"><div><label>Hạn đóng phí (ngày trong tháng)</label><input name="dueDay" type="number" min="1" max="28" value="${dueDay()}"></div><div></div></div>
+    <label>Thông tin chuyển khoản (hiện trong lời nhắc Zalo)</label><input name="bank" placeholder="VD: Vietcombank 0123456789 – Nguyễn Văn A" value="${esc(S.club.bank||"")}">
     <h3 style="margin-top:18px">Dữ liệu chung</h3>
     <div class="muted" style="font-size:13px">Mọi thay đổi được lưu lên mạng và hiện ngay trên máy của các thành viên khác. Chủ hội mời thành viên ở nút <b>Share</b> của trang này, chọn quyền <b>Editor</b> để họ sửa được.</div>
     <div class="toolbar" style="margin-top:8px"><button type="button" class="btn sec sm" onclick="exportData()">Sao chép bản sao lưu</button>
@@ -1226,9 +1275,10 @@ function settings(){
     <button type="button" class="btn danger sm" onclick="resetAll()">Xoá toàn bộ</button></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2))};
+    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2)),
+      dueDay:Math.max(1,Math.min(28,+fd.get("dueDay")||5)), bank:fd.get("bank").trim()};
     pairState.courts = c.courts;
-    W("club/info", c).then(ok=>ok&&toast("Đã lưu cài đặt"));
+    W("club/info", {...C.club, ...c}).then(ok=>ok&&toast("Đã lưu cài đặt"));
   });
 }
 $("#btnSettings").onclick = settings; $("#clubName").onclick = settings;
