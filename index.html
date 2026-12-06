@@ -2,6 +2,18 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>
+/* Hiện lỗi ngay trên màn hình để phụ huynh chụp lại gửi người hỗ trợ */
+window.__errs=[];
+window.onerror=function(msg,src,line,col){
+  try{
+    window.__errs.push(msg+" (dòng "+line+":"+col+")");
+    var b=document.getElementById("errBox");
+    if(!b){b=document.createElement("div");b.id="errBox";b.setAttribute("style","position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap");(document.body||document.documentElement).appendChild(b)}
+    b.textContent="Đá Bào gặp lỗi – hãy chụp màn hình gửi người hỗ trợ:\n"+window.__errs.slice(-3).join("\n")+"\n"+navigator.userAgent.slice(0,90);
+  }catch(e){}
+};
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk with Đá Bào</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -103,7 +115,7 @@ main{flex:1;overflow-y:auto;max-width:720px;width:100%;margin:0 auto;padding:6px
 #mic{width:72px;height:72px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center;box-shadow:0 4px 0 #c94a3c}
 #mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,107,90,.25),0 4px 0 #c94a3c}}
-.over{position:fixed;inset:0;background:rgba(15,28,46,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.over{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,28,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .over[hidden]{display:none}
 .card{background:var(--card);border-radius:24px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .card h2{font:800 26px/1.1 "Baloo 2";margin:0 0 6px}
@@ -117,7 +129,7 @@ textarea{width:100%;height:50vh;font:13px/1.45 ui-monospace,Menlo,monospace;bord
 .kbtip a{color:#17324d;font-weight:800;margin-left:4px}
 .steps{padding-left:22px;margin:8px 0}.steps li{margin:8px 0}
 .small{font-size:14px;color:var(--soft)}
-.sheet{position:fixed;inset:0;z-index:9;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
 .sheet>*{max-width:680px;margin-left:auto;margin-right:auto}
 .shead{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 10px;border-bottom:2px solid var(--line)}
@@ -193,7 +205,7 @@ textarea{width:100%;height:50vh;font:13px/1.45 ui-monospace,Menlo,monospace;bord
     <img src="icon-180.png" width="110" height="110" alt="" style="border-radius:26px">
     <h2>Hello! I'm Đá Bào!</h2>
     <p>Chọn một chủ đề, bấm nút 🎤 màu cam rồi nói tiếng Anh với Đá Bào nhé. Chưa biết nói gì thì chạm vào câu gợi ý.</p>
-    <button class="big" id="go">Let's talk!</button>
+    <button class="big" id="go" type="button" onclick="document.getElementById('startOv').hidden=true">Let's talk!</button>
   </div>
 </div>
 
