@@ -537,7 +537,7 @@ function fund(){
 }
 
 /* ============ DỰ TOÁN NĂM ============ */
-const DEF_BUD = {year:2027, members:14, perHour:400000, perCourt:true, courts:2, hours:2, days:[3,5], guests:6, guestFee:150000, balls:0, reserve:20};
+const DEF_BUD = {year:2027, members:14, perHour:400000, perCourt:true, courts:2, hours:2, days:[3,5], guests:6, guestFee:150000, balls:0, reserve:10};
 const bud = () => ({...DEF_BUD, guestFee:S.club.guestFee, ...(S.budget||{})});
 function budgetCalc(b, guestsOverride){
   const g = guestsOverride ?? b.guests;
