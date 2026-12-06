@@ -216,7 +216,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:22px}
 <footer>Talk with Đá Bào · bản dùng thử miễn phí</footer>
 
 <script>
-{
+(function(){
 const U=[["Birthday party","Tiệc sinh nhật","pasta · pizza · popcorn"],["In the backyard","Ở sân sau","kite · kitten · bike"],["At the seaside","Ở bãi biển","sea · sand · sail"],["In the countryside","Ở nông thôn","rainbow · river · road"],["In the classroom","Trong lớp học","question · quiz · square"],["On the farm","Ở nông trại","fox · ox · box"],["In the kitchen","Trong bếp","jam · jelly · juice"],["In the village","Trong làng","village · van · volleyball"],["Grocery store","Cửa hàng tạp hóa","yogurt · yams · yo-yo"],["At the zoo","Ở sở thú","zebra · zebu · zoo"],["In the playground","Ở sân chơi","sliding · riding · driving"],["At the café","Ở quán cà phê","cake · grapes · table"],["Maths class","Giờ Toán","eleven → fifteen"],["At home","Ở nhà","father · mother · sister"],["Clothes shop","Cửa hàng quần áo","shirt · shorts · shoes"],["At the campsite","Khu cắm trại","tent · teapot · blanket"]];
 
 /* ---------- góp ý: gửi vào Google Form ghi trong file form.txt ---------- */
@@ -262,7 +262,7 @@ document.getElementById("fbForm").onsubmit=async e=>{
 };
 
 document.getElementById("units").innerHTML=U.map((u,i)=>`<div class="u"><small>Bài ${i+1}</small><span>${u[0]}</span><em>${u[1]}</em><i>${u[2]}</i></div>`).join("");
-}
+})();
 </script>
 </body>
 </html>
