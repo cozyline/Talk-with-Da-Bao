@@ -94,6 +94,8 @@ dialog .list{max-height:42vh;overflow:auto;border:1px solid var(--line);border-r
 header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
 .me{font-size:13px;color:var(--muted);margin:-4px 0 10px}.me a{color:var(--green)}
 .banner{background:var(--nobg);color:var(--warn);border-radius:var(--r);padding:10px 12px;font-size:14px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.chip small{opacity:.7;font-size:11px}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 </style>
 </head>
@@ -108,7 +110,7 @@ header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
   <button data-tab="home"><span>🏠</span>Tổng quan</button>
   <button data-tab="members"><span>👥</span>Thành viên</button>
   <button data-tab="sessions"><span>📅</span>Lịch chơi</button>
-  <button data-tab="pair"><span>🎾</span>Chia cặp</button>
+  <button data-tab="pair"><span>🎾</span>Chia trận</button>
   <button data-tab="matches"><span>🏆</span>Xếp hạng</button>
   <button data-tab="fund"><span>💰</span>Quỹ</button>
 </nav>
@@ -121,10 +123,10 @@ header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
 "use strict";
 /* ============ DỮ LIỆU DÙNG CHUNG (db) ============ */
 const LEVELS = ["2.5","3.0","3.5","4.0","4.5","5.0"];
-const DEF_CLUB = {name:"Hội Tennis", fee:200000, courts:2, place:""};
-const COLS = ["members","sessions","rsvp","matches","moneys","dues"];
-const C = {club:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}};
-let S = {club:{...DEF_CLUB}, members:[], sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
+const DEF_CLUB = {name:"Hội Tennis", fee:200000, guestFee:150000, cap:20, courts:2, place:""};
+const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests"];
+const C = {club:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
+let S = {club:{...DEF_CLUB}, members:[], guests:[], sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
 let db = null, ready = false, readOnly = false, offline = false;
 const loaded = new Set();
 let ME = null; try{ ME = localStorage.getItem("hoiTennis.me"); }catch(e){}
@@ -133,18 +135,17 @@ function setMe(id){ ME = id || null; try{ id ? localStorage.setItem("hoiTennis.m
 function rebuild(){
   const att = {}; Object.values(C.rsvp).forEach(r => { if(C.members[r.m]) (att[r.s] = att[r.s] || []).push(r.m); });
   const dues = {}; Object.values(C.dues).forEach(d => { (dues[d.mo] = dues[d.mo] || {})[d.m] = +d.amount || true; });
-  const mv = Object.values(C.moneys);
+  const mv = Object.values(C.moneys), gs = Object.values(C.guests);
   S = {
     club: {...DEF_CLUB, ...C.club},
-    members: Object.values(C.members),
-    sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || []})),
+    members: Object.values(C.members), guests: gs.filter(g => C.sessions[g.s]),
+    sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || [], guests: gs.filter(g => g.s === s.id).sort((a,b)=>a.name.localeCompare(b.name,"vi"))})),
     dues, incomes: mv.filter(x => x.kind === "in"), expenses: mv.filter(x => x.kind !== "in"),
     matches: Object.values(C.matches).map(x => ({...x, a: x.a || [], b: x.b || []})),
     pairing: C.pairing
   };
   const p = S.pairing;
-  if(p && p.date === today()){ pairState.games = (p.games || []).map(g => ({a:[...g.a], b:[...g.b]})); pairState.rest = [...(p.rest || [])]; }
-  else { pairState.games = []; pairState.rest = []; }
+  pairState.plan = p && p.date === today() ? JSON.parse(JSON.stringify(p.rounds || (p.games ? [{games:p.games, rest:p.rest||[]}] : []))) : [];
 }
 let rq = 0;
 function schedule(){ if(rq) return; rq = requestAnimationFrame(() => { rq = 0; rebuild(); render(); }); }
@@ -198,8 +199,8 @@ const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimez
 const thisMonth = () => today().slice(0,7);
 const fmtDate = s => { if(!s) return ""; const [y,m,d]=s.split("-"); const wd=["CN","T2","T3","T4","T5","T6","T7"][new Date(+y,+m-1,+d).getDay()]; return `${wd}, ${d}/${m}/${y}`; };
 const fmtMonth = s => { const [y,m]=s.split("-"); return `Tháng ${+m}/${y}`; };
-const mem = id => S.members.find(m => m.id === id);
-const mname = id => (mem(id)||{name:"(đã xoá)"}).name;
+const mem = id => S.members.find(m => m.id === id) || S.guests.find(g => g.id === id);
+const mname = id => { const m = mem(id); return m ? m.name + (m.s ? " (VL)" : "") : "(đã xoá)"; };
 const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
 const initials = n => n.trim().split(/\s+/).slice(-1)[0].slice(0,2).toUpperCase();
 const lvl = id => parseFloat((mem(id)||{}).level || "3.0");
@@ -214,9 +215,10 @@ function fundTotals(){
   let duesIn = 0;
   for(const mo in S.dues) for(const id in S.dues[mo]) if(S.dues[mo][id]) duesIn += (typeof S.dues[mo][id]==="number" ? S.dues[mo][id] : S.club.fee);
   const otherIn = S.incomes.reduce((a,x)=>a+(+x.amount||0),0);
+  const guestIn = S.guests.filter(g=>g.paid).reduce((a,g)=>a+(+g.amount||S.club.guestFee),0);
   const courtOut = S.sessions.reduce((a,x)=>a+(+x.cost||0),0);
   const otherOut = S.expenses.reduce((a,x)=>a+(+x.amount||0),0);
-  return {duesIn, otherIn, courtOut, otherOut, balance: duesIn+otherIn-courtOut-otherOut};
+  return {duesIn, otherIn, guestIn, courtOut, otherOut, balance: duesIn+otherIn+guestIn-courtOut-otherOut};
 }
 const payers = () => active().filter(m => m.role !== "Vãng lai");
 const unpaid = mo => payers().filter(m => !(S.dues[mo]||{})[m.id]);
@@ -236,24 +238,74 @@ function standings(){
 
 /* ============ CHIA CẶP ============ */
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function makePairs(ids, courts, mode){
-  // Ưu tiên người đã nghỉ lượt trước được vào sân
-  const prevRest = new Set(pairState.rest || []);
-  let pool = shuffle(ids).sort((a,b)=> (prevRest.has(b)?1:0)-(prevRest.has(a)?1:0));
-  const slots = Math.min(courts*4, Math.floor(pool.length/4)*4);
-  const playing = pool.slice(0,slots), rest = pool.slice(slots);
-  const games = [];
-  if(mode==="random"){
-    const p = shuffle(playing);
-    for(let i=0;i<p.length;i+=4) games.push({a:[p[i],p[i+1]], b:[p[i+2],p[i+3]]});
-  }else{
-    // Cân bằng: xếp theo trình độ (có chút ngẫu nhiên), mỗi nhóm 4 người: mạnh nhất + yếu nhất vs 2 người giữa
-    const p = playing.map(id=>({id, k:lvl(id)+Math.random()*0.4})).sort((x,y)=>y.k-x.k).map(x=>x.id);
-    for(let i=0;i<p.length;i+=4) games.push({a:[p[i],p[i+3]], b:[p[i+1],p[i+2]]});
-  }
-  return {games, rest};
+/* Bố trí sân theo số người: ưu tiên đánh đôi, sân trống còn ≥2 người thì đánh đơn */
+function layout(n, courts){
+  const d = Math.min(courts, Math.floor(n/4));
+  const s = Math.min(courts-d, Math.floor((n-4*d)/2));
+  return {d, s, p: 4*d + 2*s};
 }
-let pairState = {sel:null, courts:null, mode:"balance", games:[], rest:[]};
+/* Lên lịch cả buổi: ai chơi ít được vào trước, hạn chế lặp đồng đội/đối thủ, cân trình độ */
+function planRounds(ids, courts, rounds, mode){
+  const L = layout(ids.length, courts); if(!L.p) return [];
+  const played = {}, single = {}, part = {}, opp = {};
+  ids.forEach(i => { played[i] = 0; single[i] = 0; });
+  const k = (a,b) => a<b ? a+"|"+b : b+"|"+a, inc = (o,x) => o[x] = (o[x]||0) + 1;
+  const sum = arr => arr.reduce((x,id) => x + lvl(id), 0);
+  const out = [];
+  for(let r=0; r<rounds; r++){
+    const order = shuffle(ids).sort((a,b) => played[a]-played[b]);
+    const playing = order.slice(0, L.p), rest = order.slice(L.p);
+    let best = null, bs = Infinity;
+    for(let t=0; t<400; t++){
+      const p = shuffle(playing), games = []; let sc = 0, i = 0;
+      for(let c=0; c<L.d; c++, i+=4) games.push({a:[p[i],p[i+1]], b:[p[i+2],p[i+3]]});
+      for(let c=0; c<L.s; c++, i+=2) games.push({a:[p[i]], b:[p[i+1]]});
+      for(const g of games){
+        if(mode !== "random") sc += Math.abs(sum(g.a) - sum(g.b)) * 10;
+        if(g.a.length === 2) sc += ((part[k(...g.a)]||0) + (part[k(...g.b)]||0)) * 8;
+        else sc += (single[g.a[0]] + single[g.b[0]]) * 6;
+        g.a.forEach(x => g.b.forEach(y => sc += (opp[k(x,y)]||0) * 2));
+      }
+      if(sc < bs){ bs = sc; best = games; }
+    }
+    best.forEach(g => {
+      [...g.a, ...g.b].forEach(x => played[x]++);
+      if(g.a.length === 2){ inc(part, k(...g.a)); inc(part, k(...g.b)); } else { single[g.a[0]]++; single[g.b[0]]++; }
+      g.a.forEach(x => g.b.forEach(y => inc(opp, k(x,y))));
+    });
+    out.push({games: best, rest});
+  }
+  return out;
+}
+let pairState = {sel:null, courts:null, rounds:4, mode:"balance", plan:[]};
+
+const slotsLeft = s => (S.club.cap||20) - s.attendees.length - s.guests.length;
+function guestsDlg(sid){
+  const s = S.sessions.find(x=>x.id===sid); if(!s) return;
+  const gs = s.guests, left = slotsLeft(s);
+  openDlg(`<h3>Vãng lai · ${fmtDate(s.date)}</h3>
+    <div class="muted" style="font-size:13px">${s.attendees.length} thành viên đăng ký · ${gs.length} vãng lai · <b>còn ${Math.max(0,left)} chỗ</b> (tối đa ${S.club.cap} người). Phí vãng lai ${money(S.club.guestFee)}/buổi, đánh dấu đã đóng thì tự cộng vào quỹ.</div>
+    <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">${esc(g.level||"3.0")}</small></span>${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
+    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${LEVELS.map(l=>`<option ${l==="3.0"?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Xong</button><button class="btn" value="ok">+ Thêm</button></div>`,
+  fd => {
+    const name = fd.get("gname").trim(); if(!name){ toast("Nhập tên người vãng lai"); return false; }
+    if(slotsLeft(s) <= 0){ toast(`Buổi này đã đủ ${S.club.cap} người`); return false; }
+    const id = uid();
+    W("guests/"+id, {s:sid, name, level:fd.get("glevel"), paid:false, amount:S.club.guestFee}).then(ok => {
+      if(!ok) return; rebuild(); if(s.date===today() && pairState.sel) pairState.sel.add(id); render(); guestsDlg(sid);
+    });
+    return false;
+  });
+}
+function payGuest(id, on){
+  const g = S.guests.find(x=>x.id===id); if(!g) return;
+  W("guests/"+id, {...g, paid:on, amount:S.club.guestFee}).then(ok => { if(ok){ rebuild(); render(); guestsDlg(g.s); } });
+}
+function delGuest(id){
+  const g = S.guests.find(x=>x.id===id); if(!g) return;
+  D("guests/"+id).then(ok => { if(ok){ pairState.sel && pairState.sel.delete(id); rebuild(); render(); guestsDlg(g.s); } });
+}
 
 /* ============ GIAO DIỆN ============ */
 let tab = location.hash.slice(1) || "home";
@@ -293,8 +345,8 @@ function home(){
   <div class="card">
     <h2>📅 Buổi chơi sắp tới<span class="sp"></span><button class="btn sm sec" onclick="editSession()">+ Thêm</button></h2>
     ${next ? `<b>${fmtDate(next.date)} · ${tm(next)}</b><div class="muted">${esc(next.court||S.club.place||"")}</div>
-      <div style="margin-top:6px"><span class="tag">${next.attendees.length} người đăng ký</span></div>
-      <div class="toolbar" style="margin:10px 0 0">${joinBtn(next)}<button class="btn sm sec" onclick="attend('${next.id}')">Điểm danh</button>
+      <div style="margin-top:6px"><span class="tag">${next.attendees.length} thành viên${next.guests.length?` + ${next.guests.length} vãng lai`:""} · còn ${Math.max(0,slotsLeft(next))} chỗ</span></div>
+      <div class="toolbar" style="margin:10px 0 0">${joinBtn(next)}<button class="btn sm sec" onclick="attend('${next.id}')">Điểm danh</button><button class="btn sm sec" onclick="guestsDlg('${next.id}')">Vãng lai</button>
       <button class="btn sm sec" onclick="copy(sessionText('${next.id}'))">Gửi lịch vào nhóm</button></div>`
       : `<div class="muted">Chưa có buổi nào. Thêm lịch để mọi người cùng biết.</div>`}
   </div>
@@ -325,7 +377,7 @@ function sessions(){
   const item = s => `<div class="row">
       <div class="main" onclick="editSession('${s.id}')" style="cursor:pointer"><b>${fmtDate(s.date)} · ${tm(s)}</b>
       <small>${esc(s.court||S.club.place||"")}${s.cost?` · tiền sân ${money(s.cost)}`:""}</small></div>
-      ${s.date>=today()?joinBtn(s):""}<button class="btn sm sec" onclick="attend('${s.id}')">${s.attendees.length} 👤</button>
+      ${s.date>=today()?joinBtn(s):""}<button class="btn sm sec" onclick="attend('${s.id}')">${s.attendees.length} 👤</button><button class="btn sm sec" onclick="guestsDlg('${s.id}')">${s.guests.length} VL</button>
     </div>`;
   return `<h2>Lịch chơi<span class="sp"></span><button class="btn sm sec" onclick="repeatSessions()">Lặp hàng tuần</button><button class="btn sm" onclick="editSession()">+ Thêm</button></h2>
   <div class="card"><h2 style="font-size:15px">Sắp tới</h2>${up.length?up.map(item).join(""):`<div class="muted">Chưa có buổi nào sắp tới.</div>`}</div>
@@ -339,48 +391,73 @@ function attendanceTable(){
   return `<table><tr><th>Thành viên</th><th class="n">Có mặt</th><th class="n">Tỉ lệ</th></tr>${rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${r.n}/${past.length}</td><td class="n">${Math.round(r.n*100/past.length)}%</td></tr>`).join("")}</table>`;
 }
 
+function todaySession(){ return S.sessions.filter(x=>x.date===today()).sort((a,b)=>a.time.localeCompare(b.time))[0]; }
 function pair(){
-  const act = active();
-  if(act.length<4) return `<div class="card empty">Cần ít nhất 4 thành viên để chia cặp đánh đôi.</div>`;
+  const act = active(), ts = todaySession(), gs = ts ? ts.guests : [];
+  if(act.length + gs.length < 2) return `<div class="card empty">Cần ít nhất 2 người để chia trận.</div>`;
   if(!pairState.sel){
-    const s = S.sessions.filter(x=>x.date===today())[0];
-    pairState.sel = new Set(s && s.attendees.length ? s.attendees : act.map(m=>m.id));
+    const pre = ts ? [...ts.attendees, ...gs.map(g=>g.id)] : [];
+    pairState.sel = new Set(pre.length ? pre : act.map(m=>m.id));
   }
   if(!pairState.courts) pairState.courts = S.club.courts || 2;
-  const n = [...pairState.sel].filter(mem).length;
-  return `<h2>Chia cặp đánh đôi</h2>
+  const n = [...pairState.sel].filter(mem).length, L = layout(n, pairState.courts);
+  const plan = pairState.plan, cnt = {};
+  plan.forEach(r => r.games.forEach(g => [...g.a, ...g.b].forEach(id => cnt[id] = (cnt[id]||0) + 1)));
+  const cv = Object.values(cnt);
+  const desc = !L.p ? "Chưa đủ người để ra sân."
+    : `${L.d ? L.d+" sân đánh đôi" : ""}${L.d && L.s ? " + " : ""}${L.s ? L.s+" sân đánh đơn" : ""} · mỗi lượt ${L.p} người chơi${n>L.p ? `, ${n-L.p} người nghỉ luân phiên` : ""}`;
+  const chip = (id, name, g) => `<button class="chip ${pairState.sel.has(id)?"on":""}" onclick="togSel('${id}')">${esc(name)}${g?' <small>VL</small>':""}</button>`;
+  return `<h2>Chia trận hôm nay</h2>
   <div class="card">
-    <div class="toolbar"><b style="flex:1">Ai có mặt hôm nay? (${n})</b>
+    <div class="toolbar"><b style="flex:1">Ai có mặt? (${n})</b>
       <button class="btn ghost sm" onclick="selAll(1)">Chọn hết</button><button class="btn ghost sm" onclick="selAll(0)">Bỏ hết</button></div>
-    <div class="chips">${act.map(m=>`<button class="chip ${pairState.sel.has(m.id)?"on":""}" onclick="togSel('${m.id}')">${esc(m.name)}</button>`).join("")}</div>
-    <div class="two" style="margin-top:10px">
-      <div><label>Số sân</label><select onchange="pairState.courts=+this.value">${[1,2,3,4,5].map(c=>`<option ${c==pairState.courts?"selected":""}>${c}</option>`).join("")}</select></div>
+    <div class="chips">${act.map(m=>chip(m.id, m.name)).join("")}${gs.map(g=>chip(g.id, g.name, 1)).join("")}</div>
+    <div class="toolbar" style="margin:10px 0 0">${ts ? `<button class="btn sm sec" onclick="guestsDlg('${ts.id}')">+ Vãng lai (còn ${slotsLeft(ts)} chỗ)</button>` : `<span class="muted" style="font-size:13px">Hôm nay chưa có buổi trong lịch, nên chưa thêm được vãng lai.</span>`}</div>
+    <div class="grid3">
+      <div><label>Số sân</label><select onchange="pairState.courts=+this.value;render()">${[1,2,3,4].map(c=>`<option ${c==pairState.courts?"selected":""}>${c}</option>`).join("")}</select></div>
+      <div><label>Số lượt</label><select onchange="pairState.rounds=+this.value">${[1,2,3,4,5,6,8].map(c=>`<option ${c==pairState.rounds?"selected":""}>${c}</option>`).join("")}</select></div>
       <div><label>Cách ghép</label><select onchange="pairState.mode=this.value">
         <option value="balance" ${pairState.mode==="balance"?"selected":""}>Cân bằng</option>
         <option value="random" ${pairState.mode==="random"?"selected":""}>Ngẫu nhiên</option></select></div>
     </div>
-    <div class="toolbar" style="margin:12px 0 0"><button class="btn" onclick="doPair()">🎾 ${pairState.games.length?"Ghép lượt mới":"Ghép cặp"}</button>
-      ${pairState.games.length?`<button class="btn sec" onclick="copy(pairText())">Gửi vào nhóm</button>`:""}</div>
+    <div class="muted" style="font-size:13px;margin-top:8px">${desc}</div>
+    <div class="toolbar" style="margin:12px 0 0"><button class="btn" onclick="doPair()">🎾 ${plan.length?"Chia lại":"Chia trận"}</button>
+      ${plan.length?`<button class="btn sec" onclick="copy(pairText())">Gửi vào nhóm</button>`:""}</div>
+    ${cv.length?`<div class="muted" style="font-size:12px;margin-top:8px">Mỗi người được chơi ${Math.min(...cv)===Math.max(...cv)?Math.min(...cv):Math.min(...cv)+"–"+Math.max(...cv)} lượt.</div>`:""}
   </div>
-  ${pairState.games.map((g,i)=>`<div class="court"><div class="n">Sân ${i+1}</div><div class="t">
+  ${plan.map((r,ri)=>`<h2 style="font-size:15px;margin-top:16px">Lượt ${ri+1}</h2>
+    ${r.games.map((g,i)=>{ const mt = g.m && S.matches.find(x=>x.id===g.m);
+      return `<div class="court"><div class="n">Sân ${i+1} · ${g.a.length===1?"đánh đơn":"đánh đôi"}</div><div class="t">
       <div>${g.a.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div><span class="vs">VS</span>
       <div>${g.b.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div></div>
-      <div style="text-align:center;margin-top:8px;position:relative"><button class="btn sm" style="background:var(--ball);color:#1f5f3f" onclick="scoreGame(${i})">Ghi tỉ số</button></div></div>`).join("")}
-  ${pairState.rest.length?`<div class="card"><b>Nghỉ lượt này:</b> ${pairState.rest.map(id=>esc(mname(id))).join(", ")}<div class="muted" style="font-size:13px">Lượt sau sẽ được ưu tiên vào sân.</div></div>`:""}`;
+      <div style="text-align:center;margin-top:8px;position:relative"><button class="btn sm" style="background:var(--ball);color:#1f5f3f" onclick="scoreGame(${ri},${i})">${mt?`✓ ${mt.sa}–${mt.sb}`:"Ghi tỉ số"}</button></div></div>`}).join("")}
+    ${r.rest.length?`<div class="muted" style="font-size:13px;margin:-2px 0 8px">Nghỉ: ${r.rest.map(id=>esc(mname(id))).join(", ")}</div>`:""}`).join("")}`;
 }
 function togSel(id){ pairState.sel.has(id)?pairState.sel.delete(id):pairState.sel.add(id); render(); }
-function selAll(on){ pairState.sel = new Set(on?active().map(m=>m.id):[]); render(); }
+function selAll(on){ const ts = todaySession(); pairState.sel = new Set(on?[...active().map(m=>m.id), ...(ts?ts.guests.map(g=>g.id):[])]:[]); render(); }
 function doPair(){
   const ids = [...pairState.sel].filter(mem);
-  if(ids.length<4) return toast("Cần chọn ít nhất 4 người");
-  const r = makePairs(ids, pairState.courts, pairState.mode); Object.assign(pairState, r); render();
-  W("live/pairing", {date:today(), games:r.games, rest:r.rest});
+  if(ids.length<2) return toast("Cần chọn ít nhất 2 người");
+  const go2 = () => {
+    const plan = planRounds(ids, pairState.courts, pairState.rounds, pairState.mode);
+    pairState.plan = plan; render();
+    W("live/pairing", {date:today(), rounds:plan});
+  };
+  if(pairState.plan.some(r=>r.games.some(g=>g.m))) ask("Đã có tỉ số được ghi. Chia lại sẽ tạo lịch mới (các trận đã ghi vẫn giữ trong bảng xếp hạng).", go2); else go2();
 }
 function pairText(){
-  return `🎾 ${S.club.name} – chia cặp ${fmtDate(today())}\n` + pairState.games.map((g,i)=>`Sân ${i+1}: ${g.a.map(mname).join(" & ")}  vs  ${g.b.map(mname).join(" & ")}`).join("\n")
-    + (pairState.rest.length?`\nNghỉ: ${pairState.rest.map(mname).join(", ")}`:"");
+  return `🎾 ${S.club.name} – chia trận ${fmtDate(today())}\n` + pairState.plan.map((r,ri)=>`\nLượt ${ri+1}:\n` +
+    r.games.map((g,i)=>`  Sân ${i+1}: ${g.a.map(mname).join(" & ")}  vs  ${g.b.map(mname).join(" & ")}`).join("\n") +
+    (r.rest.length?`\n  Nghỉ: ${r.rest.map(mname).join(", ")}`:"")).join("");
 }
-function scoreGame(i){ const g = pairState.games[i]; editMatch(null, g.a, g.b); }
+function scoreGame(r, i){
+  const g = pairState.plan[r].games[i];
+  if(g.m && S.matches.some(x=>x.id===g.m)) return editMatch(g.m);
+  editMatch(null, g.a, g.b, nid => {
+    const pl = JSON.parse(JSON.stringify(pairState.plan)); pl[r].games[i].m = nid;
+    W("live/pairing", {date:today(), rounds:pl});
+  });
+}
 
 function matches(){
   const st = standings();
@@ -403,6 +480,7 @@ function fund(){
   const moves = [
     ...S.incomes.map(x=>({...x, kind:"in", src:"incomes"})),
     ...S.expenses.map(x=>({...x, kind:"out", src:"expenses"})),
+    ...S.guests.filter(g=>g.paid).map(g=>({id:g.id, date:(S.sessions.find(x=>x.id===g.s)||{}).date||"", desc:"Vãng lai: "+g.name, amount:+g.amount||S.club.guestFee, kind:"in", src:"guest"})),
     ...S.sessions.filter(s=>+s.cost).map(s=>({id:s.id, date:s.date, desc:"Tiền sân "+(s.court||""), amount:s.cost, kind:"out", src:"session"}))
   ].sort((a,b)=>b.date.localeCompare(a.date));
   const shift = d => { const [y,m]=mo.split("-").map(Number); const t=new Date(y,m-1+d,1); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`; };
@@ -410,7 +488,7 @@ function fund(){
   <div class="grid">
     <div class="stat"><small>Số dư</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
     <div class="stat"><small>Đã thu phí</small><b>${money(f.duesIn)}</b></div>
-    <div class="stat"><small>Thu khác</small><b>${money(f.otherIn)}</b></div>
+    <div class="stat"><small>Vãng lai & thu khác</small><b>${money(f.guestIn+f.otherIn)}</b></div>
     <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.otherOut)}</b></div>
   </div>
   <div class="card">
@@ -422,7 +500,7 @@ function fund(){
     ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm sec" onclick="copy(duesText('${mo}'))">Nhắc người chưa đóng</button></div>`:""}
   </div>
   <div class="card"><h2 style="font-size:15px">Thu – chi<span class="sp"></span><button class="btn sm sec" onclick="editMoney('in')">+ Thu</button><button class="btn sm" onclick="editMoney('out')">+ Chi</button></h2>
-    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":""}</small></div>
+    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"&&x.src!=="guest"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":x.src==="guest"?" · phí vãng lai":""}</small></div>
       <span class="${x.kind==="in"?"money-in":"money-out"}">${x.kind==="in"?"+":"−"}${money(x.amount)}</span></div>`).join(""):`<div class="muted">Chưa có khoản thu chi nào. Tiền sân nhập trong Lịch chơi sẽ tự trừ vào quỹ.</div>`}
     <div class="toolbar" style="margin:10px 0 0"><button class="btn sm ghost" onclick="copy(fundText())">Gửi báo cáo quỹ vào nhóm</button></div>
   </div>`;
@@ -431,7 +509,7 @@ function fund(){
 /* ============ VĂN BẢN GỬI NHÓM ============ */
 function sessionText(id){
   const s = S.sessions.find(x=>x.id===id);
-  return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}${s.end?"–"+s.end:""}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Đã đăng ký (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\nAi tham gia thả ❤️ nhé!`;
+  return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}${s.end?"–"+s.end:""}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Thành viên (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\n${s.guests.length?`Vãng lai (${s.guests.length}): ${s.guests.map(g=>g.name).join(", ")}\n`:""}Còn ${Math.max(0,slotsLeft(s))} chỗ cho vãng lai (${money(S.club.guestFee)}/buổi)\nAi tham gia thả ❤️ nhé!`;
 }
 function duesText(mo){
   const u = unpaid(mo);
@@ -439,7 +517,7 @@ function duesText(mo){
 }
 function fundText(){
   const f = fundTotals();
-  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nThu phí: ${money(f.duesIn)}\nThu khác: ${money(f.otherIn)}\nTiền sân: −${money(f.courtOut)}\nChi khác: −${money(f.otherOut)}\n👉 Số dư: ${money(f.balance)}`;
+  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nThu phí: ${money(f.duesIn)}\nVãng lai: ${money(f.guestIn)}\nThu khác: ${money(f.otherIn)}\nTiền sân: −${money(f.courtOut)}\nChi khác: −${money(f.otherOut)}\n👉 Số dư: ${money(f.balance)}`;
 }
 
 /* ============ HỘP THOẠI ============ */
@@ -470,7 +548,7 @@ function openDlg(html, ok){
     const v = e.submitter && e.submitter.value;
     if(v==="ok" && onOk){ if(onOk(new FormData(e.target), e.target)===false){ e.preventDefault(); return; } }
   };
-  dlg.showModal();
+  if(!dlg.open) dlg.showModal();
 }
 function ask(msg, yes){ cf.querySelector("p").textContent = msg; onYes = yes; cf.showModal(); }
 cf.querySelector("form").onsubmit = e => { if(e.submitter && e.submitter.value==="yes" && onYes) onYes(); onYes = null; };
@@ -482,7 +560,7 @@ function editMember(id){
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
     <div><label>Trình độ (NTRP)</label><select name="level">${LEVELS.map(l=>`<option ${l===m.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
-    <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký","Vãng lai"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
+    <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
     <div class="muted" style="font-size:12px;margin-top:8px">NTRP: 2.5 mới chơi · 3.0–3.5 phong trào · 4.0+ khá/giỏi. Dùng để chia cặp cân bằng.</div>
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
@@ -509,7 +587,7 @@ function editSession(id){
     W("sessions/"+(id||uid()), d).then(ok=>ok&&toast("Đã lưu lịch"));
   });
 }
-function delSession(id){ D("sessions/"+id); Object.values(C.rsvp).filter(r=>r.s===id).forEach(r=>D("rsvp/"+r.id)); }
+function delSession(id){ D("sessions/"+id); S.guests.filter(g=>g.s===id).forEach(g=>D("guests/"+g.id)); Object.values(C.rsvp).filter(r=>r.s===id).forEach(r=>D("rsvp/"+r.id)); }
 function repeatSessions(){
   openDlg(`<h3>Tạo lịch lặp hàng tuần</h3>
     <label>Các thứ trong tuần</label><div class="chips">${["T2","T3","T4","T5","T6","T7","CN"].map((d,i)=>`<label class="chip"><input type="checkbox" name="wd" value="${(i+1)%7}" style="width:auto"> ${d}</label>`).join("")}</div>
@@ -548,9 +626,10 @@ function attend(id){
   });
 }
 
-function editMatch(id, a, b){
+function editMatch(id, a, b, onSaved){
   const x = id ? S.matches.find(m=>m.id===id) : {date:today(), a:a||[], b:b||[], sa:"", sb:""};
-  const opts = sel => `<option value="">— chọn —</option>` + S.members.filter(m=>m.active!==false||[...x.a,...x.b].includes(m.id)).sort((p,q)=>p.name.localeCompare(q.name,"vi")).map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(m.name)}</option>`).join("");
+  const dayGuests = S.guests.filter(g => [...x.a,...x.b].includes(g.id) || (S.sessions.find(s=>s.id===g.s)||{}).date === x.date);
+  const opts = sel => `<option value="">— chọn —</option>` + [...S.members.filter(m=>m.active!==false||[...x.a,...x.b].includes(m.id)), ...dayGuests].sort((p,q)=>p.name.localeCompare(q.name,"vi")).map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(mname(m.id))}</option>`).join("");
   openDlg(`<h3>${id?"Sửa":"Ghi"} kết quả trận</h3>
     <label>Ngày</label><input type="date" name="date" value="${esc(x.date)}" required>
     <label>Đội A</label><div class="score"><div class="two"><select name="a1" required>${opts(x.a[0])}</select><select name="a2">${opts(x.a[1])}</select></div><input name="sa" type="number" min="0" inputmode="numeric" placeholder="Game" value="${esc(x.sa)}" required></div>
@@ -561,7 +640,8 @@ function editMatch(id, a, b){
     const A=[fd.get("a1"),fd.get("a2")].filter(Boolean), B=[fd.get("b1"),fd.get("b2")].filter(Boolean);
     if(new Set([...A,...B]).size !== A.length+B.length){ toast("Một người không thể ở cả hai đội"); return false; }
     if(+fd.get("sa")===+fd.get("sb")){ toast("Tỉ số không được hoà"); return false; }
-    W("matches/"+(id||uid()), {date:fd.get("date"), a:A, b:B, sa:+fd.get("sa"), sb:+fd.get("sb")}).then(ok=>ok&&toast("Đã ghi kết quả"));
+    const nid = id || uid();
+    W("matches/"+nid, {date:fd.get("date"), a:A, b:B, sa:+fd.get("sa"), sb:+fd.get("sb")}).then(ok=>{ if(ok){ toast("Đã ghi kết quả"); onSaved && onSaved(nid); } });
   });
 }
 function delMatch(id){ D("matches/"+id); }
@@ -589,6 +669,8 @@ function settings(){
     <label>Sân quen / địa điểm mặc định</label><input name="place" value="${esc(S.club.place)}">
     <div class="two"><div><label>Phí hàng tháng (đ/người)</label><input name="fee" type="number" step="1000" min="0" value="${S.club.fee}"></div>
     <div><label>Số sân thường thuê</label><input name="courts" type="number" min="1" max="5" value="${S.club.courts}"></div></div>
+    <div class="two"><div><label>Phí vãng lai (đ/buổi)</label><input name="guestFee" type="number" step="1000" min="0" value="${S.club.guestFee}"></div>
+    <div><label>Tối đa mỗi buổi (người)</label><input name="cap" type="number" min="2" max="40" value="${S.club.cap}"></div></div>
     <h3 style="margin-top:18px">Dữ liệu chung</h3>
     <div class="muted" style="font-size:13px">Mọi thay đổi được lưu lên mạng và hiện ngay trên máy của các thành viên khác. Chủ hội mời thành viên ở nút <b>Share</b> của trang này, chọn quyền <b>Editor</b> để họ sửa được.</div>
     <div class="toolbar" style="margin-top:8px"><button type="button" class="btn sec sm" onclick="exportData()">Sao chép bản sao lưu</button>
@@ -596,7 +678,7 @@ function settings(){
     <button type="button" class="btn danger sm" onclick="resetAll()">Xoá toàn bộ</button></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, courts:Math.max(1,Math.min(5,+fd.get("courts")||2))};
+    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||20), courts:Math.max(1,Math.min(5,+fd.get("courts")||2))};
     pairState.courts = c.courts;
     W("club/info", c).then(ok=>ok&&toast("Đã lưu cài đặt"));
   });
