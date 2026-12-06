@@ -230,7 +230,7 @@ function rebuild(){
   const mv = Object.values(C.moneys), gs = Object.values(C.guests);
   S = {
     club: {...DEF_CLUB, ...C.club},
-    members: Object.values(C.members).map(m => ({...m, phone: (C.contacts[m.id]||{}).phone || m.phone || ""})), guests: gs.filter(g => C.sessions[g.s]),
+    members: Object.values(C.members).map(m => { const c = C.contacts[m.id] || {}; return {...m, phone: c.phone || m.phone || "", gender: c.gender || "", age: c.age || "", exp: c.exp || ""}; }), guests: gs.filter(g => C.sessions[g.s]),
     sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || [], guests: gs.filter(g => g.s === s.id).sort((a,b)=>a.name.localeCompare(b.name,"vi"))})),
     dues, incomes: mv.filter(x => x.kind === "in"), expenses: mv.filter(x => x.kind !== "in"),
     matches: Object.values(C.matches).map(x => ({...x, a: x.a || [], b: x.b || []})),
@@ -282,12 +282,19 @@ function werr(e){
   else toast("Chưa lưu được, thử lại sau");
   return false;
 }
+const PRIV = ["phone","gender","age","exp"];
+const GENDERS = ["Nam","Nữ"], AGES = ["Dưới 25","25–34","35–44","45–54","55 trở lên"], EXPS = ["Dưới 1 năm","1–2 năm","3–5 năm","6–10 năm","Trên 10 năm"];
+const optList = (arr, v, ph) => `<option value="">${ph||"— chọn —"}</option>` + arr.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("");
+const profTxt = m => [m.gender, m.age && "tuổi " + m.age, m.exp && "chơi " + m.exp].filter(Boolean).join(" · ");
 async function W(path, data){
   if(!db){ toast("Bản này chỉ lưu được khi mở trên claude.ai"); return false; }
-  if(/^members\/[^/]+$/.test(path) && data && "phone" in data){
-    const {phone, ...rest} = data, id = path.split("/")[1];
-    if(phone !== undefined && (phone || (C.contacts[id]||{}).phone) && normPhone(phone) !== ((C.contacts[id]||{}).phone||"")){
-      try{ await db.doc("contacts/"+id).set({phone: normPhone(phone)}); }catch(e){ return werr(e); }
+  // SĐT, giới tính, độ tuổi, kinh nghiệm: lưu riêng ở contacts (chỉ thành viên đọc được), không nằm trong hồ sơ công khai
+  if(/^members\/[^/]+$/.test(path) && data && PRIV.some(k => k in data)){
+    const id = path.split("/")[1], old = C.contacts[id] || {}, rest = {...data}, priv = {};
+    for(const k of PRIV){ if(k in rest){ if(rest[k] !== undefined) priv[k] = k === "phone" ? normPhone(rest[k]) : rest[k]; delete rest[k]; } }
+    const next = {...old, ...priv}; delete next.id;
+    if(PRIV.some(k => (next[k]||"") !== (old[k]||""))){
+      try{ await db.doc("contacts/"+id).set(next); }catch(e){ return werr(e); }
     }
     data = rest;
   }
@@ -394,6 +401,9 @@ function voteJoin(jid, v){
 const joinFields = () => `
     <label>Họ tên</label><input name="name" required placeholder="VD: Anh Minh">
     <label>Số điện thoại Zalo</label><input name="phone" type="tel" inputmode="tel" required placeholder="09xx xxx xxx">
+    <div class="grid3"><div><label>Giới tính</label><select name="gender" required>${optList(GENDERS,"","Chọn")}</select></div>
+      <div><label>Độ tuổi</label><select name="age" required>${optList(AGES,"","Chọn")}</select></div>
+      <div><label>Kinh nghiệm</label><select name="exp" required>${optList(EXPS,"","Chọn")}</select></div></div>
     <label>Đăng ký là</label>
     <div class="seg"><label><input type="radio" name="type" value="cd" checked> <span><b>Thành viên cố định</b><small>Phí tháng ${money(due())}</small></span></label>
       <label><input type="radio" name="type" value="vl"> <span><b>Vãng lai</b><small>${money(S.club.guestFee)}/buổi tham gia</small></span></label></div>
@@ -405,7 +415,9 @@ function saveJoin(fd){
   if(!name){ toast("Nhập họ tên"); return false; }
   if(!okPhone(phone)){ toast("Số Zalo chưa đúng (10 số, bắt đầu bằng 0)"); return false; }
   if(S.members.some(m => normPhone(m.phone) === phone) || S.joins.some(j => j.phone === phone)){ toast("Số Zalo này đã có trong hội"); return false; }
-  const id = uid(), note = (fd.get("note")||"").trim(), app = {name, phone, type, level:fd.get("level"), note, at:today()};
+  const gender = fd.get("gender")||"", age = fd.get("age")||"", exp = fd.get("exp")||"";
+  if(!gender || !age || !exp){ toast("Chọn giới tính, độ tuổi và số năm kinh nghiệm"); return false; }
+  const id = uid(), note = (fd.get("note")||"").trim(), app = {name, phone, type, gender, age, exp, level:fd.get("level"), note, at:today()};
   if(readOnly || !db){ joinViaZalo(app); return true; }
   W("joins/"+id, app).then(ok => {
     if(!ok){ joinViaZalo(app); return; }
@@ -417,7 +429,7 @@ function saveJoin(fd){
 /* Người xem qua link công khai (chỉ có quyền xem) không ghi được dữ liệu: gửi đơn qua Zalo cho Ban điều hành nhập hộ */
 function joinViaZalo(a){
   const hot = normPhone(S.club.hotline||""), url = hot ? "https://zalo.me/" + hot : "https://zalo.me/";
-  const text = `🎾 ĐƠN THAM GIA ${S.club.name.toUpperCase()}\nHọ tên: ${a.name}\nZalo: ${a.phone}\nĐăng ký: ${a.type==="vl"?"Vãng lai":"Thành viên cố định"}\nTrình tự đánh giá: ${a.level}${a.note?"\nGiới thiệu: "+a.note:""}\nNgày: ${fmtDate(a.at)}`;
+  const text = `🎾 ĐƠN THAM GIA ${S.club.name.toUpperCase()}\nHọ tên: ${a.name}\nZalo: ${a.phone}\nĐăng ký: ${a.type==="vl"?"Vãng lai":"Thành viên cố định"}\nGiới tính: ${a.gender} · Tuổi: ${a.age} · Kinh nghiệm: ${a.exp}\nTrình tự đánh giá: ${a.level}${a.note?"\nGiới thiệu: "+a.note:""}\nNgày: ${fmtDate(a.at)}`;
   openDlg(`<h3>Gửi đơn qua Zalo</h3>
     <div class="muted" style="font-size:13px;margin-bottom:6px">Link này chỉ cho xem nên đơn được gửi qua Zalo tới Ban điều hành${hot?` (${esc(S.club.hotline)})`:""}. Ban điều hành sẽ nhập đơn vào app để cho ý kiến và Chủ tịch duyệt.</div>
     <textarea rows="7" readonly id="jzTxt">${esc(text)}</textarea>
@@ -437,7 +449,7 @@ function approveJoin(id, on){
   if(!on) return ask(`Từ chối đơn của ${r.name}? (Ban điều hành: ${yes} đồng ý, ${no} không)`, cleanup);
   if(r.type !== "vl" && active().filter(x=>!isGuestMem(x)).length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} thành viên cố định`);
   ask(`Duyệt ${r.name} vào hội? (Ban điều hành: ${yes} đồng ý, ${no} không)`, async () => {
-    const ok = await W("members/"+id, {name:r.name, phone:r.phone, type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
+    const ok = await W("members/"+id, {name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
     if(!ok) return; await cleanup(); toast(`Đã duyệt ${r.name}`); setTimeout(()=>{ if(mem(id)) inviteDlg(id); }, 400);
   });
 }
@@ -448,7 +460,7 @@ function joinCard(){
   const tabs = `<div class="tabs"><button class="${joinTab==="don"?"on":""}" onclick="joinTab='don';render()">Đơn chờ duyệt (${pj.length})</button><button class="${joinTab==="yk"?"on":""}" onclick="joinTab='yk';render()">Ý kiến BĐH</button></div>`;
   const body = joinTab === "don"
     ? pj.map(r => { const vs = votesOf(r.id), yes = vs.filter(v=>v.v==="yes").length, mine = vs.find(v=>v.m===ME);
-        return `<div class="row"><div class="main"><b>${esc(r.name)}</b><small>${r.type==="vl"?"Vãng lai":"Cố định"} · Zalo ${esc(r.phone||"")} · trình ${pts(r.level)} · ${fmtDate(r.at||today())}${r.note?`<br>“${esc(r.note)}”`:""}<br>Ý kiến: ${yes} đồng ý · ${vs.length-yes} không${mine?` · bạn: ${mine.v==="yes"?"đồng ý":"không"}`:""}</small></div>
+        return `<div class="row"><div class="main"><b>${esc(r.name)}</b><small>${r.type==="vl"?"Vãng lai":"Cố định"} · Zalo ${esc(r.phone||"")}${profTxt(r)?" · "+esc(profTxt(r)):""} · trình ${pts(r.level)} · ${fmtDate(r.at||today())}${r.note?`<br>“${esc(r.note)}”`:""}<br>Ý kiến: ${yes} đồng ý · ${vs.length-yes} không${mine?` · bạn: ${mine.v==="yes"?"đồng ý":"không"}`:""}</small></div>
           <div style="display:flex;flex-direction:column;gap:4px">${isBoard(me)&&!isPres()?`<button class="btn sm sec" onclick="voteJoin('${r.id}','${mine?mine.v:"yes"}')">${mine?"Sửa ý kiến":"Cho ý kiến"}</button>`:""}
           ${isPres()?`<button class="btn sm" onclick="approveJoin('${r.id}',true)">Duyệt</button><button class="btn sm sec" onclick="approveJoin('${r.id}',false)">Từ chối</button>`:""}</div></div>`; }).join("")
     : pj.map(r => `<div style="margin:6px 0 10px"><b>${esc(r.name)}</b>
@@ -651,8 +663,9 @@ function charterDefault(){
 - Tiền dư sau mỗi tournament dùng liên hoan. Nếu thiếu, phần thiếu chia đều cho người dự và đóng dứt điểm ngay sau liên hoan.
 
 Điều 9. Tài khoản quỹ và minh bạch
-- Quỹ thu qua tài khoản ngân hàng công khai do Chủ tịch và Phó chủ tịch tài chính đồng chủ tài khoản (hoặc Quỹ nhóm MoMo); không thu tiền mặt.
-- Mọi khoản thu chi được ghi trên app, cả hội cùng xem; sao kê được công khai hàng tháng.
+- Quỹ thu qua tài khoản ngân hàng đứng tên Phó chủ tịch tài chính${byRole("Phó chủ tịch – Tài chính")[0]?" ("+byRole("Phó chủ tịch – Tài chính")[0].name+")":""}; MoMo là kênh thu phụ, định kỳ chuyển về tài khoản ngân hàng. Không thu tiền mặt.
+- Sao kê tài khoản được công khai hàng tháng cho cả hội; mọi khoản thu chi được ghi trên app.
+- Khoản chi lớn (giải thưởng, liên hoan, chi khác ngoài tiền sân và banh) phải được Chủ tịch duyệt trước khi chi.
 
 Điều 10. Kết nạp thành viên
 - Người muốn tham gia đăng ký qua link của hội (tên, số Zalo, cố định hoặc vãng lai).
@@ -768,7 +781,7 @@ function render(){
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
   if(!ready && !S.members.length){ $("#view").innerHTML = `<div class="card empty">Đang tải dữ liệu của hội…</div>`; return; }
   const note = offline ? `<div class="banner">Bản dùng chung chỉ lưu được khi mở trên claude.ai. Ở đây bạn chỉ xem giao diện.</div>`
-    : readOnly ? `<div class="banner">Bạn đang ở chế độ chỉ xem. Nhờ chủ hội mời bạn với quyền Editor để đăng ký, ghi tỉ số, đóng quỹ.</div>` : "";
+    : readOnly ? `<div class="banner">Bạn đang xem trang công khai của hội. Muốn tham gia? Điền form <b>Thành viên mới</b> bên dưới. Thành viên trong hội: nhờ Ban điều hành mời với quyền chỉnh sửa.</div>` : "";
   const v = ({home, members, sessions, pair, matches, fund, charter}[tab] || home)();
   // giữ nội dung đang gõ trong form đăng ký khi dữ liệu chung cập nhật
   const jf = $("#joinForm"), keep = jf ? [...jf.elements].filter(e=>e.name).map(e=>[e.name, e.type==="radio"?(e.checked?e.value:null):e.value]) : null;
@@ -793,7 +806,7 @@ function home(){
       <p class="muted" style="font-size:13px;margin-top:14px">Đã dùng bản trên máy trước đây? <a href="#" onclick="importData();return false">Nhập từ file sao lưu</a></p>
     </div>`;
   const pend = pendingForMe();
-  const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div><div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div></div>` : "";
+  const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div>${readOnly?"":`<div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div>`}</div>` : "";
   return pre + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
     ${pend.slice(0,3).map(x=>`<div class="row"><div class="main"><b style="white-space:normal">${x.a.map(id=>esc(mname(id))).join(" & ")} vs ${x.b.map(id=>esc(mname(id))).join(" & ")}</b><small>Mã ${esc(x.code||"")} · ${fmtDate(x.date)}</small></div><b class="score-num" style="font-size:20px">${x.sa}–${x.sb}</b><button class="btn sm" onclick="confirmMatch('${x.id}')">Xác nhận</button></div>`).join("")}</div>` : "") + `
   <div class="grid">
@@ -828,7 +841,7 @@ function members(){
   <div class="card">${all.length ? all.map(m=>`
     <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
       <div class="av">${esc(initials(m.name))}</div>
-      <div class="main"><b>${esc(m.name)}${m.role&&m.role!=="Vãng lai"?` <span class="tag">${esc(roleOf(m.role))}</span>`:""}${isGuestMem(m)&&m.role!=="Vãng lai"?` <span class="tag">Vãng lai</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}</small></div>
+      <div class="main"><b>${esc(m.name)}${m.role&&m.role!=="Vãng lai"?` <span class="tag">${esc(roleOf(m.role))}</span>`:""}${isGuestMem(m)&&m.role!=="Vãng lai"?` <span class="tag">Vãng lai</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}${profTxt(m)?" · "+esc(profTxt(m)):""}</small></div>
       ${m.active!==false?`<button class="btn sm ghost zl" title="Mời qua Zalo" onclick="event.stopPropagation();inviteDlg('${m.id}')">Zalo</button>`:""}
       ${m.pending?`<span class="tag no">Chờ duyệt</span>`:m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
@@ -1237,7 +1250,7 @@ function accountCard(){
     ${has ? `${S.club.bank?`<div class="row"><div class="main"><b>${esc(S.club.bank)}</b><small>${esc(S.club.bankOwner||"")}</small></div><button class="btn sm sec" onclick="copy(${esc(JSON.stringify(S.club.bank))})">Sao chép</button></div>`:""}
       ${S.club.momo?`<div class="row"><div class="main"><b>MoMo</b><small>${esc(S.club.momo)}</small></div><button class="btn sm sec" onclick="copy(${esc(JSON.stringify(S.club.momo))})">Sao chép</button></div>`:""}
       ${S.club.statement?`<div style="margin-top:6px"><a href="${esc(S.club.statement)}" target="_blank" rel="noopener">Xem sao kê / báo cáo công khai ↗</a></div>`:""}`
-    : `<div class="muted" style="font-size:13px">Chưa nhập tài khoản. Đề xuất: tài khoản đồng chủ sở hữu ${pres?esc(pres.name):"Chủ tịch"} & ${fin?esc(fin.name):"Phó chủ tịch tài chính"}.</div>`}
+    : `<div class="muted" style="font-size:13px">Chưa nhập tài khoản. Tài khoản ngân hàng đứng tên ${fin?esc(fin.name):"Phó chủ tịch tài chính"} (Phó chủ tịch tài chính), MoMo là kênh thu phụ. Bấm Sửa để nhập số tài khoản.</div>`}
     <div class="muted" style="font-size:12px;margin-top:6px">Mọi khoản đóng ghi nội dung: <b>Tên – phí Tháng</b>. Thu chi được cập nhật trên app để cả hội cùng xem.</div></div>`;
 }
 function duesText(mo){
@@ -1422,12 +1435,14 @@ function editMember(id){
     <div><label>Trình (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===pts(m.level)?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div></div>
     <div class="two"><div><label>Vai trò</label><select name="role">${ROLES.map(r=>`<option value="${r}" ${r===roleOf(m.role)?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
     <div><label>Loại</label><select name="type"><option value="cd">Cố định</option><option value="vl" ${isGuestMem(m)?"selected":""}>Vãng lai</option></select></div></div>
-    <div class="two"><div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
+    <div class="two"><div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div>
+    <div><label>Giới tính</label><select name="gender">${optList(GENDERS, m.gender)}</select></div></div>
+    <div class="two"><div><label>Độ tuổi</label><select name="age">${optList(AGES, m.age)}</select></div><div><label>Kinh nghiệm</label><select name="exp">${optList(EXPS, m.exp)}</select></div></div>
     <div class="muted" style="font-size:12px;margin-top:8px">Trình phong trào HCM: 500–550 cơ bản · 570–600 sơ cấp · 620–650 trung bình · 670–700 khá · 710+ cứng. Xem bảng tham chiếu ở đầu trang Thành viên.</div>
     ${id?`<div class="toolbar" style="margin:10px 0 0"><button type="button" class="btn sm zalo" onclick="inviteDlg('${id}')">Mời qua Zalo</button><button type="button" class="btn sm sec" onclick="offDlg('${id}')">Đăng ký nghỉ (off)</button>${S.offs.filter(o=>o.m===id).length?`<span class="muted" style="font-size:12px">${S.offs.filter(o=>o.m===id).length} lần đã đăng ký</span>`:""}</div>`:""}
     <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const d = {name:fd.get("name").trim(), phone:normPhone(fd.get("phone")), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1", pending:false, type:fd.get("type")};
+    const d = {name:fd.get("name").trim(), phone:normPhone(fd.get("phone")), gender:fd.get("gender")||"", age:fd.get("age")||"", exp:fd.get("exp")||"", level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1", pending:false, type:fd.get("type")};
     if(!d.name) return false;
     if(d.phone && !okPhone(d.phone)){ toast("Số Zalo chưa đúng (10 số, bắt đầu bằng 0)"); return false; }
     const nid = id || uid();
@@ -1544,10 +1559,10 @@ function settings(){
     <div class="two"><div><label>Hạn đóng phí (ngày trong tháng)</label><input name="dueDay" type="number" min="1" max="28" value="${dueDay()}"></div><div></div></div>
     <h3 style="margin-top:18px">Tài khoản quỹ công khai</h3>
     <label>Ngân hàng & số tài khoản</label><input name="bank" placeholder="VD: Vietcombank 0123456789" value="${esc(S.club.bank||"")}">
-    <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Đồng chủ TK: Kiên & Linh" value="${esc(S.club.bankOwner||"")}">
-    <label>MoMo (nếu dùng Quỹ nhóm MoMo)</label><input name="momo" placeholder="VD: Quỹ nhóm MoMo 'Hội Tennis' – SĐT 09xx" value="${esc(S.club.momo||"")}">
+    <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Nguyễn Văn Linh – Phó chủ tịch tài chính" value="${esc(S.club.bankOwner||"")}">
+    <label>MoMo – kênh thu phụ</label><input name="momo" placeholder="VD: Quỹ nhóm MoMo 'Hội Tennis' – SĐT 09xx" value="${esc(S.club.momo||"")}">
     <label>Zalo nhận đơn tuyển thành viên (hiện trong link quảng bá)</label><input name="hotline" type="tel" placeholder="SĐT Zalo của Chủ tịch hoặc Ủy viên tổ chức" value="${esc(S.club.hotline||"")}">
-    <label>Link sao kê / báo cáo công khai (không bắt buộc)</label><input name="statement" placeholder="https://…" value="${esc(S.club.statement||"")}">
+    <label>Link sao kê công khai tháng gần nhất</label><input name="statement" placeholder="https://…" value="${esc(S.club.statement||"")}">
     <h3 style="margin-top:18px">Dữ liệu chung</h3>
     <div class="muted" style="font-size:13px">Mọi thay đổi được lưu lên mạng và hiện ngay trên máy của các thành viên khác. Chủ hội mời thành viên ở nút <b>Share</b> của trang này, chọn quyền <b>Editor</b> để họ sửa được.</div>
     <div class="toolbar" style="margin-top:8px"><button type="button" class="btn sec sm" onclick="exportData()">Sao chép bản sao lưu</button>
