@@ -1,0 +1,12 @@
+{
+  "name": "Talk with Đá Bào",
+  "short_name": "Đá Bào",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#e6f4ff",
+  "theme_color": "#7cc6ff",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

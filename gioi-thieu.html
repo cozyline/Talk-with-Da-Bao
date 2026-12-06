@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk with Đá Bào · Giới thiệu</title>
+<meta name="description" content="Bé nói tiếng Anh mỗi ngày cùng chú chim Đá Bào. Theo 16 bài của chương trình Tiếng Anh 2, có thẻ từ mới và nghe mẫu từng câu. Miễn phí dùng thử, không quảng cáo, không thu dữ liệu.">
+<meta property="og:title" content="Talk with Đá Bào – bé luyện nói tiếng Anh cùng chú chim Đá Bào">
+<meta property="og:description" content="16 bài theo chương trình lớp 2, thẻ từ mới, nghe mẫu từng câu. Miễn phí dùng thử, chạy trên iPhone và máy tính.">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, honest, parent-to-parent
+   IDEA: a picture-book flyer from Đá Bào
+   PICTURE: Đá Bào on a hill talking to a child's speech balloon
+   COLOUR and TYPE: sky blue field, sunshine yellow, coral accent; Baloo 2 + Nunito
+   LAYOUT: hero band, how it works, units grid, install steps, privacy, CTA */
+:root{--ld0:#ffffff;--ld1:#7cc6ff;--ld2:#e6f4ff;--ld3:#17324d;--ld4:#4f6b86;--ld5:#fff;--ld6:#d6e8f7;--ld7:#fff6d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#0f1c2e;--ld1:#1d3a5c;--ld2:#15253a;--ld3:#eaf3ff;--ld4:#a9bfd6;--ld5:#18283d;--ld6:#2a3f58;--ld7:#3a3214}}
+:root[data-theme=dark]{--ld0:#0f1c2e;--ld1:#1d3a5c;--ld2:#15253a;--ld3:#eaf3ff;--ld4:#a9bfd6;--ld5:#18283d;--ld6:#2a3f58;--ld7:#3a3214}
+
+:root{color-scheme:light dark;--bg:var(--ld0);--sky:var(--ld1);--pale:var(--ld2);--sun:#ffd23f;--coral:#ff6b5a;--ink:var(--ld3);--soft:var(--ld4);--card:var(--ld5);--line:var(--ld6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:14px}
+.band{padding:clamp(32px,5vw,64px) max(5vw,18px)}
+.in{max-width:1040px;margin:0 auto}
+.hero{background:var(--sky);color:#fff;position:relative;overflow:hidden;padding-bottom:0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(36px,7vw,58px);font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hero p{font-size:19px;max-width:34em;margin:14px 0 22px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tags span{background:rgba(255,255,255,.95);color:#17324d;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:18px;background:var(--coral);color:#fff;font:800 21px "Baloo 2";text-decoration:none;box-shadow:0 5px 0 #c94a3c}
+.cta:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.scene{position:relative;min-height:300px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.hill{height:28px;background:var(--bg);border-radius:60% 60% 0 0/100% 100% 0 0;margin:0 -30px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.step{background:var(--pale);border-radius:22px;padding:22px}
+.step b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sun);color:#17324d;font:800 22px "Baloo 2";margin-bottom:10px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{margin:0;color:var(--soft)}
+.chat{margin-top:22px;display:grid;gap:10px;max-width:560px}
+.bub{background:var(--pale);border-radius:20px 20px 20px 6px;padding:10px 16px;justify-self:start}
+.bub.me{background:#ffe58a;color:#17324d;border-radius:20px 20px 6px 20px;justify-self:end}
+.bub .en{font:700 19px "Baloo 2"}
+.bub .vi{font-size:14px;color:var(--soft)}
+.bub.me .vi{color:#5a4a12}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.u{border:2px solid var(--line);border-radius:16px;padding:10px 12px;line-height:1.3}
+.u small{display:block;color:var(--coral);font-weight:700;font-size:13px}
+.u span{display:block;font-weight:700}
+.u em{display:block;font-style:normal;color:var(--soft);font-size:14px}
+.u i{display:block;font-style:normal;font-size:13px;margin-top:4px;color:var(--ink);opacity:.8}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+.f{border:2px solid var(--line);border-radius:20px;padding:18px}
+.f h3{font-size:20px;margin-bottom:4px}
+.f p{margin:0;color:var(--soft);font-size:16px}
+.wc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:88px;height:84px;border-radius:18px;background:var(--card);border:3px solid var(--sun);margin:10px 8px 0 0;line-height:1.1;vertical-align:top}
+.wc b{font:800 18px "Baloo 2"}.wc small{font-size:13px;color:var(--soft)}
+.tip{background:var(--ld7);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px}
+.note{color:var(--soft);font-size:15px;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ol.inst{margin:0;padding-left:1.3em}
+ol.inst li{margin-bottom:10px}
+.box{background:var(--pale);border-radius:22px;padding:22px}
+.box ul{margin:0;padding-left:1.1em}
+.box li{margin-bottom:8px}
+.end{background:var(--sun);color:#17324d;text-align:center}
+.end p{max-width:36em;margin:10px auto 22px}
+.fb{background:var(--pale)}
+.fb form{max-width:640px;display:grid;gap:22px;margin-top:8px}
+.q label,.q .lb{display:block;font-weight:700;margin-bottom:8px}
+.q .lb small{font-weight:500;color:var(--soft)}
+.stars{display:flex;gap:6px}
+.stars button{width:52px;height:52px;border:0;background:none;padding:0;cursor:pointer;font-size:0;border-radius:12px}
+.stars button svg{width:100%;height:100%}
+.stars button:focus-visible,.opts button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.stars .on rect{fill:#ffd23f}
+.sv{font-size:15px;color:var(--soft);margin-top:4px;min-height:1.4em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#17324d}
+.fb input[type=text],.fb textarea{width:100%;font:16px Nunito,sans-serif;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px}
+.fb input[type=text]{min-height:48px}
+.fb textarea{min-height:96px;resize:vertical}
+.send{min-height:56px;border:0;border-radius:18px;background:var(--coral);color:#fff;font:800 21px "Baloo 2",sans-serif;box-shadow:0 5px 0 #c94a3c;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.thanks{background:var(--card);border-radius:22px;padding:24px;font-size:18px;max-width:640px}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:22px}
+@media(max-width:820px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}.steps,.steps.four{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero .in{grid-template-columns:minmax(0,1fr)}.scene{min-height:230px}.cta{width:100%}}
+@media(prefers-reduced-motion:no-preference){#bird{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="in">
+    <div>
+      <h1>Bé nói tiếng Anh mỗi ngày cùng chú chim Đá Bào</h1>
+      <p>Bé học từ mới bằng thẻ hình, nghe Đá Bào đọc mẫu, rồi tự trả lời bằng giọng nói. Đá Bào đáp lại và khen bé. Mỗi ngày 10 phút, bé quen miệng nói tiếng Anh mà không sợ sai.</p>
+      <div class="tags"><span>Bé 6–8 tuổi</span><span>Theo 16 bài Tiếng Anh 2</span><span>iPhone và máy tính</span><span>Không quảng cáo</span><span>Miễn phí dùng thử</span></div>
+      <a class="cta" href="./">Mở app Đá Bào</a>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">
+        <ellipse cx="200" cy="330" rx="320" ry="80" fill="rgba(255,255,255,.35)"/>
+        <g transform="translate(200 120)">
+          <rect x="-22" y="-112" width="234" height="64" rx="22" fill="#fff"/>
+          <path d="M20 -50 L6 -30 L44 -50Z" fill="#fff"/>
+          <text x="95" y="-72" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#17324d">What's your name?</text>
+        </g>
+        <g id="bird" transform="translate(95 108) scale(11)" shape-rendering="crispEdges"><rect x="6" y="1" width="1.02" height="1.02" fill="#ff9f1c"/><rect x="8" y="1" width="1.02" height="1.02" fill="#ff9f1c"/><rect x="6" y="2" width="1.02" height="1.02" fill="#ff9f1c"/><rect x="7" y="2" width="1.02" height="1.02" fill="#ff9f1c"/><rect x="8" y="2" width="1.02" height="1.02" fill="#ff9f1c"/><rect x="4" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="5" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="3" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="4" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="5" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="12" y="4" width="1.02" height="1.02" fill="#ffd23f"/><rect x="2" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="4" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="5" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="12" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="13" y="5" width="1.02" height="1.02" fill="#ffd23f"/><rect x="2" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="6" width="1.02" height="1.02" fill="#17324d"/><rect x="4" y="6" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="6" width="1.02" height="1.02" fill="#17324d"/><rect x="12" y="6" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="6" width="1.02" height="1.02" fill="#ffd23f"/><rect x="2" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="7" width="1.02" height="1.02" fill="#17324d"/><rect x="4" y="7" width="1.02" height="1.02" fill="#17324d"/><rect x="5" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="7" width="1.02" height="1.02" fill="#17324d"/><rect x="12" y="7" width="1.02" height="1.02" fill="#17324d"/><rect x="13" y="7" width="1.02" height="1.02" fill="#ffd23f"/><rect x="1" y="8" width="1.02" height="1.02" fill="#ffb703"/><rect x="2" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="8" width="1.02" height="1.02" fill="#ff9fae"/><rect x="4" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="5" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="8" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="7" y="8" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="8" y="8" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="9" y="8" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="10" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="12" y="8" width="1.02" height="1.02" fill="#ff9fae"/><rect x="13" y="8" width="1.02" height="1.02" fill="#ffd23f"/><rect x="14" y="8" width="1.02" height="1.02" fill="#ffb703"/><rect x="1" y="9" width="1.02" height="1.02" fill="#ffb703"/><rect x="2" y="9" width="1.02" height="1.02" fill="#ffb703"/><rect x="3" y="9" width="1.02" height="1.02" fill="#ffd23f"/><rect x="4" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="5" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="6" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="7" y="9" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="8" y="9" width="1.02" height="1.02" fill="#ff6b5a" class="beak"/><rect x="9" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="10" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="11" y="9" width="1.02" height="1.02" fill="#fff3c4"/><rect x="12" y="9" width="1.02" height="1.02" fill="#ffd23f"/><rect x="13" y="9" width="1.02" height="1.02" fill="#ffb703"/><rect x="14" y="9" width="1.02" height="1.02" fill="#ffb703"/><rect x="2" y="10" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="4" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="5" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="6" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="7" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="8" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="9" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="10" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="11" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="12" y="10" width="1.02" height="1.02" fill="#fff3c4"/><rect x="13" y="10" width="1.02" height="1.02" fill="#ffd23f"/><rect x="2" y="11" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="11" width="1.02" height="1.02" fill="#ffd23f"/><rect x="4" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="5" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="6" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="7" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="8" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="9" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="10" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="11" y="11" width="1.02" height="1.02" fill="#fff3c4"/><rect x="12" y="11" width="1.02" height="1.02" fill="#ffd23f"/><rect x="13" y="11" width="1.02" height="1.02" fill="#ffd23f"/><rect x="3" y="12" width="1.02" height="1.02" fill="#e5ad12"/><rect x="4" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="5" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="6" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="7" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="8" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="9" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="10" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="11" y="12" width="1.02" height="1.02" fill="#ffd23f"/><rect x="12" y="12" width="1.02" height="1.02" fill="#e5ad12"/><rect x="4" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="5" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="6" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="7" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="8" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="9" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="10" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="11" y="13" width="1.02" height="1.02" fill="#e5ad12"/><rect x="5" y="14" width="1.02" height="1.02" fill="#ff6b5a"/><rect x="10" y="14" width="1.02" height="1.02" fill="#ff6b5a"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="hill"></div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Bé học thế nào?</h2>
+    <div class="steps four">
+      <div class="step"><b>1</b><h3>Chọn bài</h3><p>Bấm nút vàng để chọn bài trùng với bài đang học trên lớp. App nhớ bài bé học dở, bài học xong được gắn ngôi sao.</p></div>
+      <div class="step"><b>2</b><h3>Học từ mới</h3><p>Mỗi bài có thẻ từ mới kèm hình và nghĩa tiếng Việt. Bé chạm thẻ, Đá Bào đọc chậm hai lần để bé đọc theo.</p></div>
+      <div class="step"><b>3</b><h3>Nghe mẫu rồi nói</h3><p>Đá Bào hỏi. Bé bấm 🔊 cạnh câu gợi ý để nghe mẫu, rồi bấm nút micro và nói. Chưa nói được thì chạm vào câu gợi ý.</p></div>
+      <div class="step"><b>4</b><h3>Đá Bào đáp lại</h3><p>Đá Bào hiểu ý bé, khen và hỏi tiếp. Bé nói đúng câu mẫu thì được thêm sao. Bé lỡ nói tiếng Việt thì Đá Bào nhắc nhẹ câu tiếng Anh.</p></div>
+    </div>
+    <div class="wcs" aria-label="Ví dụ thẻ từ mới của Bài 10">
+      <span class="wc" aria-hidden="true">🦓<b>zebra</b><small>ngựa vằn</small></span><span class="wc" aria-hidden="true">🐃<b>zebu</b><small>bò u</small></span><span class="wc" aria-hidden="true">🦁<b>zoo</b><small>sở thú</small></span>
+    </div>
+    <div class="chat" aria-label="Ví dụ một đoạn trò chuyện">
+      <div class="bub"><div class="en">We're at the zoo! What can you see?</div><div class="vi">Mình đang ở sở thú! Bạn thấy gì?</div></div>
+      <div class="bub me"><div class="en">I can see a zebra.</div></div>
+      <div class="bub"><div class="en">A zebra! Black and white! Look! Black and white stripes! Let's look at the…?</div><div class="vi">Ngựa vằn! Đen và trắng! Nhìn kìa! Sọc đen trắng! Cùng nhìn…?</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="in">
+    <h2>Giúp bé nghe rõ, nói chuẩn</h2>
+    <div class="feat">
+      <div class="f"><h3>3 tốc độ đọc</h3><p>Rất chậm, Chậm hoặc Vừa. Đá Bào đọc từng câu một, có nghỉ giữa các câu cho bé kịp nghe.</p></div>
+      <div class="f"><h3>Nghe lại, nghe thật chậm</h3><p>Lời nào của Đá Bào cũng có nút Nghe lại và Nghe thật chậm. Bé nghe bao nhiêu lần cũng được.</p></div>
+      <div class="f"><h3>Khen khi nói đúng</h3><p>Khi bé nói qua micro, Đá Bào so với câu mẫu. Nói đúng được thêm sao, gần đúng thì Đá Bào nhắc bé nghe mẫu và nói lại.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--pale)">
+  <div class="in">
+    <h2>16 bài theo sách Tiếng Anh 2</h2>
+    <div class="units" id="units"></div>
+    <p class="note">Mỗi bài dùng đúng từ vựng trọng tâm và mẫu câu của bài trong sách Tiếng Anh 2 (Kết nối tri thức – Global Success). Kèm 10 chủ đề giao tiếp chung: chào hỏi, con vật, đồ ăn, màu sắc, gia đình, trường học, đồ chơi, thời tiết, cơ thể, con số. Đá Bào dùng câu riêng xoay quanh chủ đề của từng bài, không chép nội dung sách.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in two">
+    <div>
+      <h2>Cài lên iPhone trong 1 phút</h2>
+      <ol class="inst">
+        <li>Mở trang này bằng <b>Safari</b> rồi bấm <b>Mở app Đá Bào</b>.</li>
+        <li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>. Nếu có công tắc “Mở dưới dạng ứng dụng web” thì tắt đi để micro hoạt động.</li>
+        <li>Lần đầu bấm nút micro, chọn <b>Cho phép</b>.</li>
+      </ol>
+      <div class="tip"><b>Micro chưa nghe được?</b> Đá Bào tự chuyển sang nói qua bàn phím: bấm nút micro màu cam, rồi bấm 🎤 trên bàn phím iPhone và nói, ngừng 2 giây là Đá Bào tự gửi. Cần bật một lần: Cài đặt › Cài đặt chung › Bàn phím › <b>Bật Đọc chính tả</b>, và thêm bàn phím <b>English (US)</b>. App có hướng dẫn chi tiết ngay khi bé bấm micro.</div>
+      <div class="tip"><b>Không nghe thấy Đá Bào nói?</b> Gạt nút im lặng bên hông iPhone sang chế độ chuông và tăng âm lượng.</div>
+      <h3 style="font-size:22px;margin:22px 0 6px">Máy tính và Android</h3>
+      <p style="margin:0">Máy tính: mở bằng <b>Chrome</b> hoặc <b>Edge</b>, bấm micro và chọn <b>Cho phép</b>. Nên đánh dấu trang (bookmark) để lần sau mở nhanh. Máy Android: mở bằng Chrome → menu ⋮ → <b>Thêm vào màn hình chính</b>.</p>
+    </div>
+    <div class="box">
+      <h3 style="font-size:24px;margin-bottom:10px">Cam kết với phụ huynh</h3>
+      <ul>
+        <li><b>Không tài khoản, không thu dữ liệu.</b> App không gửi giọng nói hay thông tin của bé lên máy chủ của chúng tôi. Việc chuyển giọng nói thành chữ do dịch vụ nhận giọng nói có sẵn của Apple (Safari, bàn phím iPhone) hoặc Google (Chrome) đảm nhận. Số sao và bài đã học chỉ lưu trên máy của bé.</li>
+        <li><b>Không quảng cáo, không mua hàng trong app.</b></li>
+        <li><b>Có khu vực dành cho phụ huynh.</b> Bố mẹ có thể thêm câu hỏi và từ mới theo đúng bài bé đang học, chọn giọng đọc rõ nhất trên máy, đặt lại số sao.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="band fb" id="gop-y" hidden>
+  <div class="in">
+    <h2>Bố mẹ chấm điểm Đá Bào</h2>
+    <p style="margin:0;color:var(--soft)">Chỉ mất 1 phút, không cần ghi tên. Chỉ câu đầu tiên là bắt buộc.</p>
+    <form id="fbForm" novalidate>
+      <div class="q"><span class="lb" id="l1">Bố mẹ chấm Đá Bào mấy sao?</span><div class="stars" data-k="overall" role="radiogroup" aria-labelledby="l1"></div><div class="sv" data-v="overall"></div></div>
+      <div class="q"><span class="lb" id="l2">Bé có thích nói chuyện với Đá Bào không?</span><div class="stars" data-k="kid" role="radiogroup" aria-labelledby="l2"></div><div class="sv" data-v="kid"></div></div>
+      <div class="q"><span class="lb" id="l3">Bé dùng Đá Bào mấy lần mỗi tuần?</span><div class="opts" data-k="freq" aria-labelledby="l3"></div></div>
+      <div class="q"><span class="lb" id="l4">Bé mấy tuổi?</span><div class="opts" data-k="age" aria-labelledby="l4"></div></div>
+      <div class="q"><label for="fTopic">Bé thích chủ đề nào nhất? <small style="font-weight:500;color:var(--soft)">(không bắt buộc)</small></label><input type="text" id="fTopic" maxlength="200"></div>
+      <div class="q"><label for="fWish">Bố mẹ muốn Đá Bào có thêm gì? <small style="font-weight:500;color:var(--soft)">(không bắt buộc)</small></label><textarea id="fWish" maxlength="1500"></textarea></div>
+      <button class="send" id="fbSend" disabled>Gửi đánh giá</button>
+    </form>
+    <div class="thanks" id="fbThanks" hidden><b>Cảm ơn bố mẹ!</b> Đá Bào đã nhận được đánh giá. Mỗi góp ý đều giúp Đá Bào tốt hơn cho các bé.</div>
+  </div>
+</section>
+
+<section class="band end">
+  <div class="in">
+    <h2>Cho bé thử 2 tuần nhé!</h2>
+    <p id="endText">Sau 2 tuần, bố mẹ nhắn lại cho người đã gửi link này giúp: bé dùng mấy lần một tuần, bé thích chủ đề nào, và bố mẹ muốn Đá Bào có thêm gì. Mỗi góp ý đều giúp Đá Bào tốt hơn.</p>
+    <a class="cta" href="./">Mở app Đá Bào</a>
+  </div>
+</section>
+
+<footer>Talk with Đá Bào · bản dùng thử miễn phí</footer>
+
+<script>
+{
+const U=[["Birthday party","Tiệc sinh nhật","pasta · pizza · popcorn"],["In the backyard","Ở sân sau","kite · kitten · bike"],["At the seaside","Ở bãi biển","sea · sand · sail"],["In the countryside","Ở nông thôn","rainbow · river · road"],["In the classroom","Trong lớp học","question · quiz · square"],["On the farm","Ở nông trại","fox · ox · box"],["In the kitchen","Trong bếp","jam · jelly · juice"],["In the village","Trong làng","village · van · volleyball"],["Grocery store","Cửa hàng tạp hóa","yogurt · yams · yo-yo"],["At the zoo","Ở sở thú","zebra · zebu · zoo"],["In the playground","Ở sân chơi","sliding · riding · driving"],["At the café","Ở quán cà phê","cake · grapes · table"],["Maths class","Giờ Toán","eleven → fifteen"],["At home","Ở nhà","father · mother · sister"],["Clothes shop","Cửa hàng quần áo","shirt · shorts · shoes"],["At the campsite","Khu cắm trại","tent · teapot · blanket"]];
+
+/* ---------- góp ý: gửi vào Google Form ghi trong file form.txt ---------- */
+const FIELDS=["overall","kid","freq","age","topic","wish"];
+const FREQ=["Chưa dùng","1-2 lần","3-5 lần","Hằng ngày"];
+const AGE=["5 tuổi trở xuống","6 tuổi","7 tuổi","8 tuổi","9 tuổi trở lên"];
+const LABEL=["","Chưa ổn","Tạm được","Khá ổn","Tốt","Tuyệt vời"];
+const val={};
+const STAR='<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="2" height="2" fill="#cfd9e3"/><rect x="0" y="3" width="10" height="2" fill="#cfd9e3"/><rect x="2" y="2" width="6" height="5" fill="#cfd9e3"/><rect x="1" y="7" width="3" height="3" fill="#cfd9e3"/><rect x="6" y="7" width="3" height="3" fill="#cfd9e3"/></svg>';
+document.querySelectorAll(".stars").forEach(box=>{
+  const k=box.dataset.k;
+  for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.innerHTML=STAR;b.setAttribute("role","radio");b.setAttribute("aria-checked","false");b.setAttribute("aria-label",i+" sao");
+    b.onclick=()=>{val[k]=String(i);[...box.children].forEach((c,j)=>{c.classList.toggle("on",j<i);c.setAttribute("aria-checked",j===i-1)});document.querySelector(`[data-v="${k}"]`).textContent=i+" sao · "+LABEL[i];check()};
+    box.append(b)}
+});
+function opts(k,list){const box=document.querySelector(`.opts[data-k="${k}"]`);list.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed","false");b.onclick=()=>{val[k]=t;[...box.children].forEach(c=>c.setAttribute("aria-pressed",c===b))};box.append(b)})}
+opts("freq",FREQ);opts("age",AGE);
+const send=document.getElementById("fbSend");
+function check(){send.disabled=!val.overall}
+let action="",entries=[];
+const sent=(()=>{try{return localStorage.getItem("pipFeedbackSent")}catch(e){return null}})();
+fetch("form.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+  const line=t.split(/\r?\n/).map(x=>x.trim()).find(x=>x.startsWith("https://docs.google.com/forms/"));
+  if(!line)return;
+  const u=new URL(line);
+  entries=[...u.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k));
+  if(!entries.length)return;
+  action=u.origin+u.pathname.replace(/\/viewform.*$/,"/formResponse");
+  document.getElementById("gop-y").hidden=false;
+  document.getElementById("endText").textContent="Sau 2 tuần, bố mẹ kéo lên phần “Bố mẹ chấm điểm Đá Bào” để đánh giá giúp nhé. Mỗi góp ý đều giúp Đá Bào tốt hơn.";
+  if(sent){document.getElementById("fbForm").hidden=true;document.getElementById("fbThanks").hidden=false}
+}).catch(()=>{});
+document.getElementById("fbForm").onsubmit=async e=>{
+  e.preventDefault();if(!val.overall||!action)return;
+  val.topic=document.getElementById("fTopic").value.trim();val.wish=document.getElementById("fWish").value.trim();
+  const body=new URLSearchParams();
+  FIELDS.forEach((f,i)=>{if(entries[i]&&val[f])body.append(entries[i],val[f])});
+  send.disabled=true;send.textContent="Đang gửi…";
+  try{await fetch(action,{method:"POST",mode:"no-cors",body});
+    try{localStorage.setItem("pipFeedbackSent","1")}catch(e){}
+    document.getElementById("fbForm").hidden=true;document.getElementById("fbThanks").hidden=false;
+  }catch(err){send.disabled=false;send.textContent="Chưa gửi được, bấm để thử lại";}
+};
+
+document.getElementById("units").innerHTML=U.map((u,i)=>`<div class="u"><small>Bài ${i+1}</small><span>${u[0]}</span><em>${u[1]}</em><i>${u[2]}</i></div>`).join("");
+}
+</script>
+</body>
+</html>

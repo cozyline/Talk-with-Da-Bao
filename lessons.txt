@@ -1,0 +1,598 @@
+// ===================== KỊCH BẢN CỦA ĐÁ BÀO =====================
+// Dòng bắt đầu bằng // là ghi chú, app bỏ qua.
+//
+// CÁCH VIẾT:
+//   == Tên chủ đề tiếng Anh | Tên tiếng Việt        → bắt đầu một chủ đề mới
+//   DABAO: Câu Đá Bào hỏi | Dịch tiếng Việt              → một câu hỏi của Đá Bào
+//   KID: Gợi ý 1 / Gợi ý 2 / Gợi ý 3                → câu gợi ý cho bé (cách nhau bằng " / ")
+//   IF từ1, từ2: Đá Bào đáp lại | Dịch tiếng Việt      → nếu bé nói có từ1 HOẶC từ2 thì Đá Bào đáp câu này
+//   (IF có thể viết nhiều dòng; nếu không dòng nào khớp, Đá Bào sẽ khen chung chung)
+//
+// Các dòng dùng chung cho mọi chủ đề (đặt ở đầu file):
+//   PRAISE: Câu khen | Dịch      → Đá Bào chọn ngẫu nhiên khi không có IF nào khớp
+//   END: Câu kết | Dịch          → Đá Bào nói khi hết câu hỏi của chủ đề
+//
+// TỪ MỚI của mỗi chủ đề (đặt ngay dưới dòng ==, không bắt buộc):
+//   WORDS: 🍕 pizza = bánh pizza / 🍿 popcorn = bỏng ngô
+//   (hình emoji – từ tiếng Anh = nghĩa tiếng Việt; các từ cách nhau bằng " / ")
+//   Bé chạm vào thẻ từ để nghe Đá Bào đọc chậm và đọc theo.
+//
+// MẸO: Từ khóa trong IF viết chữ thường, không dấu câu. "cat" sẽ khớp cả "cats".
+
+PRAISE: Great job! | Giỏi lắm!
+PRAISE: Wow, nice English! | Ồ, tiếng Anh hay quá!
+PRAISE: Super! I like that. | Tuyệt! Mình thích câu đó.
+PRAISE: Well done! | Làm tốt lắm!
+PRAISE: Cool! Thank you for telling me. | Hay quá! Cảm ơn bạn đã kể cho mình.
+END: That was fun! You are a star. Let's pick another topic! | Vui quá! Bạn là ngôi sao đó. Mình chọn chủ đề khác nhé!
+
+// ============ 16 BÀI THEO SÁCH TIẾNG ANH 2 – KẾT NỐI TRI THỨC (GLOBAL SUCCESS) ============
+// Mỗi bài dùng đúng TỪ VỰNG TRỌNG TÂM và MẪU CÂU của bài đó (ghi ở dòng // ngay dưới tên bài).
+// Câu chữ do Đá Bào tự viết, không chép sách.
+
+== Unit 1 · At my birthday party | Bài 1 · Tiệc sinh nhật
+WORDS: 🍝 pasta = mì ống / 🍕 pizza = bánh pizza / 🍿 popcorn = bỏng ngô / 😋 yummy = ngon
+// Chữ P: pasta, pizza, popcorn · Mẫu câu: I like … / The … is yummy.
+DABAO: Welcome to my birthday party! Look: pasta, pizza and popcorn! What do you like? | Chào mừng đến tiệc sinh nhật của mình! Nhìn nè: mì ống, pizza và bỏng ngô! Bạn thích món nào?
+KID: I like pizza. / I like pasta. / I like popcorn.
+IF pizza: Me too! I like pizza. | Mình cũng vậy! Mình thích pizza.
+IF pasta: Yum! Pasta for you! | Ngon! Mì ống cho bạn nè!
+IF popcorn: Pop pop pop! Popcorn for you! | Bốp bốp bốp! Bỏng ngô cho bạn!
+DABAO: Try the popcorn. Is it yummy? | Ăn thử bỏng ngô đi. Có ngon không?
+KID: The popcorn is yummy! / Yes! It's yummy. / Yummy, yummy!
+IF yummy, yes: Great! Say it again: The popcorn is yummy! | Tuyệt! Nói lại nào: The popcorn is yummy!
+DABAO: Here is some pizza. Is it yummy? | Pizza của bạn đây. Có ngon không?
+KID: The pizza is yummy! / Yes, it's yummy! / Yummy!
+IF yummy, yes: Hooray! The pizza is yummy! | Yeah! Pizza ngon quá!
+DABAO: Do you like pasta? | Bạn có thích mì ống không?
+KID: Yes, I do. I like pasta. / No, I don't. / I like pasta.
+IF yes, like: Good! The pasta is yummy too. | Tốt quá! Mì ống cũng ngon lắm.
+IF no, don't, dont: That's okay! Do you like pizza? | Không sao! Bạn thích pizza không?
+DABAO: Let's sing! P, p, pasta! Can you sing too? | Cùng hát nào! P, p, pasta! Bạn hát cùng không?
+KID: P, p, pizza! / P, p, popcorn! / P, p, pasta!
+IF pizza, popcorn, pasta: Yummy, yummy, yummy! Great singing! | Ngon ngon ngon! Hát hay quá!
+
+== Unit 2 · In the backyard | Bài 2 · Ở sân sau
+WORDS: 🪁 kite = cái diều / 🐱 kitten = mèo con / 🚲 bike = xe đạp / 🏡 backyard = sân sau
+// Chữ K: kite, kitten (+ bike) · Mẫu câu: Is he/she …ing? – Yes, he/she is. / No, he/she isn't.
+DABAO: Look at the backyard! I can see a kite, a bike and a kitten. What do you like? | Nhìn sân sau kìa! Mình thấy cái diều, xe đạp và mèo con. Bạn thích cái gì?
+KID: I like the kitten. / I like the kite. / I like the bike.
+IF kitten, cat: Meow! The kitten is so cute. | Meo! Mèo con dễ thương quá.
+IF kite: The kite is up in the sky! | Cái diều bay trên trời kìa!
+IF bike: Ring ring! A bike! | Kính coong! Xe đạp!
+DABAO: Look at Mai. She's flying a kite. Is she flying a kite? | Nhìn Mai kìa. Bạn ấy đang thả diều. Bạn ấy có đang thả diều không?
+KID: Yes, she is. / Yes! She's flying a kite. / No, she isn't.
+IF yes, is: Yes, she is! Well done! | Đúng rồi! Giỏi lắm!
+IF no, isn't, isnt: Look again! She is flying a kite. | Nhìn lại nào! Bạn ấy đang thả diều đó.
+DABAO: Look at Nam. He's riding a bike. Is he riding a bike? | Nhìn Nam kìa. Bạn ấy đang đạp xe. Bạn ấy có đang đạp xe không?
+KID: Yes, he is. / Yes! He's riding a bike. / No, he isn't.
+IF yes, is: Yes, he is! Super! | Đúng rồi! Tuyệt!
+IF no, isn't, isnt: Look again! He is riding a bike. | Nhìn lại nào! Bạn ấy đang đạp xe đó.
+DABAO: Now Nam is playing with a kitten. Is he riding a bike? | Giờ Nam đang chơi với mèo con. Bạn ấy có đang đạp xe không?
+KID: No, he isn't. / No! He's playing with a kitten. / Yes, he is.
+IF no, isn't, isnt, kitten: Right! He's playing with a kitten. | Đúng rồi! Bạn ấy đang chơi với mèo con.
+IF yes: Hmm, no! He isn't. He's playing with a kitten. | Hmm, không đâu! Bạn ấy đang chơi với mèo con.
+DABAO: Let's say it! K, k, kite! | Cùng nói nào! K, k, kite!
+KID: K, k, kite! / K, k, kitten! / Kite!
+IF kite, kitten: Great! K, k, kitten! | Giỏi lắm! K, k, kitten!
+
+== Unit 3 · At the seaside | Bài 3 · Ở bãi biển
+WORDS: 🌊 sea = biển / 🏖️ sand = cát / ⛵ sail = cánh buồm / 👀 see = nhìn thấy
+// Chữ S: sea, sand, sail · Mẫu câu: I can see … / Let's look at …!
+DABAO: We're at the seaside! What can you see? | Mình đang ở bãi biển! Bạn nhìn thấy gì?
+KID: I can see the sea. / I can see the sand. / I can see a sail.
+IF sea: Yes! The sea is big and blue. | Đúng! Biển rộng và xanh.
+IF sand: Yes! The sand is yellow. | Đúng! Cát màu vàng.
+IF sail: Yes! A white sail on the sea. | Đúng! Một cánh buồm trắng trên biển.
+DABAO: Look! Something white is on the boat. Let's look at the…? | Nhìn kìa! Có cái gì màu trắng trên thuyền. Cùng nhìn…?
+KID: Let's look at the sail! / A sail! / The sail!
+IF sail: Yes! Let's look at the sail! | Đúng rồi! Cùng nhìn cánh buồm nào!
+DABAO: Let's play! Tell me: Let's look at the sand! | Chơi nào! Bạn nói đi: Let's look at the sand!
+KID: Let's look at the sand! / The sand! / Let's look at the sea!
+IF sand, sea: Okay! Let's go! | Được! Đi nào!
+DABAO: Can you see the sea from your home? | Từ nhà bạn có nhìn thấy biển không?
+KID: Yes, I can. / No, I can't. / I can see the sea.
+IF yes, can see: Lucky you! | Bạn may mắn quá!
+IF no, can't, cant: That's okay. We can see it here! | Không sao. Ở đây mình thấy rồi nè!
+DABAO: Let's sing! S, s, sea! | Cùng hát nào! S, s, sea!
+KID: S, s, sand! / S, s, sail! / S, s, sea!
+IF sand, sail, sea: Super singing! | Hát hay quá!
+
+== Unit 4 · In the countryside | Bài 4 · Ở nông thôn
+WORDS: 🌈 rainbow = cầu vồng / 🏞️ river = dòng sông / 🛣️ road = con đường
+// Chữ R: rainbow, river, road · Mẫu câu: There's a … / I can see a …
+DABAO: We're in the countryside! What can you see? | Mình đang ở nông thôn! Bạn thấy gì?
+KID: I can see a river. / I can see a road. / I can see a rainbow.
+IF river: Yes! A long river. | Đúng! Một dòng sông dài.
+IF road: Yes! A long road. | Đúng! Một con đường dài.
+IF rainbow: Wow! A rainbow! | Ồ! Cầu vồng!
+DABAO: Look at the sky! Red, yellow, green, blue… What is it? | Nhìn bầu trời kìa! Đỏ, vàng, xanh lá, xanh dương… Đó là gì?
+KID: There's a rainbow! / It's a rainbow. / A rainbow!
+IF rainbow: Yes! There's a rainbow! | Đúng rồi! Có cầu vồng!
+DABAO: Look! There is water. Fish live in it. What is it? | Nhìn kìa! Có nước. Cá sống ở trong đó. Đó là gì?
+KID: There's a river. / It's a river. / A river!
+IF river: Yes! There's a river. | Đúng! Có một dòng sông.
+IF sea: Close! It's a river. | Gần đúng! Đó là dòng sông.
+DABAO: A car is going on the… what? | Ô tô đang chạy trên… cái gì?
+KID: On the road. / I can see a car on the road. / The road!
+IF road: Yes! I can see a car on the road. | Đúng! Mình thấy ô tô trên đường.
+DABAO: Let's say it! R, r, rainbow! | Cùng nói nào! R, r, rainbow!
+KID: R, r, river! / R, r, road! / R, r, rainbow!
+IF river, road, rainbow: Great! | Giỏi lắm!
+
+== Unit 5 · In the classroom | Bài 5 · Trong lớp học
+WORDS: ❓ question = câu hỏi / 📝 quiz = bài đố / 🟥 square = hình vuông
+// Chữ Q: question, quiz, square · Mẫu câu: What's he/she doing? – He's/She's … / The square is …
+DABAO: Look at Ben. He's doing a quiz. What's he doing? | Nhìn Ben kìa. Bạn ấy đang làm bài đố. Bạn ấy đang làm gì?
+KID: He's doing a quiz. / Doing a quiz. / A quiz!
+IF quiz: Yes! He's doing a quiz. | Đúng rồi! Bạn ấy đang làm bài đố.
+DABAO: Look at Lucy. She's answering a question. Is she answering a question? | Nhìn Lucy kìa. Bạn ấy đang trả lời câu hỏi. Bạn ấy có đang trả lời câu hỏi không?
+KID: Yes, she is. / She's answering a question. / No, she isn't.
+IF yes, is, answering: Yes, she is! | Đúng rồi!
+IF no, isn't, isnt: Look again! She's answering a question. | Nhìn lại nào! Bạn ấy đang trả lời câu hỏi.
+DABAO: I'm colouring a square. What colour is the square? | Mình đang tô một hình vuông. Hình vuông màu gì?
+KID: The square is red. / The square is blue. / It's yellow.
+IF red, blue, yellow, green, pink, orange, purple, black, white: What a nice square! | Hình vuông đẹp quá!
+DABAO: Now I'm colouring a square. What am I doing? | Giờ mình đang tô hình vuông. Mình đang làm gì?
+KID: You're colouring a square. / Colouring a square. / A square!
+IF colour, color, colouring, coloring, square: Right! I'm colouring a square. | Đúng! Mình đang tô hình vuông.
+DABAO: Let's do the quiz! Are you ready? | Cùng làm bài đố nào! Bạn sẵn sàng chưa?
+KID: Yes! Let's do the quiz! / OK! / Yes, I am.
+IF yes, ok, okay, quiz: Q, q, quiz! Let's go! | Q, q, quiz! Bắt đầu thôi!
+
+== Unit 6 · On the farm | Bài 6 · Ở nông trại
+WORDS: 🦊 fox = con cáo / 🐂 ox = con bò đực / 📦 box = cái hộp / 🐐 goat = con dê
+// Chữ X: box, fox, ox · Mẫu câu: It's a … / Is there a …? – Yes, there is. / No, there isn't.
+DABAO: Look! It's orange. It has a big tail. What is it? | Nhìn kìa! Nó màu cam. Nó có cái đuôi to. Đó là con gì?
+KID: It's a fox. / A fox! / Fox.
+IF fox: Yes! It's a fox. | Đúng rồi! Đó là con cáo.
+DABAO: It's big and strong. It pulls the cart. What is it? | Nó to và khỏe. Nó kéo xe. Đó là con gì?
+KID: It's an ox. / An ox! / It's a horse.
+IF ox: Yes! It's an ox. | Đúng! Đó là con bò đực.
+IF horse: Good try! It's an ox. | Gần đúng! Đó là con bò đực.
+DABAO: We put toys in it. What is it? | Mình cất đồ chơi vào trong nó. Đó là gì?
+KID: It's a box. / A box! / Box.
+IF box: Yes! It's a box. | Đúng rồi! Đó là cái hộp.
+DABAO: Is there a fox on your farm? | Trong nông trại của bạn có con cáo không?
+KID: No, there isn't. / Yes, there is. / No!
+IF no, isn't, isnt: No, there isn't. Good! Foxes like chickens! | Không có. Tốt quá! Cáo thích bắt gà lắm!
+IF yes, is: Oh no! Watch the chickens! | Ôi! Coi chừng mấy con gà!
+DABAO: Is there a horse or a goat on the farm? | Trong nông trại có ngựa hay dê không?
+KID: Yes, there is. / There is a horse. / There is a goat.
+IF horse: Neigh! Hello, horse! | Hí hí! Chào ngựa!
+IF goat: Meh! Hello, goat! | Be be! Chào dê!
+IF yes, is: Great! | Tuyệt!
+
+== Unit 7 · In the kitchen | Bài 7 · Trong bếp
+WORDS: 🍓 jam = mứt / 🍮 jelly = thạch / 🧃 juice = nước ép
+// Chữ J: jam, jelly, juice · Mẫu câu: I like … / Pass me the …, please. – Here you are.
+DABAO: Look: jam, jelly and juice! What do you like? | Nhìn nè: mứt, thạch và nước ép! Bạn thích gì?
+KID: I like juice. / I like jelly. / I like jam.
+IF juice: Me too! I like juice. | Mình cũng vậy! Mình thích nước ép.
+IF jelly: Jelly is wobbly and yummy! | Thạch rung rinh và ngon lắm!
+IF jam: Jam on bread is yummy! | Mứt phết bánh mì ngon lắm!
+DABAO: I want the jam. Ask me for it: "Pass me the jam, please." | Mình muốn lấy mứt. Bạn nhờ mình đi: "Pass me the jam, please."
+KID: Pass me the jam, please. / The jam, please. / Pass me the jam.
+IF jam, pass: Here you are! | Của bạn đây!
+DABAO: Now ask me for the juice! | Giờ bạn nhờ mình lấy nước ép đi!
+KID: Pass me the juice, please. / The juice, please. / Juice, please!
+IF juice: Here you are! | Của bạn đây!
+DABAO: Try the jelly. Is it yummy? | Ăn thử thạch đi. Có ngon không?
+KID: The jelly is yummy! / Yes, it's yummy. / Yummy!
+IF yummy, yes: Great! The jelly is yummy! | Tuyệt! Thạch ngon quá!
+DABAO: Let's sing! J, j, juice! | Cùng hát nào! J, j, juice!
+KID: J, j, jam! / J, j, jelly! / J, j, juice!
+IF jam, jelly, juice: Yummy singing! | Hát hay quá!
+
+== Unit 8 · In the village | Bài 8 · Trong làng
+WORDS: 🏘️ village = ngôi làng / 🚐 van = xe tải nhỏ / 🏐 volleyball = bóng chuyền
+// Chữ V: van, village, volleyball · Mẫu câu: This is a … / Can you draw a …? – Yes, I can. / No, I can't.
+DABAO: Welcome to my village! Look, there are houses and trees. What is this? | Chào mừng đến làng của mình! Nhìn kìa, có nhà và cây. Đây là gì?
+KID: This is a village. / It's a village. / A village!
+IF village: Yes! This is a village. | Đúng rồi! Đây là một ngôi làng.
+DABAO: Look! A small truck on the road. What is it? | Nhìn kìa! Một chiếc xe tải nhỏ trên đường. Đó là gì?
+KID: This is a van. / It's a van. / A van!
+IF van: Yes! This is a van. Beep beep! | Đúng! Đây là xe tải nhỏ. Bíp bíp!
+DABAO: Can you draw a van? | Bạn vẽ được xe tải nhỏ không?
+KID: Yes, I can. / No, I can't. / Yes!
+IF yes, can: Great! Draw a van for me! | Tuyệt! Vẽ cho mình một chiếc nhé!
+IF no, can't, cant: That's okay! Let's try together. | Không sao! Cùng thử nhé.
+DABAO: We hit this ball over a net. What is this? | Mình đánh quả bóng này qua lưới. Đây là gì?
+KID: This is a volleyball. / A volleyball! / It's a volleyball.
+IF volleyball, volley: Yes! This is a volleyball. | Đúng! Đây là quả bóng chuyền.
+IF football, ball: Close! It's a volleyball. | Gần đúng! Đây là bóng chuyền.
+DABAO: Can you draw a volleyball? | Bạn vẽ được quả bóng chuyền không?
+KID: Yes, I can. / No, I can't. / Yes!
+IF yes, can: V, v, volleyball! Well done! | V, v, volleyball! Giỏi lắm!
+IF no, can't, cant: It's just a circle! You can do it! | Chỉ là hình tròn thôi! Bạn làm được mà!
+
+== Unit 9 · In the grocery store | Bài 9 · Ở cửa hàng tạp hóa
+WORDS: 🥛 yogurt = sữa chua / 🍠 yams = khoai / 🪀 yo-yo = cái yo-yo
+// Chữ Y: yogurt, yams, yo-yo · Mẫu câu: What do you want? – I want some …
+DABAO: Welcome to the grocery store! What do you want? | Chào mừng đến cửa hàng tạp hóa! Bạn muốn gì?
+KID: I want some yogurt. / I want some yams. / I want a yo-yo.
+IF yogurt: Here is some yogurt! | Sữa chua của bạn đây!
+IF yam: Here are some yams! | Khoai của bạn đây!
+IF yo yo, yoyo: Here is a yo-yo! | Yo-yo của bạn đây!
+DABAO: The yogurt is cold and yummy. Do you want some yogurt? | Sữa chua mát và ngon. Bạn muốn sữa chua không?
+KID: Yes, please. / I want some yogurt. / No, thank you.
+IF yes, please, want, yogurt: Here you are! | Của bạn đây!
+IF no, thank: Okay! | Được thôi!
+DABAO: Look! It goes up and down, up and down. What is it? | Nhìn kìa! Nó lên rồi xuống, lên rồi xuống. Đó là gì?
+KID: It's a yo-yo! / A yo-yo! / Yo-yo!
+IF yo yo, yoyo, yo: Yes! A yo-yo! Do you want a yo-yo? | Đúng! Cái yo-yo! Bạn muốn một cái không?
+DABAO: What do you want for dinner? Yams or yogurt? | Bữa tối bạn muốn gì? Khoai hay sữa chua?
+KID: I want some yams. / I want some yogurt. / Both!
+IF yam: Yams are yummy! | Khoai ngon lắm!
+IF yogurt: Yogurt is yummy! | Sữa chua ngon lắm!
+IF both: Ha ha! Yams and yogurt! | Ha ha! Khoai và sữa chua!
+DABAO: Let's sing! Y, y, yo-yo! | Cùng hát nào! Y, y, yo-yo!
+KID: Y, y, yogurt! / Y, y, yams! / Y, y, yo-yo!
+IF yogurt, yam, yo: Great singing! | Hát hay quá!
+
+== Unit 10 · At the zoo | Bài 10 · Ở sở thú
+WORDS: 🦓 zebra = ngựa vằn / 🐃 zebu = bò u / 🦁 zoo = sở thú
+// Chữ Z: zoo, zebra, zebu · Mẫu câu: Let's look at the …! / What can you see? – I can see a …
+DABAO: We're at the zoo! What can you see? | Mình đang ở sở thú! Bạn thấy gì?
+KID: I can see a zebra. / I can see a zebu. / I can see a monkey.
+IF zebra: A zebra! Black and white! | Ngựa vằn! Đen và trắng!
+IF zebu: A zebu! It has a big hump. | Bò u! Nó có cái bướu to.
+IF monkey, tiger: Wow! Cool! | Ồ! Ngầu quá!
+DABAO: Look! Black and white stripes! Let's look at the…? | Nhìn kìa! Sọc đen trắng! Cùng nhìn…?
+KID: Let's look at the zebra! / The zebra! / A zebra!
+IF zebra: Yes! Let's look at the zebra! | Đúng rồi! Cùng nhìn ngựa vằn nào!
+DABAO: It's like a cow. It has a big hump on its back. What is it? | Nó giống con bò. Trên lưng nó có cái bướu to. Đó là con gì?
+KID: It's a zebu. / A zebu! / I can see a zebu.
+IF zebu: Yes! It's a zebu. | Đúng! Đó là bò u.
+IF cow, ox: Close! It's a zebu. | Gần đúng! Đó là bò u.
+DABAO: Do you like the zebras? | Bạn có thích ngựa vằn không?
+KID: Yes, I do. / No, I don't. / I like zebras!
+IF yes, like: Me too! | Mình cũng vậy!
+IF no, don't, dont: Okay! Let's look at the monkeys then. | Được thôi! Vậy cùng xem khỉ nhé.
+DABAO: Let's sing! Z, z, zoo! | Cùng hát nào! Z, z, zoo!
+KID: Z, z, zebra! / Z, z, zebu! / Z, z, zoo!
+IF zebra, zebu, zoo: Super! | Tuyệt!
+
+== Unit 11 · In the playground | Bài 11 · Ở sân chơi
+WORDS: 🛝 sliding = đang trượt / 🐴 riding = đang cưỡi, đạp xe / 🚗 driving = đang lái xe
+// Từ: sliding, riding, driving · Mẫu câu: What's he/she doing? – He's/She's …ing. / Is he …ing?
+DABAO: Look at the boy on the slide. What's he doing? | Nhìn bạn trai trên cầu trượt kìa. Bạn ấy đang làm gì?
+KID: He's sliding. / Sliding! / He's sliding down.
+IF slide, sliding: Yes! He's sliding. Wheee! | Đúng! Bạn ấy đang trượt. Wiii!
+DABAO: Look at the girl on the horse. What's she doing? | Nhìn bạn gái trên lưng ngựa kìa. Bạn ấy đang làm gì?
+KID: She's riding a horse. / Riding! / She's riding.
+IF ride, riding: Yes! She's riding a horse. | Đúng! Bạn ấy đang cưỡi ngựa.
+DABAO: Look! A boy is in a toy car. Is he driving a car? | Nhìn kìa! Một bạn trai ngồi trong ô tô đồ chơi. Bạn ấy có đang lái xe không?
+KID: Yes, he is. / He's driving a car. / No, he isn't.
+IF yes, is, driving: Yes, he is! Beep beep! | Đúng rồi! Bíp bíp!
+IF no, isn't, isnt: Look again! He's driving a car. | Nhìn lại nào! Bạn ấy đang lái xe.
+DABAO: Now the girl is riding a bike. Is she sliding? | Giờ bạn gái đang đạp xe. Bạn ấy có đang trượt không?
+KID: No, she isn't. / No! She's riding a bike. / Yes, she is.
+IF no, isn't, isnt, riding: Right! She's riding a bike. | Đúng rồi! Bạn ấy đang đạp xe.
+IF yes: Hmm, no! She's riding a bike. | Hmm, không đâu! Bạn ấy đang đạp xe.
+DABAO: What do you like in the playground? | Ở sân chơi bạn thích gì?
+KID: I like sliding. / I like riding a bike. / I like the slide.
+IF slide, sliding, riding, bike, swing, running: Fun! Let's play! | Vui quá! Chơi thôi!
+
+== Unit 12 · At the café | Bài 12 · Ở quán cà phê
+WORDS: 🍰 cake = bánh ngọt / 🍇 grapes = nho / 🪑 table = cái bàn
+// Từ: cake, grapes, table · Mẫu câu: She's/He's having … / There's a … on the table.
+DABAO: Welcome to the café! Look at the table. What can you see? | Chào mừng đến quán! Nhìn cái bàn kìa. Bạn thấy gì?
+KID: I can see a cake. / I can see some grapes. / A cake and some grapes.
+IF cake: Yes! A big cake. | Đúng! Một cái bánh to.
+IF grape: Yes! Some green grapes. | Đúng! Mấy chùm nho xanh.
+DABAO: Look at Mai. She's having a cake. What's she having? | Nhìn Mai kìa. Bạn ấy đang ăn bánh. Bạn ấy đang ăn gì?
+KID: She's having a cake. / A cake! / Cake.
+IF cake: Yes! She's having a cake. | Đúng! Bạn ấy đang ăn bánh.
+DABAO: Look at Tom. He's having some grapes. What's he having? | Nhìn Tom kìa. Bạn ấy đang ăn nho. Bạn ấy đang ăn gì?
+KID: He's having some grapes. / Grapes! / Some grapes.
+IF grape: Yes! He's having some grapes. | Đúng! Bạn ấy đang ăn nho.
+DABAO: There's a cake on the table. Where's the cake? | Có cái bánh trên bàn. Cái bánh ở đâu?
+KID: It's on the table. / On the table. / There's a cake on the table.
+IF table: Yes! There's a cake on the table. | Đúng! Có cái bánh trên bàn.
+DABAO: What do you want? A cake or some grapes? | Bạn muốn gì? Bánh hay nho?
+KID: A cake, please. / Some grapes, please. / Both!
+IF cake: Here you are! A cake for you. | Của bạn đây! Bánh cho bạn.
+IF grape: Here you are! Some grapes for you. | Của bạn đây! Nho cho bạn.
+IF both: Ha ha! Here you are! | Ha ha! Của bạn đây!
+
+== Unit 13 · In the maths class | Bài 13 · Trong giờ Toán
+WORDS: 🔢 eleven = mười một (11) / 🔢 twelve = mười hai (12) / 🔢 thirteen = mười ba (13) / 🔢 fourteen = mười bốn (14) / 🔢 fifteen = mười lăm (15)
+// Số 11–15: eleven, twelve, thirteen, fourteen, fifteen · Mẫu câu: What number is it? – It's … / How many … are there? – There are …
+DABAO: Let's count! Ten, then… what number is it? | Đếm nào! Mười, rồi… số mấy?
+KID: It's eleven. / Eleven! / 11
+IF eleven, 11: Yes! It's eleven. | Đúng! Mười một.
+DABAO: Eleven, twelve, thirteen… What number is next? | Mười một, mười hai, mười ba… Số tiếp theo là mấy?
+KID: It's fourteen. / Fourteen! / 14
+IF fourteen, 14: Yes! Fourteen! | Đúng! Mười bốn!
+IF fifteen, 15: Almost! It's fourteen. | Gần đúng! Là mười bốn.
+DABAO: There are twelve apples in my bag. How many apples are there? | Trong túi mình có mười hai quả táo. Có bao nhiêu quả táo?
+KID: There are twelve apples. / Twelve! / 12
+IF twelve, 12: Yes! There are twelve apples. | Đúng! Có mười hai quả táo.
+DABAO: Look: one and three. What number is it? | Nhìn nè: số một và số ba. Đó là số mấy?
+KID: It's thirteen. / Thirteen! / 13
+IF thirteen, 13: Correct! It's thirteen. | Đúng rồi! Mười ba.
+IF thirty, 30: Close! It's thirteen. | Gần đúng! Là mười ba.
+DABAO: Ten and five. What number is it? | Mười và năm. Đó là số mấy?
+KID: It's fifteen. / Fifteen! / 15
+IF fifteen, 15: Super! It's fifteen! | Tuyệt! Mười lăm!
+IF fifty, 50: Close! It's fifteen. | Gần đúng! Là mười lăm.
+
+== Unit 14 · At home | Bài 14 · Ở nhà
+WORDS: 👨 father = bố / 👩 mother = mẹ / 👦 brother = anh, em trai / 👧 sister = chị, em gái / 👵 grandmother = bà
+// Từ: father, mother, brother, sister, grandmother · Mẫu câu: Who is this? – This is my … / What is your … doing?
+DABAO: Look at this photo. She is old and kind. Who is this? | Nhìn tấm ảnh này. Bà đã lớn tuổi và hiền lắm. Đây là ai?
+KID: This is my grandmother. / My grandmother! / This is my grandma.
+IF grandmother, grandma: Yes! This is my grandmother. | Đúng! Đây là bà của mình.
+IF mother, mom: Close! This is my grandmother. | Gần đúng! Đây là bà của mình.
+DABAO: Who is in your family? | Gia đình bạn có những ai?
+KID: My father, my mother and me. / I have a sister. / I have a brother.
+IF father, mother, brother, sister, grandmother, grandma, grandpa, dad, mom: What a nice family! | Gia đình bạn thật tuyệt!
+DABAO: What is your mother doing now? | Mẹ bạn đang làm gì?
+KID: She's cooking. / She's reading. / She's watching TV.
+IF cook, cooking: Yummy! She's cooking. | Ngon quá! Mẹ đang nấu ăn.
+IF read, reading: She's reading a book. Nice! | Mẹ đang đọc sách. Hay quá!
+IF watch, watching, tv: She's watching TV. Fun! | Mẹ đang xem ti vi. Vui ghê!
+IF wash, washing, sleep, sleeping, work, working: Okay! | Được rồi!
+DABAO: How old is your brother or sister? | Anh chị em của bạn bao nhiêu tuổi?
+KID: My sister is five. / My brother is ten. / I don't have one.
+IF don't, dont: That's okay! | Không sao!
+IF one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10: Great! | Hay quá!
+DABAO: Where's your father now? | Bố bạn đang ở đâu?
+KID: He's at home. / He's at work. / He's in the kitchen.
+IF home, work, kitchen, garden, living, bedroom, room: Thank you for telling me! | Cảm ơn bạn đã kể cho mình!
+
+== Unit 15 · In the clothes shop | Bài 15 · Ở cửa hàng quần áo
+WORDS: 👕 shirt = áo sơ mi / 🩳 shorts = quần đùi / 👟 shoes = đôi giày
+// Chữ sh: shirt, shorts, shoes · Mẫu câu: What are you wearing? – I'm wearing … / I like … shoes. / Do you like …? – Yes, I do.
+DABAO: What are you wearing today? | Hôm nay bạn mặc gì?
+KID: I'm wearing a shirt. / I'm wearing shorts. / I'm wearing shoes.
+IF shirt: A nice shirt! | Áo sơ mi đẹp quá!
+IF shorts, short: Cool shorts! | Quần đùi đẹp quá!
+IF shoe: Nice shoes! | Giày đẹp quá!
+DABAO: Look at these shoes. Do you like these shoes? | Nhìn đôi giày này. Bạn có thích đôi giày này không?
+KID: Yes, I do. / No, I don't. / I like these shoes.
+IF yes, like: Me too! | Mình cũng vậy!
+IF no, don't, dont: Okay! Let's look at the red shoes. | Được thôi! Xem đôi màu đỏ nhé.
+DABAO: What colour shoes do you like? | Bạn thích giày màu gì?
+KID: I like red shoes. / I like blue shoes. / I like pink shoes.
+IF red, blue, pink, yellow, green, white, black, grey, gray, orange, purple: Here they are! | Đây nè!
+DABAO: Look at the grey shorts! Do you want the grey shorts? | Nhìn quần đùi màu xám kìa! Bạn muốn quần màu xám không?
+KID: Yes, please. / No, thank you. / I want the blue shorts.
+IF yes, please: Here you are! | Của bạn đây!
+IF no, thank, blue, red, black: Okay! | Được thôi!
+DABAO: Let's say it! Sh, sh, shoes! | Cùng nói nào! Sh, sh, shoes!
+KID: Sh, sh, shirt! / Sh, sh, shorts! / Sh, sh, shoes!
+IF shirt, shorts, shoe: Well done! | Giỏi lắm!
+
+== Unit 16 · At the campsite | Bài 16 · Ở khu cắm trại
+WORDS: ⛺ tent = cái lều / 🫖 teapot = ấm trà / 🛏️ blanket = cái chăn
+// Chữ T: tent, teapot (+ blanket) · Mẫu câu: Where's the …? – It's in / on / near the … / There's a … in the picture.
+DABAO: We're at the campsite! What can you see? | Mình đang ở khu cắm trại! Bạn thấy gì?
+KID: I can see a tent. / I can see a teapot. / I can see a blanket.
+IF tent: Yes! A big tent. | Đúng! Một cái lều to.
+IF teapot: Yes! A yellow teapot. | Đúng! Một cái ấm trà màu vàng.
+IF blanket: Yes! A warm blanket. | Đúng! Một cái chăn ấm.
+DABAO: The teapot is on the blanket. Where's the teapot? | Ấm trà ở trên chăn. Ấm trà ở đâu?
+KID: It's on the blanket. / On the blanket. / The teapot is on the blanket.
+IF on, blanket: Yes! It's on the blanket. | Đúng! Nó ở trên chăn.
+DABAO: The cat is in the tent. Where's the cat? | Con mèo ở trong lều. Con mèo ở đâu?
+KID: It's in the tent. / In the tent. / The cat is in the tent.
+IF in, tent: Yes! It's in the tent. | Đúng! Nó ở trong lều.
+DABAO: My grandmother has a yellow teapot. What colour is the teapot? | Bà mình có một cái ấm trà màu vàng. Ấm trà màu gì?
+KID: It's yellow. / Yellow! / The teapot is yellow.
+IF yellow: Yes! It's yellow. | Đúng! Màu vàng.
+DABAO: Do you like this tent? | Bạn có thích cái lều này không?
+KID: Yes, I do. / No, I don't. / I like the tent.
+IF yes, like: Let's sit in the tent! T, t, tent! | Cùng ngồi trong lều nào! T, t, tent!
+IF no, don't, dont: Okay! Let's sit on the blanket. | Được thôi! Ngồi trên chăn nhé.
+
+// ============ CHỦ ĐỀ CHUNG (không theo sách) ============
+
+== Hello | Chào hỏi
+WORDS: 👋 hello = xin chào / 😊 fine = khỏe / 🎂 old = tuổi / 🏠 live = sống
+DABAO: Hi! I'm Đá Bào. What's your name? | Chào bạn! Mình là Đá Bào. Bạn tên là gì?
+KID: My name is An. / I'm Minh. / My name is Lan.
+IF name, i'm, im, i am: Nice to meet you! | Rất vui được gặp bạn!
+DABAO: How are you today? | Hôm nay bạn thế nào?
+KID: I'm fine, thank you. / I'm happy! / I'm tired.
+IF fine, good, great, ok, okay: That's great! I'm happy too. | Tuyệt quá! Mình cũng vui lắm.
+IF happy: Yay! Happy is the best. | Hay quá! Vui là nhất.
+IF tired, sleepy: Oh no! Let's talk slowly then. | Ôi! Vậy mình nói chậm thôi nhé.
+IF sad: Oh, I'm sorry. I'm here with you. | Ôi, tiếc quá. Có mình ở đây với bạn nè.
+DABAO: How old are you? | Bạn bao nhiêu tuổi?
+KID: I'm seven. / I am seven years old. / Seven!
+IF seven, 7: Seven! What a great age. | Bảy tuổi! Tuổi tuyệt vời quá.
+IF six, eight, 6, 8: Wow, cool! | Ồ, hay quá!
+DABAO: Where do you live? | Bạn sống ở đâu?
+KID: I live in Vietnam. / I live in Ho Chi Minh City. / I live in Hanoi.
+IF vietnam, viet nam: Vietnam is beautiful! | Việt Nam đẹp lắm!
+IF city, hanoi, ha noi, ho chi minh, saigon: That's a big city! | Đó là một thành phố lớn đó!
+
+== Animals | Con vật
+WORDS: 🐱 cat = con mèo / 🐶 dog = con chó / 🐘 elephant = con voi / 🐟 fish = con cá / 🐄 cow = con bò
+DABAO: Do you like animals? | Bạn có thích con vật không?
+KID: Yes, I do. / I love animals! / No, I don't.
+IF yes, love, like: Me too! Animals are fun. | Mình cũng vậy! Con vật vui lắm.
+IF no, don't, dont: That's okay! | Không sao đâu!
+DABAO: What is your favorite animal? | Con vật bạn thích nhất là gì?
+KID: I like cats. / My favorite animal is a dog. / I love elephants.
+IF cat, kitten: Meow! Cats are so cute. | Meo meo! Mèo dễ thương quá.
+IF dog, puppy, puppies: Woof woof! Dogs are good friends. | Gâu gâu! Chó là bạn tốt.
+IF elephant: Elephants are big and strong! | Voi to và khỏe lắm!
+IF bird: A bird? Like me! Tweet tweet! | Chim hả? Giống mình nè! Chíp chíp!
+IF fish: Fish can swim. Blub blub! | Cá biết bơi. Lóc bóc!
+IF tiger, lion: Roar! That's a brave animal. | Gừ! Con vật dũng cảm đó.
+IF rabbit, bunny: Rabbits can hop, hop, hop! | Thỏ nhảy tưng tưng!
+DABAO: Do you have a pet? | Bạn có nuôi thú cưng không?
+KID: Yes, I have a cat. / I have a dog. / No, I don't.
+IF yes, have: Lucky you! What is its name? Tell your mom! | Bạn may mắn quá!
+IF no, don't, dont: Maybe one day! | Có thể một ngày nào đó nhé!
+DABAO: What sound does a cow make? | Con bò kêu thế nào?
+KID: Moo! / A cow says moo. / Moo moo!
+IF moo, mu: Yes! Moo! You are right! | Đúng rồi! Ụm bò! Bạn giỏi quá!
+DABAO: Can a fish fly? | Con cá có bay được không?
+KID: No, it can't. / No! Fish can swim. / Yes!
+IF no, can't, cant, swim: Right! Fish can swim, birds can fly. | Đúng rồi! Cá thì bơi, chim thì bay.
+IF yes: Hmm, no! Fish swim. Birds like me fly! | Hmm, không đâu! Cá bơi. Chim như mình mới bay!
+
+== Food | Đồ ăn
+WORDS: 🍚 rice = cơm / 🍜 noodles = mì / 🍌 banana = chuối / 🥭 mango = xoài / 🥛 milk = sữa
+DABAO: I'm hungry! What do you like to eat? | Mình đói quá! Bạn thích ăn gì?
+KID: I like rice. / I like noodles. / I love pizza!
+IF rice: Rice is yummy! | Cơm ngon lắm!
+IF noodle, pho: Noodles! Slurp slurp! | Mì! Sụp sụp!
+IF pizza: Pizza is so good! | Pizza ngon quá!
+IF chicken, fish, egg, meat: Yummy! | Ngon quá!
+DABAO: What fruit do you like? | Bạn thích trái cây gì?
+KID: I like bananas. / I like mangoes. / I love apples.
+IF banana: Bananas are yellow, like me! | Chuối màu vàng, giống mình nè!
+IF mango: Mangoes are sweet! | Xoài ngọt lắm!
+IF apple: An apple a day! Good job! | Mỗi ngày một quả táo! Giỏi lắm!
+IF watermelon, orange, grape: Mmm, delicious! | Ừm, ngon tuyệt!
+DABAO: What do you drink in the morning? | Buổi sáng bạn uống gì?
+KID: I drink milk. / I drink water. / I drink juice.
+IF milk: Milk makes you strong! | Sữa giúp bạn khỏe mạnh!
+IF water: Water is good for you! | Nước tốt cho bạn lắm!
+IF juice: Juice is tasty! | Nước ép ngon lắm!
+DABAO: Do you like vegetables? | Bạn có thích rau không?
+KID: Yes, I do. / No, I don't. / I like carrots.
+IF yes, carrot, like: Great! Vegetables help you grow. | Tuyệt! Rau giúp bạn lớn nhanh.
+IF no, don't, dont: Try a little bit! They help you grow. | Thử một chút nhé! Rau giúp bạn lớn nhanh.
+DABAO: Ice cream or cake? | Kem hay bánh ngọt?
+KID: Ice cream! / Cake, please. / Both!
+IF ice cream, icecream: Cold and sweet! | Mát lạnh và ngọt!
+IF cake: Happy birthday cake! | Bánh sinh nhật nè!
+IF both: Ha ha! Me too! | Ha ha! Mình cũng vậy!
+
+== Colors | Màu sắc
+WORDS: 🔴 red = đỏ / 🔵 blue = xanh dương / 🟡 yellow = vàng / 🟢 green = xanh lá / 🩷 pink = hồng
+DABAO: Look at me, I'm yellow! What is your favorite color? | Nhìn mình nè, mình màu vàng! Bạn thích màu gì nhất?
+KID: I like blue. / My favorite color is pink. / Red!
+IF blue: Blue like the sky! | Xanh như bầu trời!
+IF pink: Pink like a flower! | Hồng như bông hoa!
+IF red: Red like an apple! | Đỏ như quả táo!
+IF yellow: Yellow like me! Yay! | Vàng giống mình! Yeah!
+IF green: Green like a leaf! | Xanh như chiếc lá!
+IF purple, orange, black, white: That's a nice color! | Màu đó đẹp lắm!
+DABAO: What color is the sky? | Bầu trời màu gì?
+KID: It's blue. / The sky is blue. / Blue!
+IF blue: Yes! The sky is blue. | Đúng rồi! Bầu trời màu xanh.
+IF gray, grey, black, dark: At night, yes! In the day, it's blue. | Ban đêm thì đúng! Ban ngày trời màu xanh.
+DABAO: What color is a banana? | Quả chuối màu gì?
+KID: It's yellow. / Yellow! / A banana is yellow.
+IF yellow: Yes! Yellow, like me! | Đúng rồi! Màu vàng, giống mình!
+IF green: Sometimes! Green bananas are not ready yet. | Đôi khi! Chuối xanh là chưa chín đó.
+DABAO: What color is your shirt today? | Hôm nay áo bạn màu gì?
+KID: My shirt is white. / It's blue. / It's red.
+IF white, blue, red, green, pink, yellow, black, orange, purple, gray, grey: Nice! I like your shirt. | Đẹp quá! Mình thích áo của bạn.
+
+== Family | Gia đình
+WORDS: 👨 dad = bố / 👩 mom = mẹ / 👦 brother = anh em trai / 👧 sister = chị em gái
+DABAO: Tell me about your family. How many people are in your family? | Kể mình nghe về gia đình bạn nhé. Nhà bạn có mấy người?
+KID: There are four people. / Three people. / Five people in my family.
+IF two, three, four, five, six, 2, 3, 4, 5, 6: What a nice family! | Gia đình bạn thật tuyệt!
+DABAO: Do you have a brother or a sister? | Bạn có anh/em trai hay chị/em gái không?
+KID: I have a sister. / I have a brother. / No, I don't.
+IF sister: A sister! Do you play together? | Có chị em gái! Hai bạn có chơi cùng nhau không?
+IF brother: A brother! That's fun. | Có anh em trai! Vui ghê.
+IF no, don't, dont: That's okay. You have me! | Không sao. Bạn có mình nè!
+DABAO: What does your mom like to do? | Mẹ bạn thích làm gì?
+KID: She likes cooking. / She likes reading. / She likes singing.
+IF cook: Yummy! Your mom is a good cook. | Ngon quá! Mẹ bạn nấu ăn giỏi.
+IF read, book: Reading is great! | Đọc sách tuyệt lắm!
+IF sing, music: La la la! I like singing too. | La la la! Mình cũng thích hát.
+DABAO: Who do you love? | Bạn yêu ai?
+KID: I love my mom and dad. / I love my family. / I love my grandma.
+IF mom, dad, mother, father, family, grandma, grandpa, mommy, daddy: That's so sweet! | Dễ thương quá!
+
+== School | Trường học
+WORDS: 📚 book = quyển sách / ✏️ pencil = bút chì / 🎒 school bag = cặp sách / 🧑‍🤝‍🧑 friend = bạn
+DABAO: Do you go to school? | Bạn có đi học không?
+KID: Yes, I do. / Yes, I go to school. / I'm in grade two.
+IF yes, grade, go: Cool! School is fun. | Hay quá! Đi học vui lắm.
+DABAO: What is your favorite subject? | Môn học bạn thích nhất là gì?
+KID: I like English. / I like math. / I like art.
+IF english: English! Like now! | Tiếng Anh! Giống bây giờ nè!
+IF math: One, two, three! You are smart! | Một, hai, ba! Bạn thông minh quá!
+IF art, draw, paint: Drawing is so fun! | Vẽ tranh vui lắm!
+IF music, sing: La la la! | La la la!
+IF pe, sport, football: Run, run, run! | Chạy, chạy, chạy!
+DABAO: What is in your school bag? | Trong cặp của bạn có gì?
+KID: A book and a pen. / I have a pencil. / My lunch box!
+IF book, pen, pencil, ruler, eraser, crayon: Good! You are ready for school. | Tốt lắm! Bạn đã sẵn sàng đi học.
+IF lunch, food, snack: Ha ha, yummy! | Ha ha, ngon quá!
+DABAO: Who is your best friend? | Bạn thân của bạn là ai?
+KID: My best friend is Nam. / Her name is Mai. / His name is Bao.
+IF friend, name, is: What a good friend! | Bạn thân tuyệt quá!
+
+== Play time | Đồ chơi và trò chơi
+WORDS: 🤖 robot = rô-bốt / 🧸 doll = búp bê / ⚽ ball = quả bóng / 🏊 swim = bơi
+DABAO: What is your favorite toy? | Đồ chơi bạn thích nhất là gì?
+KID: I like my robot. / My doll. / I love my ball.
+IF robot: Beep boop! Robots are cool. | Bíp bụp! Rô-bốt ngầu quá.
+IF doll, teddy, bear: So cute! | Dễ thương quá!
+IF ball: Let's play ball! | Cùng chơi bóng nào!
+IF car, lego, block: Cool! You can build things. | Ngầu! Bạn có thể lắp ráp nhiều thứ.
+DABAO: Do you like to play outside? | Bạn có thích chơi ngoài trời không?
+KID: Yes, I do. / I like to ride my bike. / No, I like to play inside.
+IF yes, bike, run, park: Fresh air is great! | Không khí trong lành tuyệt lắm!
+IF no, inside, don't, dont: Playing inside is fun too! | Chơi trong nhà cũng vui mà!
+DABAO: Can you swim? | Bạn biết bơi không?
+KID: Yes, I can. / No, I can't. / A little bit.
+IF yes, can: Wow! Splash splash! | Ồ! Tõm tõm!
+IF no, can't, cant, little: You can learn! Practice is the key. | Bạn sẽ học được! Luyện tập là được.
+DABAO: Do you like to sing or dance? | Bạn thích hát hay nhảy?
+KID: I like to sing. / I like to dance. / Both!
+IF sing: Sing a song for me! La la la! | Hát cho mình nghe đi! La la la!
+IF dance: Let's dance! Shake, shake! | Nhảy nào! Lắc lắc!
+IF both: Wow, you are a superstar! | Ồ, bạn là siêu sao!
+
+== Weather | Thời tiết
+WORDS: ☀️ sunny = nắng / 🌧️ rainy = mưa / 🥵 hot = nóng / 🥶 cold = lạnh
+DABAO: How is the weather today? | Hôm nay thời tiết thế nào?
+KID: It's sunny. / It's rainy. / It's hot.
+IF sun: Sunny! Wear a hat. | Trời nắng! Nhớ đội mũ nhé.
+IF rain: Rainy! Take an umbrella. | Trời mưa! Mang ô theo nhé.
+IF hot: Hot! Drink some water. | Nóng quá! Uống nước nhé.
+IF cold, cool: Brrr! Wear a jacket. | Brrr! Mặc áo khoác vào nhé.
+IF cloud, wind: Look at the clouds! | Nhìn những đám mây kìa!
+DABAO: Do you like rain? | Bạn có thích mưa không?
+KID: Yes, I do. / No, I don't. / I like sunny days.
+IF yes, like rain: Splash in the puddles! | Nhảy vào vũng nước nào!
+IF no, don't, dont, sunny: Me too, I like the sun. | Mình cũng vậy, mình thích nắng.
+DABAO: What do you wear when it is cold? | Khi trời lạnh bạn mặc gì?
+KID: A jacket. / I wear a sweater. / A hat and socks.
+IF jacket, sweater, coat, hat, sock, scarf: Good idea! Stay warm. | Ý hay! Giữ ấm nhé.
+
+== My body | Cơ thể
+WORDS: 👃 nose = mũi / 👀 eyes = mắt / 👂 ears = tai / ✋ hands = tay
+DABAO: Touch your nose! Where is your nose? | Chạm vào mũi nào! Mũi của bạn ở đâu?
+KID: Here is my nose. / This is my nose. / Here!
+IF nose, here, this: Great! Boop! | Giỏi lắm! Bíp!
+DABAO: How many eyes do you have? | Bạn có mấy con mắt?
+KID: I have two eyes. / Two! / Two eyes.
+IF two, 2: Yes! Two eyes to see. | Đúng! Hai mắt để nhìn.
+DABAO: What do you do with your ears? | Bạn làm gì với đôi tai?
+KID: I hear. / I listen. / I listen to music.
+IF hear, listen: Right! Listen to me: tweet tweet! | Đúng rồi! Nghe mình nè: chíp chíp!
+DABAO: Can you jump? Show me! | Bạn nhảy lên được không? Cho mình xem nào!
+KID: Yes, I can jump. / Jump jump! / Look at me!
+IF yes, jump, can, look: Wow! You jump so high! | Ồ! Bạn nhảy cao quá!
+
+== Numbers | Con số
+WORDS: 🔢 one = một (1) / 🔢 two = hai (2) / 🔢 five = năm (5) / 🔟 ten = mười (10)
+DABAO: Let's count! Can you count to five? | Cùng đếm nào! Bạn đếm đến năm được không?
+KID: One, two, three, four, five! / Yes, I can. / 1 2 3 4 5
+IF five, 5, one two: Perfect counting! | Đếm hoàn hảo!
+IF yes, can: Great! Let's try! | Tuyệt! Thử nào!
+DABAO: What is two plus two? | Hai cộng hai bằng mấy?
+KID: Four! / Two plus two is four. / It's four.
+IF four, 4: Correct! You are smart! | Đúng rồi! Bạn thông minh quá!
+IF three, five, 3, 5: Almost! It's four. | Gần đúng rồi! Là bốn đó.
+DABAO: How many fingers do you have? | Bạn có bao nhiêu ngón tay?
+KID: Ten! / I have ten fingers. / Ten fingers.
+IF ten, 10: Yes! Ten fingers. | Đúng! Mười ngón tay.
+DABAO: What is your lucky number? | Con số may mắn của bạn là gì?
+KID: My lucky number is seven. / Three! / Nine.
+IF one, two, three, four, five, six, seven, eight, nine, ten, 1, 2, 3, 4, 5, 6, 7, 8, 9: That's a lucky number! | Đó là số may mắn!
