@@ -107,7 +107,32 @@ details table{margin-top:4px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 /* ===== Grand Slam hard-court theme ===== */
-#btnCharter{margin-right:6px}
+#btnCharter,#btnIntro{margin-right:6px}
+.deck{user-select:none}
+.slide{min-height:min(56vh,520px);border-radius:18px;padding:22px 20px;background:linear-gradient(160deg,#0b1d3f 0%,#163a7a 70%,#1f4fa3 100%);color:#fff;box-shadow:0 10px 30px rgba(11,29,63,.3);position:relative;overflow:hidden}
+.slide:after{content:"";position:absolute;right:-70px;bottom:-80px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1fa5a,#c9d61f);opacity:.9;box-shadow:inset -14px -10px 0 rgba(0,0,0,.08);z-index:0}
+.slide.cover{display:flex;flex-direction:column;justify-content:center}
+.slide .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ball);font-weight:700}
+.slide h1{font-family:inherit;font-size:28px;line-height:1.15;margin:8px 0 14px;font-weight:800}
+.slide.cover h1{font-size:38px}
+.slide .sb{position:relative;z-index:1;font-size:15px;line-height:1.5}
+.slide ul{margin:0;padding-left:20px}.slide li{margin:6px 0}
+.slide .big{font-size:18px;font-weight:600}
+.slide .muted2{opacity:.7;font-size:13px}
+.slide .note{background:rgba(255,255,255,.1);border-left:3px solid var(--ball);padding:8px 10px;border-radius:8px;font-size:13px}
+.slide .pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.slide .pills span{background:var(--ball);color:#0b1d3f;font-weight:700;border-radius:999px;padding:6px 12px;font-size:14px}
+.slide .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.slide .nums.three{grid-template-columns:repeat(3,1fr);margin-top:14px}
+.slide .nums div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
+.slide .nums b{display:block;font-size:20px;color:var(--ball)}.slide .nums small{opacity:.85;font-size:12px}
+.slide .steps{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.slide .st{display:flex;gap:10px;align-items:flex-start}
+.slide .st>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ball);color:#0b1d3f;display:flex;align-items:center;justify-content:center;font-size:14px}
+.slide .st strong{display:block}.slide .st small{opacity:.85;font-size:13px}
+.slide .btn{background:var(--ball);color:#0b1d3f;border-color:var(--ball)}
+.dnav{display:flex;align-items:center;gap:10px;margin-top:12px}
+.dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer}.dots i.on{background:#0b1d3f;width:20px;border-radius:4px}
 .skills{border:1px solid var(--line);border-radius:12px;padding:4px 10px}
 .sk{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .sk:last-child{border-bottom:0}
@@ -201,7 +226,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <header>
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#e3f028"/><path d="M5 6c6 4 6 16 0 20M27 6c-6 4-6 16 0 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
   <div class="ttl"><h1 id="clubName" title="Bấm để đổi tên hội">Hội Tennis</h1><div class="status" id="status"></div></div>
-  <button id="btnCharter" onclick="go('charter')">Điều lệ</button><button id="btnSettings">⚙︎ Cài đặt</button>
+  <button id="btnIntro" onclick="slideIx=0;go('intro')">Giới thiệu</button><button id="btnCharter" onclick="go('charter')">Điều lệ</button><button id="btnSettings" title="Cài đặt" aria-label="Cài đặt">⚙︎</button>
 </header>
 <main id="view"></main>
 <nav id="nav">
@@ -304,7 +329,7 @@ const skillLevel = avg => avg ? String(Math.max(450, Math.min(800, Math.round((4
 const skillTxt = sk => { const a = skillAvg(sk); return a ? `Khảo sát TB ${a.toLocaleString("vi-VN",{maximumFractionDigits:1})}/5 → gợi ý ${skillLevel(a)}` : ""; };
 function skillsForm(){
   return `<label>Khảo sát 12 kỹ thuật cơ bản</label>
-    <div class="muted" style="font-size:12px;margin-bottom:6px">Tự chấm mỗi kỹ thuật: ${SCALE.map((x,i)=>`<b>${i+1}</b> ${x.toLowerCase()}`).join(" · ")}. App gợi ý điểm trình khởi đầu; Ban điều hành chỉnh lại sau buổi đánh thử.</div>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">Tự chấm mỗi kỹ thuật: ${SCALE.map((x,i)=>`<b>${i+1}</b> ${x.toLowerCase()}`).join(" · ")}. App gợi ý điểm trình khởi đầu (cách tính nội bộ của hội để ghép cặp, không phải chứng nhận trình độ); Ban điều hành chỉnh lại sau buổi đánh thử.</div>
     <div class="skills">${SKILLS.map(([k,l],i)=>`<div class="sk"><span>${i+1}. ${l}</span><div class="rate">${[1,2,3,4,5].map(n=>`<label title="${SCALE[n-1]}"><input type="radio" name="sk_${k}" value="${n}" required onchange="skillSuggest(this.form)"><b>${n}</b></label>`).join("")}</div></div>`).join("")}</div>
     <div class="muted" id="skOut" style="font-size:13px;margin-top:6px"></div>`;
 }
@@ -358,7 +383,9 @@ const TIERS = [
   {to:Infinity, range:"710 – 750+", name:"Phong trào cứng / Bán chuyên", short:"Cứng", desc:"Kỹ thuật toàn diện cuối sân lẫn trên lưới; xử lý tốt bóng khó, chịu nhiệt ở điểm quyết định, có thành tích cao tại giải phong trào lớn."}
 ];
 const tierOf = p => TIERS.find(t => p <= t.to);
-const tierTable = () => `<details class="card"><summary><b>Bảng tham chiếu điểm trình</b> <span class="muted" style="font-size:13px">· điểm cá nhân, phong trào HCM</span></summary>
+const TRINH_NOTE = "Điểm trình chỉ là cách tính nội bộ của hội để ghép cặp, xếp hạng và tổ chức tournament; không phải chứng nhận trình độ chính thức và không dùng ngoài hội.";
+const tierTable = () => `<details class="card"><summary><b>Bảng tham chiếu điểm trình</b> <span class="muted" style="font-size:13px">· điểm cá nhân, tính nội bộ của hội</span></summary>
+  <div class="muted" style="font-size:12px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--soft)">ℹ️ ${TRINH_NOTE}</div>
   <div class="muted" style="font-size:12px;margin:8px 0">Mỗi người được chấm một mốc điểm. Khi chia trận, app cộng trình hai người thành trình cặp (ví dụ 620 + 650 = cặp 1270) và cố cho hai cặp trên sân sát điểm nhau.</div>
   <table class="stack"><thead><tr><th>Mốc điểm</th><th>Nhóm trình độ</th><th>Kỹ năng thực chiến</th></tr></thead><tbody>
   ${TIERS.map(t=>`<tr><td style="white-space:nowrap"><b>${t.range}</b></td><td>${t.name}${t.note?`<br><small class="muted">${t.note}</small>`:""}</td><td style="font-size:13px">${t.desc}</td></tr>`).join("")}
@@ -439,7 +466,7 @@ const joinFields = () => `
     <div class="seg"><label><input type="radio" name="type" value="cd" checked> <span><b>Thành viên cố định</b><small>Phí tháng ${money(due())}</small></span></label>
       <label><input type="radio" name="type" value="vl"> <span><b>Vãng lai</b><small>${money(S.club.guestFee)}/buổi tham gia</small></span></label></div>
     ${skillsForm()}
-    <label>Trình tự đánh giá (điểm)</label><select name="level" onchange="this.dataset.touched=1">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
+    <label>Trình tự đánh giá (điểm nội bộ của hội)</label><select name="level" onchange="this.dataset.touched=1">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
     <label>Giới thiệu ngắn (không bắt buộc)</label><input name="note" placeholder="VD: chơi 2 năm, biết qua bạn A, Facebook…">
     <div class="muted" style="font-size:12px;margin-top:6px">Số Zalo chỉ Ban điều hành thấy, dùng để liên lạc, gửi lịch chơi và nhắc phí. Đơn được Ban điều hành cho ý kiến và Chủ tịch duyệt; nên đọc Điều lệ trước.</div>`;
 function saveJoin(fd){
@@ -693,6 +720,7 @@ function charterDefault(){
 - Bảng xếp hạng tính theo kỳ 6 tháng (T1–T6 và T7–T12). Bằng điểm xét tỉ lệ thắng (hoà tính nửa trận thắng), rồi hiệu số game.
 
 Điều 7. Điểm trình và tournament
+- Điểm trình chỉ là cách tính nội bộ của hội để ghép cặp, xếp hạng và tổ chức tournament; không phải chứng nhận trình độ chính thức và không dùng ngoài hội.
 - Cuối mỗi kỳ 6 tháng, điểm trình được điều chỉnh theo kết quả các trận hợp lệ (đề xuất: mỗi 10% tỉ lệ thắng trên/dưới 50% là ±10 điểm, tối đa ±30, cần ít nhất ${MIN_MATCHES} trận). Chủ tịch chốt.
 - Mỗi năm tổ chức 2 tournament: lần 1 sau 2 quý (cuối tháng 6), lần 2 vào cuối năm (tháng 12).
 - Tournament chia đôi theo bảng điểm kỳ 6 tháng: 50% điểm cao bốc thăm ngẫu nhiên ghép cặp với 50% điểm thấp.
@@ -705,6 +733,7 @@ function charterDefault(){
 
 Điều 9. Tài khoản quỹ và minh bạch
 - Quỹ thu qua tài khoản ngân hàng đứng tên Phó chủ tịch tài chính${byRole("Phó chủ tịch – Tài chính")[0]?" ("+byRole("Phó chủ tịch – Tài chính")[0].name+")":""}; MoMo là kênh thu phụ, định kỳ chuyển về tài khoản ngân hàng. Không thu tiền mặt.
+- Mọi thành viên chính thức đều có quyền xem minh bạch quỹ trên app: số dư, từng khoản thu chi, ai đã đóng phí, khoản trích giải và liên hoan.
 - Sao kê tài khoản được công khai hàng tháng cho cả hội; mọi khoản thu chi được ghi trên app.
 - Khoản chi lớn (giải thưởng, liên hoan, chi khác ngoài tiền sân và banh) phải được Chủ tịch duyệt trước khi chi.
 
@@ -718,6 +747,77 @@ function charterHtml(text){
     : /^Điều\s*\d+/i.test(l) ? `<h3>${esc(l)}</h3>`
     : /^[-•]\s*/.test(l) ? `<p class="ch-li">${esc(l.replace(/^[-•]\s*/,""))}</p>` : `<p>${esc(l)}</p>`).join("");
 }
+/* ============ SLIDE GIỚI THIỆU & HƯỚNG DẪN ============ */
+let slideIx = 0, tsx = null;
+function slides(){
+  const b = bud(), days = b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(" & "), fixed = active().filter(m=>!isGuestMem(m)).length;
+  const slots = Math.max(0, (S.club.cap||16) - fixed), pr = (S.tourney[periodOf(feeMonth()+"-01")]||{}).prizes || {};
+  const li = a => `<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const step = (n, t, d) => `<div class="st"><b>${n}</b><div><strong>${t}</strong><small>${d}</small></div></div>`;
+  const bd = board().map(m=>`<div class="st"><b>🎾</b><div><strong>${esc(m.name)}</strong><small>${esc(roleOf(m.role))}</small></div></div>`).join("");
+  return [
+    {k:"Chào mừng", t:esc(S.club.name), cover:1, h:`<p class="big">Tennis phong trào · vui · minh bạch</p>
+      <div class="pills"><span>📅 ${days}</span><span>⏰ 20:00–22:00</span><span>🎾 ${b.courts} sân</span></div>
+      <p>${fixed} thành viên cố định · tối đa ${S.club.cap||16} người${S.club.place?` · 📍 ${esc(S.club.place)}`:""}</p>
+      <p class="muted2">Vuốt hoặc bấm › để xem tiếp</p>`},
+    {k:"Về hội", t:"Chơi đều, ghép cặp công bằng", h:li([
+      `Sinh hoạt ${days} hàng tuần, 20:00–22:00, ${b.courts} sân`,
+      `${fixed} thành viên cố định${slots?` · còn <b>${slots} suất</b>`:""}; chỗ trống mỗi buổi dành cho vãng lai`,
+      "Mỗi buổi app <b>ghép cặp ngẫu nhiên</b>, hạn chế trùng đồng đội",
+      "Trình phong trào khoảng 500–650, ai cũng có trận vừa sức"])},
+    {k:"Chi phí", t:"Rõ ràng từng đồng", h:`<div class="nums"><div><b>${money(due())}</b><small>thành viên cố định / tháng<br>(hội phí ${money(S.club.fee)} + banh ${money(ballShare())})</small></div>
+      <div><b>${money(S.club.guestFee)}</b><small>vãng lai / buổi</small></div></div>
+      ${li([`Đóng trước ngày ${dueDay()} hàng tháng, chuyển khoản tài khoản hội (anh Linh – PCT tài chính), MoMo là kênh phụ`,
+        "Đóng đủ phí tháng dù không đi đủ buổi; nghỉ từ 2 tháng, báo trước 3 tuần được miễn",
+        "Phần dư + tiền vãng lai vào quỹ tournament"])}`},
+    {k:"Tournament", t:"2 giải mỗi năm 🏆", h:`${li(["Lần 1 sau 2 quý (tháng 6) · Lần 2 cuối năm (tháng 12)",
+        "50% điểm cao <b>bốc thăm ngẫu nhiên</b> ghép cặp với 50% điểm thấp",
+        "Tiền dư sau giải dùng liên hoan 🍻 – thiếu thì chia đều, đóng dứt điểm"])}
+      <div class="nums three"><div><b>${short2(pr.p1||1000000)}</b><small>Giải nhất</small></div><div><b>${short2(pr.p2||600000)}</b><small>Giải nhì</small></div><div><b>${short2(pr.p3||300000)}</b><small>Đồng giải ba ×2</small></div></div>`},
+    {k:"Ban điều hành", t:"Ai lo việc gì", h:`<div class="steps">${bd || "<p>Đang cập nhật</p>"}</div>
+      <p class="muted2">Chủ tịch duyệt thành viên mới và có quyền phủ quyết; Ban điều hành cho ý kiến tham khảo.</p>`},
+    {k:"Tham gia", t:"Đăng ký trong 3 phút", h:`<div class="steps">
+      ${step(1,"Mở link của hội","Bấm tab <i>Thành viên mới</i>")}
+      ${step(2,"Điền thông tin","Tên, số Zalo, giới tính, độ tuổi, số năm kinh nghiệm, cố định hay vãng lai")}
+      ${step(3,"Tự chấm 12 kỹ thuật","Thang 1–5 → app gợi ý điểm trình khởi đầu (cách tính nội bộ)")}
+      ${step(4,"Chờ duyệt","Ban điều hành cho ý kiến, Chủ tịch duyệt và liên hệ qua Zalo")}</div>
+      ${readOnly?`<button class="btn" onclick="whoTab='moi';go('home')">Đăng ký ngay</button>`:""}`},
+    {k:"Hướng dẫn app · 1", t:"Bạn là ai & lịch chơi", h:`<div class="steps">
+      ${step("👤","Chọn tên mình","Lần đầu mở app, bấm tên ở mục <i>Bạn là ai trong hội?</i> – chỉ cần 1 lần mỗi máy")}
+      ${step("📅","Đăng ký buổi chơi","Tab <i>Lịch chơi</i> → <i>Tôi tham gia</i>. Buổi sắp chơi trong 24h được tô vàng ⏰")}
+      ${step("➕","Vãng lai","Mỗi thành viên giới thiệu 1 người/tháng, Chủ tịch duyệt")}
+      ${step("🏖️","Xin nghỉ","Hồ sơ thành viên → <i>Đăng ký nghỉ (off)</i>, báo trước 3 tuần")}</div>`},
+    {k:"Hướng dẫn app · 2", t:"Chia trận & ghi tỉ số", h:`<div class="steps">
+      ${step("🎲","Chia trận","Tab <i>Chia trận</i> → chọn người có mặt → <i>Chia trận</i> (ngẫu nhiên)")}
+      ${step("✍️","Đánh xong mới ghi","Bấm <i>Đánh xong · Ghi tỉ số</i> ở sân vừa đánh; hoà ghi 5–5")}
+      ${step("✅","Cả 4 người xác nhận","Trận có mã theo tháng (VD 2701-05); đủ người xác nhận đúng tỉ số mới hợp lệ")}
+      ${step("🏅","Tính điểm","Thắng 3 · hoà 1 · thua 0; đánh đơn ×1.2")}</div>`},
+    {k:"Hướng dẫn app · 3", t:"Xếp hạng & điểm trình", h:`${li(["Tab <i>Xếp hạng</i>: bảng điểm theo kỳ 6 tháng (T1–T6, T7–T12)",
+        "Cuối kỳ, điểm trình được đề xuất điều chỉnh theo tỉ lệ thắng; Chủ tịch chốt",
+        "Bốc thăm cặp tournament ngay trong tab này"])}
+      <p class="note">ℹ️ ${TRINH_NOTE}</p>`},
+    {k:"Hướng dẫn app · 4", t:"Quỹ minh bạch", h:`${li(["Tab <i>Quỹ</i>: số dư, từng khoản thu chi, ai đã/chưa đóng – <b>mọi thành viên chính thức đều xem được</b>",
+        "Đầu tháng nhận lời nhắc phí qua Zalo kèm số tài khoản",
+        "Tiền sân, tiền banh tự trừ; trích giải và liên hoan ghi rõ từng khoản",
+        "Sao kê tài khoản công khai hàng tháng"])}`},
+    {k:"Điều lệ", t:"Chơi vui, đúng luật hội", h:`${li(["Đọc đủ 10 điều ở nút <i>Điều lệ</i> trên đầu app",
+        "Đóng phí đúng hạn · tôn trọng tỉ số và đồng đội · fair-play"])}
+      <div class="pills"><span onclick="go('charter')" style="cursor:pointer">📜 Xem Điều lệ</span>${readOnly?`<span onclick="whoTab='moi';go('home')" style="cursor:pointer">✍️ Đăng ký tham gia</span>`:`<span onclick="go('home')" style="cursor:pointer">🏠 Về tổng quan</span>`}</div>
+      ${S.club.hotline?`<p class="muted2">Liên hệ Zalo: ${esc(S.club.hotline)}</p>`:""}`}
+  ];
+}
+const short2 = n => n >= 1e6 ? (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1}) + "tr" : Math.round(n/1000) + "k";
+function intro(){
+  const sl = slides(); slideIx = Math.max(0, Math.min(sl.length-1, slideIx)); const x = sl[slideIx];
+  return `<div class="deck" ontouchstart="tsx=event.touches[0].clientX" ontouchend="if(tsx!=null){const d=event.changedTouches[0].clientX-tsx; tsx=null; if(Math.abs(d)>40) slideGo(d<0?1:-1);}">
+    <div class="slide${x.cover?" cover":""}"><div class="kick">${x.k} · ${slideIx+1}/${sl.length}</div><h1>${x.t}</h1><div class="sb">${x.h}</div></div>
+    <div class="dnav"><button class="btn sec sm" onclick="slideGo(-1)" ${slideIx?"":"disabled"}>‹ Trước</button>
+      <div class="dots">${sl.map((_,i)=>`<i class="${i===slideIx?"on":""}" onclick="slideIx=${i};render()"></i>`).join("")}</div>
+      <button class="btn sm" onclick="${slideIx<sl.length-1?"slideGo(1)":"go('home')"}">${slideIx<sl.length-1?"Tiếp ›":"Xong"}</button></div></div>`;
+}
+function slideGo(d){ slideIx += d; render(); }
+document.addEventListener("keydown", e => { if(tab !== "intro" || document.querySelector("dialog[open]")) return; if(e.key === "ArrowRight") slideGo(1); if(e.key === "ArrowLeft") slideGo(-1); });
+
 function charter(){
   const c = S.charter, text = (c && c.text) || charterDefault(), canEdit = isPres() || !president();
   return `<div class="toolbar"><button class="btn sm sec" onclick="go('home')">‹ Về tổng quan</button><span class="sp" style="flex:1"></span>
@@ -821,9 +921,9 @@ function render(){
   $("#clubName").textContent = S.club.name; document.title = S.club.name;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
   if(!ready && !S.members.length){ $("#view").innerHTML = `<div class="card empty">Đang tải dữ liệu của hội…</div>`; return; }
-  const note = offline ? `<div class="banner">Bản dùng chung chỉ lưu được khi mở trên claude.ai. Ở đây bạn chỉ xem giao diện.</div>`
+  const note = tab === "intro" ? "" : offline ? `<div class="banner">Bản dùng chung chỉ lưu được khi mở trên claude.ai. Ở đây bạn chỉ xem giao diện.</div>`
     : readOnly ? `<div class="banner">Bạn đang xem trang công khai của hội. Muốn tham gia? Điền form <b>Thành viên mới</b> bên dưới. Thành viên trong hội: nhờ Ban điều hành mời với quyền chỉnh sửa.</div>` : "";
-  const v = ({home, members, sessions, pair, matches, fund, charter}[tab] || home)();
+  const v = ({home, members, sessions, pair, matches, fund, charter, intro}[tab] || home)();
   // giữ nội dung đang gõ trong form đăng ký khi dữ liệu chung cập nhật
   const jf = $("#joinForm"), keep = jf ? [...jf.elements].filter(e=>e.name).map(e=>[e.name, e.type==="radio"?(e.checked?e.value:null):e.value]) : null;
   const focus = document.activeElement && document.activeElement.form === jf ? document.activeElement.name : null;
@@ -848,7 +948,8 @@ function home(){
     </div>`;
   const pend = pendingForMe();
   const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div>${readOnly?"":`<div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div>`}</div>` : "";
-  return pre + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
+  const introCta = readOnly ? `<div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="slideIx=0;go('intro')"><div style="flex:1"><b>Giới thiệu ${esc(S.club.name)} & hướng dẫn dùng app</b><div class="muted" style="font-size:13px">11 slide · lịch chơi, chi phí, tournament, cách đăng ký</div></div><span class="btn sm">Xem</span></div>` : "";
+  return introCta + pre + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
     ${pend.slice(0,3).map(x=>`<div class="row"><div class="main"><b style="white-space:normal">${x.a.map(id=>esc(mname(id))).join(" & ")} vs ${x.b.map(id=>esc(mname(id))).join(" & ")}</b><small>Mã ${esc(x.code||"")} · ${fmtDate(x.date)}</small></div><b class="score-num" style="font-size:20px">${x.sa}–${x.sb}</b><button class="btn sm" onclick="confirmMatch('${x.id}')">Xác nhận</button></div>`).join("")}</div>` : "") + `
   <div class="grid">
     <div class="stat"><small>Thành viên cố định</small><b>${act.filter(m=>!isGuestMem(m)).length}</b>${act.some(isGuestMem)?`<small>+ ${act.filter(isGuestMem).length} vãng lai</small>`:""}</div>
@@ -990,7 +1091,7 @@ function matches(){
   <div class="card">${st.length?`<div class="scroll"><table><tr><th></th><th>Thành viên</th><th class="n">Trận</th><th class="n">T-H-B</th><th class="n">Game</th><th class="n">Điểm</th><th class="n">Trình</th></tr>
     ${st.map((r,i)=>{ const s = suggestLevel(r); return `<tr><td><span class="medal m${i+1}">${i+1}</span></td><td>${esc(mname(r.id))}</td><td class="n">${r.p}</td><td class="n">${r.w}-${r.d}-${r.l}</td><td class="n">${r.gf-r.ga>0?"+":""}${r.gf-r.ga}</td><td class="n"><b>${r.pts.toLocaleString("vi-VN")}</b></td>
       <td class="n" style="white-space:nowrap">${s.delta?`${s.cur} → <b style="color:${s.delta>0?"var(--ok)":"var(--warn)"}">${s.next}</b>`:`${s.cur}${s.note?`<br><small class="muted">${s.note}</small>`:""}`}</td></tr>`; }).join("")}</table></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Chỉ tính trận hợp lệ (đủ thành viên xác nhận, mã đúng tháng). Thắng ${PT_WIN} điểm, hoà ${DRAW_SCORE}–${DRAW_SCORE} mỗi đội ${PT_DRAW} điểm, thua ${PT_LOSS} điểm; đánh đơn × ${SINGLES_K}. Trình đề xuất: mỗi 10% tỉ lệ thắng (hoà tính nửa trận thắng) trên/dưới 50% là ±10 điểm (tối đa ±30, cần ≥ ${MIN_MATCHES} trận).</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Điểm trình là cách tính nội bộ của hội. Chỉ tính trận hợp lệ (đủ thành viên xác nhận, mã đúng tháng). Thắng ${PT_WIN} điểm, hoà ${DRAW_SCORE}–${DRAW_SCORE} mỗi đội ${PT_DRAW} điểm, thua ${PT_LOSS} điểm; đánh đơn × ${SINGLES_K}. Trình đề xuất: mỗi 10% tỉ lệ thắng (hoà tính nửa trận thắng) trên/dưới 50% là ±10 điểm (tối đa ±30, cần ≥ ${MIN_MATCHES} trận).</div>
     ${isPres()?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm" onclick="applyLevels('${rankPeriod}')">Chốt điểm trình kỳ này</button></div>`:""}`
     :`<div class="empty">Chưa có trận hợp lệ trong kỳ ${periodName(rankPeriod)}. Ghi tỉ số sau mỗi set, rồi các thành viên trong trận cùng bấm Xác nhận.</div>`}</div>
   ${tourneyCard(rankPeriod)}
@@ -1123,6 +1224,7 @@ function fund(){
   ].sort((a,b)=>b.date.localeCompare(a.date));
   const shift = d => { const [y,m]=mo.split("-").map(Number); const t=new Date(y,m-1+d,1); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`; };
   return `<h2>Quỹ hội</h2>
+  <div class="muted" style="font-size:12px;margin:-4px 0 10px">🔎 Minh bạch: mọi thành viên chính thức đều xem được số dư, từng khoản thu chi và tình trạng đóng phí trên app.</div>
   <div class="grid">
     <div class="stat"><small>Số dư</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
     <div class="stat"><small>Quỹ sân</small><b style="color:${f.op<0?"var(--warn)":"var(--green)"}">${money(f.op)}</b><small>hội phí − tiền sân, banh, chi</small></div>
@@ -1427,7 +1529,7 @@ function recruitText(kind){
 💰 Thành viên cố định ${money(due())}/tháng (đã gồm sân & banh) · Vãng lai ${money(S.club.guestFee)}/buổi
 ${slots ? `🔥 Còn ${slots} suất thành viên cố định!` : "🔥 Nhận đăng ký vãng lai và danh sách chờ"}
 👉 Đăng ký tại: ${appLink()}
-(Mở link → tab "Thành viên mới" → điền tên & số Zalo → Ban điều hành duyệt)${S.club.hotline?`\n📞 Zalo: ${S.club.hotline}`:""}`;
+(Mở link → xem slide "Giới thiệu" → tab "Thành viên mới" → điền thông tin → Ban điều hành duyệt)${S.club.hotline?`\n📞 Zalo: ${S.club.hotline}`:""}`;
   return kind === "fb" ? base + "\n#tennis #tennisphongtrao #tennisSaiGon #timbantennis"
     : kind === "tt" ? base.split("\n").slice(0,5).join("\n") + `\n👉 Link đăng ký ở bio / bình luận: ${appLink()}\n#tennis #tennisvietnam #fyp`
     : base;
