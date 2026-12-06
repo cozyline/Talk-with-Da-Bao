@@ -2,8 +2,8 @@
 
 App luyện nói tiếng Anh cho bé lớp 2, cùng chú chim Đá Bào. Nội dung theo 16 bài của sách Tiếng Anh 2 (Global Success) và 10 chủ đề giao tiếp chung.
 
-- **Mở app:** https://cozyline.github.io/talk-with-da-bao/
-- **Trang giới thiệu cho phụ huynh:** https://cozyline.github.io/talk-with-da-bao/gioi-thieu.html
+- **Mở app:** https://cozyline.github.io/Talk-with-Da-Bao/
+- **Trang giới thiệu cho phụ huynh:** https://cozyline.github.io/Talk-with-Da-Bao/gioi-thieu.html
 
 ## Các file
 | File | Nội dung |
