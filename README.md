@@ -5,6 +5,13 @@ App luyện nói tiếng Anh cho bé lớp 2, cùng chú chim Đá Bào. Nội d
 - **Mở app:** https://cozyline.github.io/Talk-with-Da-Bao/
 - **Trang giới thiệu cho phụ huynh:** https://cozyline.github.io/Talk-with-Da-Bao/gioi-thieu.html
 
+## Bản lớp 6: Talk with Siro
+
+App luyện nói tiếng Anh lớp 6 cùng Siro, theo 12 bài của sách Tiếng Anh 6 (Global Success) và 4 chủ đề luyện nói thêm. Nằm trong thư mục `lop6/`.
+
+- **Mở app lớp 6:** https://cozyline.github.io/Talk-with-Da-Bao/lop6/
+- **Sửa bài học lớp 6:** file `lop6/lessons.txt`
+
 ## Các file
 | File | Nội dung |
 |---|---|

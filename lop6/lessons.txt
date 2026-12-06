@@ -1,0 +1,465 @@
+// ===================== KỊCH BẢN CỦA SIRO – LỚP 6 =====================
+// Dòng bắt đầu bằng // là ghi chú, app bỏ qua.
+//
+// CÁCH VIẾT:
+//   == Tên chủ đề tiếng Anh | Tên tiếng Việt        → bắt đầu một chủ đề mới
+//   DABAO: Câu Siro hỏi | Dịch tiếng Việt         → một câu hỏi của Siro
+//   KID: Gợi ý 1 / Gợi ý 2 / Gợi ý 3                → câu gợi ý cho học sinh (cách nhau bằng " / ")
+//   IF từ1, từ2: Siro đáp lại | Dịch tiếng Việt   → nếu học sinh nói có từ1 HOẶC từ2 thì Siro đáp câu này
+//   (IF có thể viết nhiều dòng; nếu không dòng nào khớp, Siro sẽ khen chung chung)
+//
+// Các dòng dùng chung cho mọi chủ đề (đặt ở đầu file):
+//   PRAISE: Câu khen | Dịch      → Siro chọn ngẫu nhiên khi không có IF nào khớp
+//   END: Câu kết | Dịch          → Siro nói khi hết câu hỏi của chủ đề
+//
+// TỪ MỚI của mỗi chủ đề (đặt ngay dưới dòng ==, không bắt buộc):
+//   WORDS: 🏫 school = trường học / 📚 subject = môn học
+//
+// MẸO: Từ khóa trong IF viết chữ thường, không dấu câu. "book" sẽ khớp cả "books".
+
+PRAISE: Great answer! | Trả lời hay lắm!
+PRAISE: Nice! That's a full sentence. | Tốt! Đó là một câu hoàn chỉnh.
+PRAISE: Interesting! Thanks for sharing. | Thú vị đấy! Cảm ơn bạn đã chia sẻ.
+PRAISE: Well said! Your English is getting better. | Nói hay lắm! Tiếng Anh của bạn ngày càng tốt hơn.
+PRAISE: Good job! I understood you clearly. | Giỏi lắm! Mình hiểu bạn rất rõ.
+END: Excellent work! You finished this unit. Let's try another one! | Làm tốt lắm! Bạn đã xong bài này. Mình thử bài khác nhé!
+
+// ============ 12 BÀI THEO SÁCH TIẾNG ANH 6 – KẾT NỐI TRI THỨC (GLOBAL SUCCESS) ============
+// Mỗi bài dùng từ vựng và mẫu câu trọng tâm của bài (ghi ở dòng // ngay dưới tên bài).
+// Câu chữ do Siro tự viết, không chép sách.
+
+== Unit 1 · My new school | Bài 1 · Trường mới của em
+WORDS: 🏫 school = trường học / 📚 subject = môn học / 🎒 uniform = đồng phục / 🔬 science = khoa học / 🧮 maths = môn Toán / 📖 homework = bài tập về nhà
+// Hiện tại đơn và hiện tại tiếp diễn · Mẫu câu: What subjects do you have today? / I have … / play football, do homework, study science
+DABAO: Hi! You're in grade six now. What's the name of your school? | Chào bạn! Giờ bạn học lớp 6 rồi. Trường của bạn tên là gì?
+KID: My school is Nguyen Du Secondary School. / I go to Le Loi Secondary School. / It's Kim Dong School.
+IF school: That sounds like a great school! | Nghe có vẻ là một ngôi trường tuyệt vời!
+DABAO: What subjects do you have today? | Hôm nay bạn có những môn học nào?
+KID: I have maths, English and science today. / Today I have history and music. / I have literature and art.
+IF maths, math: Maths! Do you find it easy or difficult? | Toán à! Bạn thấy dễ hay khó?
+IF english: English is my favourite too! | Tiếng Anh cũng là môn mình thích nhất!
+IF science, history, geography, music, art, literature: Nice! That's an interesting subject. | Hay đấy! Đó là một môn học thú vị.
+DABAO: What's your favourite subject? Why? | Môn học yêu thích của bạn là gì? Tại sao?
+KID: My favourite subject is English because it's fun. / I like science because I love experiments. / I like art because I can draw.
+IF because: Great, you gave a reason! That's a strong answer. | Tuyệt, bạn đã nêu lý do! Câu trả lời rất tốt.
+IF english, science, maths, math, art, music, history: Cool! I like that subject too. | Hay quá! Mình cũng thích môn đó.
+DABAO: Do you wear a uniform at your school? | Ở trường bạn có mặc đồng phục không?
+KID: Yes, I do. We wear a white shirt and blue trousers. / Yes, we wear uniforms on Mondays. / No, we don't.
+IF yes, do: Uniforms look smart! | Đồng phục trông gọn gàng lắm!
+IF no, dont: Oh, so you can wear your own clothes. | Ồ, vậy bạn được mặc quần áo của mình.
+DABAO: What are you doing at break time these days? | Dạo này giờ ra chơi bạn thường làm gì?
+KID: I usually play football with my friends. / I often read books in the library. / I talk with my friends.
+IF football, play: Sounds fun! Playing sports is good for you. | Nghe vui đấy! Chơi thể thao rất tốt cho bạn.
+IF read, library, book: The library is a quiet and nice place. | Thư viện là một nơi yên tĩnh và dễ chịu.
+IF talk, chat, friend: Friends make school more fun! | Bạn bè làm cho trường học vui hơn!
+DABAO: Do you do your homework every day? | Bạn có làm bài tập về nhà mỗi ngày không?
+KID: Yes, I do my homework every evening. / I usually do it after dinner. / Not every day.
+IF yes, every, usually, always: Good habit! Keep it up. | Thói quen tốt! Cứ giữ như vậy nhé.
+IF not, no, sometimes: That's honest! Try a little every day. | Bạn thật thà đấy! Hãy thử làm một chút mỗi ngày.
+
+== Unit 2 · My house | Bài 2 · Ngôi nhà của em
+WORDS: 🏠 town house = nhà phố / 🏡 country house = nhà ở quê / 🛋️ living room = phòng khách / 🛏️ bedroom = phòng ngủ / 🍳 kitchen = nhà bếp / 🪑 next to = bên cạnh
+// There is / There are · Giới từ chỉ vị trí: in, on, under, next to, behind, in front of, between
+DABAO: Where do you live? Do you live in a town house, a flat or a country house? | Bạn sống ở đâu? Nhà phố, căn hộ hay nhà ở quê?
+KID: I live in a town house in the city. / I live in a flat. / I live in a country house.
+IF town, city: A town house in the city! Is it busy there? | Nhà phố trong thành phố! Ở đó có đông đúc không?
+IF flat, apartment: A flat! Which floor do you live on? | Căn hộ! Bạn sống ở tầng mấy?
+IF country, village, countryside: The countryside is quiet and fresh! | Nông thôn thật yên tĩnh và trong lành!
+DABAO: How many rooms are there in your house? | Nhà bạn có bao nhiêu phòng?
+KID: There are five rooms in my house. / There are four rooms. / There is a living room, a kitchen and two bedrooms.
+IF there are, there is, room: Great! You used "there is" and "there are" well. | Tuyệt! Bạn dùng "there is" và "there are" rất tốt.
+DABAO: Which room do you like best? Why? | Bạn thích phòng nào nhất? Tại sao?
+KID: I like my bedroom best because it's quiet. / I like the living room because we watch TV there. / I like the kitchen because I love cooking.
+IF bedroom: Your own space! That's nice. | Không gian riêng của bạn! Thật tuyệt.
+IF living room, living: The living room is great for family time. | Phòng khách rất hợp để cả nhà quây quần.
+IF kitchen: Do you help your parents cook? | Bạn có giúp bố mẹ nấu ăn không?
+DABAO: What is there in your bedroom? | Trong phòng ngủ của bạn có những gì?
+KID: There is a bed, a desk and a wardrobe. / There are some books and a lamp. / There is a computer on my desk.
+IF bed, desk, wardrobe, lamp, book, computer, chair: Sounds like a cosy room! | Nghe như một căn phòng ấm cúng!
+DABAO: Where is your desk? | Bàn học của bạn ở đâu?
+KID: It's next to the window. / My desk is between the bed and the wardrobe. / It's in front of the window.
+IF next to, between, in front of, behind, near: Good! You used a preposition of place. | Tốt! Bạn đã dùng giới từ chỉ vị trí.
+IF window: Next to the window! You get a lot of light. | Gần cửa sổ! Bạn có nhiều ánh sáng.
+DABAO: If you could change one thing in your house, what would it be? | Nếu được thay đổi một thứ trong nhà, bạn sẽ thay đổi gì?
+KID: I would like a bigger bedroom. / I want a garden. / I'd like a swimming pool.
+IF garden: A garden with flowers would be lovely! | Một khu vườn đầy hoa sẽ rất đẹp!
+IF pool, swimming: A swimming pool! That would be so cool. | Hồ bơi! Thế thì tuyệt quá.
+IF bigger, big, room: More space is always nice! | Rộng hơn thì lúc nào cũng thích!
+
+== Unit 3 · My friends | Bài 3 · Bạn bè của em
+WORDS: 😊 friendly = thân thiện / 🧠 clever = thông minh / 🎨 creative = sáng tạo / 🤝 kind = tốt bụng / 💪 confident = tự tin / 😄 funny = vui tính
+// Miêu tả ngoại hình và tính cách · Hiện tại tiếp diễn cho kế hoạch tương lai: What are you doing this weekend?
+DABAO: Who is your best friend? | Bạn thân nhất của bạn là ai?
+KID: My best friend is Minh. / Her name is Lan. / My best friend is Huy.
+IF friend, name, is: Nice! Tell me more about your friend. | Hay quá! Kể thêm về bạn ấy đi.
+DABAO: What does your friend look like? | Bạn ấy trông như thế nào?
+KID: He is tall and has short black hair. / She has long hair and big eyes. / He's short and wears glasses.
+IF tall, short, hair, eye, glass: Good description! I can almost see your friend. | Miêu tả tốt lắm! Mình gần như thấy được bạn ấy.
+DABAO: What is your friend like? Is he or she friendly, clever or funny? | Tính cách bạn ấy thế nào? Thân thiện, thông minh hay vui tính?
+KID: She is kind and friendly. / He is very clever and funny. / She's creative. She draws very well.
+IF kind, friendly: Kind friends are the best friends! | Những người bạn tốt bụng là những người bạn tuyệt nhất!
+IF clever, smart: A clever friend can help you study! | Một người bạn thông minh có thể giúp bạn học!
+IF funny: Funny friends make every day better! | Bạn vui tính làm mỗi ngày tốt đẹp hơn!
+IF creative, confident, hard working, hardworking: That's a great personality! | Đó là một tính cách tuyệt vời!
+DABAO: What do you and your friend often do together? | Bạn và bạn ấy thường làm gì cùng nhau?
+KID: We often play badminton after school. / We study together. / We ride our bikes in the park.
+IF play, badminton, football, game: Playing together is so much fun! | Chơi cùng nhau thật vui!
+IF study, homework: Studying together helps a lot! | Học cùng nhau giúp ích rất nhiều!
+IF ride, bike, park: Riding bikes in the park sounds great! | Đạp xe trong công viên nghe tuyệt quá!
+DABAO: What are you doing this weekend? | Cuối tuần này bạn định làm gì?
+KID: I'm visiting my grandparents. / I'm going to the cinema with my friends. / I'm playing football on Sunday.
+IF visiting, grandparent, grandma, grandpa: Your grandparents will be so happy! | Ông bà sẽ vui lắm!
+IF cinema, movie, film: Have fun at the cinema! | Đi xem phim vui nhé!
+IF playing, football: Good luck in your game! | Chúc bạn chơi thật tốt!
+DABAO: Why is it important to have good friends? | Tại sao có những người bạn tốt lại quan trọng?
+KID: Because they help us when we have problems. / Good friends make us happy. / They listen to us.
+IF help, happy, listen, share, support: That's so true. Good friends are like treasure. | Đúng vậy. Bạn tốt giống như kho báu.
+
+== Unit 4 · My neighbourhood | Bài 4 · Khu phố của em
+WORDS: 🏛️ museum = bảo tàng / 🏯 temple = đền / 🌳 park = công viên / 🚦 crossroads = ngã tư / 🔇 quiet = yên tĩnh / 🚗 noisy = ồn ào
+// So sánh hơn: bigger, more beautiful · Hỏi và chỉ đường: Go straight, turn left/right
+DABAO: What is your neighbourhood like? | Khu phố của bạn như thế nào?
+KID: It's quiet and peaceful. / It's busy and noisy. / It's very friendly and clean.
+IF quiet, peaceful: A quiet neighbourhood is great for studying! | Khu phố yên tĩnh rất hợp để học bài!
+IF busy, noisy, crowded: Busy places are full of life! | Nơi đông đúc thì rất nhộn nhịp!
+IF friendly, clean, beautiful: Sounds like a lovely place to live. | Nghe như một nơi sống rất dễ chịu.
+DABAO: What places are there in your neighbourhood? | Khu phố của bạn có những địa điểm nào?
+KID: There is a park, a market and a school. / There's a temple and a museum. / There are many shops and cafés.
+IF park, market, school, temple, museum, shop, cafe, hospital, supermarket: Nice! You have many useful places nearby. | Hay quá! Gần nhà bạn có nhiều nơi hữu ích.
+DABAO: Excuse me. How can I get to the park? | Xin lỗi. Làm sao để đến công viên?
+KID: Go straight and turn left. / Turn right at the crossroads. It's on your left. / Go along this street. It's next to the school.
+IF straight, left, right, along, crossroads, turn: Thank you! Your directions are very clear. | Cảm ơn bạn! Bạn chỉ đường rất rõ ràng.
+DABAO: Is your neighbourhood bigger or smaller than the city centre? | Khu phố của bạn lớn hơn hay nhỏ hơn trung tâm thành phố?
+KID: It's smaller than the city centre. / It's quieter than the city centre. / It's bigger.
+IF smaller, bigger, quieter, noisier, busier, more, cleaner: Great comparative! You used it correctly. | So sánh hơn rất tốt! Bạn dùng đúng rồi.
+DABAO: What do you like about your neighbourhood? | Bạn thích điều gì ở khu phố của mình?
+KID: I like it because the people are friendly. / I like the park near my house. / There is good street food.
+IF people, friendly, neighbour: Friendly neighbours are wonderful. | Hàng xóm thân thiện thật tuyệt vời.
+IF park, tree, green: Green spaces are so important! | Không gian xanh rất quan trọng!
+IF food: Yum! I want to try it too. | Ngon quá! Mình cũng muốn thử.
+DABAO: What don't you like about it? | Bạn không thích điều gì ở đó?
+KID: It's too noisy at night. / There is too much traffic. / There aren't many parks.
+IF noisy, noise, traffic, busy: Yes, traffic can be a problem in cities. | Đúng vậy, giao thông có thể là vấn đề ở thành phố.
+IF park, green, tree: I hope your neighbourhood gets more parks soon! | Mong khu phố bạn sớm có thêm công viên!
+
+== Unit 5 · Natural wonders of Viet Nam | Bài 5 · Kỳ quan thiên nhiên Việt Nam
+WORDS: ⛰️ mountain = núi / 🏝️ island = đảo / 🌊 bay = vịnh / 🕳️ cave = hang động / 🌲 forest = rừng / 🎒 backpack = ba lô
+// Must / mustn't cho lời khuyên khi đi du lịch · Danh từ đếm được và không đếm được
+DABAO: Have you heard of Ha Long Bay? It's a natural wonder of Viet Nam. | Bạn đã nghe về vịnh Hạ Long chưa? Đó là một kỳ quan thiên nhiên của Việt Nam.
+KID: Yes, I have. It's very beautiful. / Yes! It has many islands. / No, I haven't.
+IF yes, beautiful, island: Yes! It has nearly two thousand islands. | Đúng vậy! Ở đó có gần hai nghìn hòn đảo.
+IF no, havent: It's in Quang Ninh. You should visit one day! | Nó ở Quảng Ninh. Một ngày nào đó bạn nên đến thăm!
+DABAO: Which natural wonder in Viet Nam would you like to visit? | Bạn muốn đến thăm kỳ quan thiên nhiên nào ở Việt Nam?
+KID: I'd like to visit Phong Nha Cave. / I want to climb Fansipan Mountain. / I'd like to see Ban Gioc Waterfall.
+IF cave, phong nha, son doong: Phong Nha has amazing caves! | Phong Nha có những hang động tuyệt đẹp!
+IF fansipan, mountain: Fansipan is the highest mountain in Viet Nam! | Fansipan là ngọn núi cao nhất Việt Nam!
+IF waterfall, ban gioc: Ban Gioc Waterfall is huge and beautiful! | Thác Bản Giốc rất lớn và đẹp!
+IF bay, ha long, island, beach, sea: The sea and islands are wonderful! | Biển và đảo thật tuyệt vời!
+DABAO: What must you take when you go to the mountains? | Bạn phải mang theo gì khi đi lên núi?
+KID: I must take a backpack and warm clothes. / We must take water and a map. / I must bring sun cream.
+IF must: Good! You used "must" correctly. | Tốt! Bạn dùng "must" đúng rồi.
+IF backpack, water, map, clothes, jacket, cream, shoe, boot: Smart choice! That's very useful. | Lựa chọn thông minh! Thứ đó rất hữu ích.
+DABAO: What mustn't you do when you visit a natural wonder? | Bạn không được làm gì khi tham quan một kỳ quan thiên nhiên?
+KID: We mustn't leave rubbish there. / We mustn't write on the rocks. / You mustn't go alone.
+IF mustnt, must not, rubbish, litter, trash: Right! We must keep nature clean. | Đúng! Chúng ta phải giữ thiên nhiên sạch sẽ.
+IF alone, rock, write, pick: Good advice! We must protect these places. | Lời khuyên hay! Chúng ta phải bảo vệ những nơi này.
+DABAO: Do you prefer the beach or the mountains? Why? | Bạn thích biển hay núi hơn? Tại sao?
+KID: I prefer the beach because I love swimming. / I prefer the mountains because the air is fresh. / I like both!
+IF beach, sea, swim: Swimming in the sea is so relaxing! | Bơi ở biển thật thư giãn!
+IF mountain, fresh, cool, climb: Mountain air is fresh and cool! | Không khí trên núi trong lành và mát mẻ!
+IF both: Why not both? Viet Nam has lots of each! | Sao không cả hai? Việt Nam có rất nhiều cả hai!
+
+== Unit 6 · Our Tet holiday | Bài 6 · Tết của chúng ta
+WORDS: 🧧 lucky money = tiền lì xì / 🎆 firework = pháo hoa / 🌸 peach flower = hoa đào / 🍚 banh chung = bánh chưng / 🧹 clean = dọn dẹp / 🏮 decorate = trang trí
+// Should / shouldn't · Some / any
+DABAO: Tet is coming! What do you do before Tet? | Tết sắp đến rồi! Bạn làm gì trước Tết?
+KID: I help my parents clean the house. / We decorate our house with flowers. / We go shopping for new clothes.
+IF clean, help: Great! A clean house brings good luck. | Tuyệt! Nhà sạch sẽ mang lại may mắn.
+IF decorate, flower, peach, apricot: Peach and apricot flowers are so beautiful! | Hoa đào và hoa mai thật đẹp!
+IF shop, clothes: New clothes for the new year! | Quần áo mới cho năm mới!
+DABAO: What food do people usually eat at Tet? | Mọi người thường ăn gì vào dịp Tết?
+KID: We eat banh chung and spring rolls. / We usually eat sticky rice and boiled chicken. / We eat candied fruits.
+IF banh chung, chung, tet, sticky: Banh chung is a must at Tet! | Bánh chưng là món không thể thiếu ngày Tết!
+IF spring roll, roll, chicken, fruit, candy, candied: Yummy! Tet food is delicious. | Ngon quá! Đồ ăn ngày Tết rất ngon.
+DABAO: What should we do at Tet? | Chúng ta nên làm gì vào dịp Tết?
+KID: We should visit our relatives. / We should say good things. / We should give lucky money to children.
+IF should: Good! You used "should" correctly. | Tốt! Bạn dùng "should" đúng rồi.
+IF visit, relative, family, grandparent: Visiting family is the best part of Tet! | Thăm họ hàng là phần tuyệt nhất của Tết!
+DABAO: What shouldn't we do at Tet? | Chúng ta không nên làm gì vào dịp Tết?
+KID: We shouldn't break things. / We shouldn't argue with others. / We shouldn't sweep the floor on the first day.
+IF shouldnt, should not: Right! That's a Tet tradition. | Đúng rồi! Đó là phong tục ngày Tết.
+IF break, argue, fight, sweep, cry: Yes, people believe it brings bad luck. | Đúng, mọi người tin là sẽ mang lại xui xẻo.
+DABAO: Do you get any lucky money at Tet? | Bạn có được lì xì vào dịp Tết không?
+KID: Yes, I get some lucky money from my grandparents. / Yes! I save it. / Yes, I buy books with it.
+IF save: Saving money is a smart idea! | Tiết kiệm tiền là ý hay đấy!
+IF buy, book: Buying books is a great choice! | Mua sách là lựa chọn tuyệt vời!
+IF yes, some, lucky: Lucky you! Happy new year! | Bạn may mắn quá! Chúc mừng năm mới!
+DABAO: What is your favourite thing about Tet? | Bạn thích điều gì nhất ở ngày Tết?
+KID: I love watching fireworks. / I like spending time with my family. / I enjoy the holiday because there's no school.
+IF firework: Fireworks at midnight are amazing! | Pháo hoa lúc giao thừa thật tuyệt!
+IF family, time: Family time is so special. | Thời gian bên gia đình thật đặc biệt.
+IF holiday, school, rest: A long break is always nice! | Một kỳ nghỉ dài thì lúc nào cũng thích!
+
+== Unit 7 · Television | Bài 7 · Truyền hình
+WORDS: 📺 channel = kênh / 🎬 programme = chương trình / 🦁 wildlife = thế giới hoang dã / 😂 comedy = hài kịch / 🎨 cartoon = phim hoạt hình / 📰 news = tin tức
+// Từ để hỏi: What, When, Where, Who, Why, How often · Liên từ: and, but, so, because
+DABAO: Do you watch TV every day? How often do you watch it? | Bạn có xem TV mỗi ngày không? Bạn xem bao lâu một lần?
+KID: I watch TV every evening. / I watch it twice a week. / I don't watch TV very often.
+IF every, day, evening: Every day! Do you watch it after your homework? | Mỗi ngày! Bạn xem sau khi làm bài tập à?
+IF twice, once, week, weekend: That's a good balance. | Như vậy là cân bằng tốt đấy.
+IF dont, not, rarely, never: Maybe you prefer books or sports! | Có lẽ bạn thích sách hoặc thể thao hơn!
+DABAO: What kind of programme do you like? | Bạn thích thể loại chương trình nào?
+KID: I like cartoons because they are funny. / I like wildlife programmes. / I like game shows.
+IF cartoon, animation: Cartoons are fun for all ages! | Phim hoạt hình vui cho mọi lứa tuổi!
+IF wildlife, animal, nature: You can learn so much about animals! | Bạn có thể học được rất nhiều về động vật!
+IF game show, game, quiz: Game shows are exciting! | Các trò chơi truyền hình thật hấp dẫn!
+IF comedy, funny: Laughing is good for you! | Cười rất tốt cho sức khỏe!
+DABAO: Who is your favourite TV character? | Nhân vật truyền hình yêu thích của bạn là ai?
+KID: My favourite character is Doraemon. / I like Mr Bean because he's funny. / I like Tom from Tom and Jerry.
+IF doraemon: Doraemon has so many cool gadgets! | Doraemon có thật nhiều bảo bối thú vị!
+IF bean: Mr Bean is so funny! | Mr Bean hài hước thật!
+IF tom, jerry: Tom and Jerry is a classic cartoon! | Tom và Jerry là phim hoạt hình kinh điển!
+DABAO: When do you usually watch TV? | Bạn thường xem TV vào lúc nào?
+KID: I usually watch TV after dinner. / I watch it on Saturday morning. / At eight o'clock in the evening.
+IF after, dinner, evening, night, morning, saturday, sunday, oclock: That's a good time to relax. | Đó là thời gian hợp lý để thư giãn.
+DABAO: Do you think watching too much TV is bad? Why? | Bạn có nghĩ xem TV quá nhiều là không tốt không? Tại sao?
+KID: Yes, because it's bad for our eyes. / Yes, so we should do more exercise. / It's OK, but we should do homework first.
+IF eye, health, exercise, homework, because, so, but: Great reasoning! You used a linking word too. | Lập luận hay! Bạn còn dùng cả liên từ nữa.
+IF yes: I agree. Everything is good in moderation. | Mình đồng ý. Cái gì vừa phải thì tốt.
+
+== Unit 8 · Sports and games | Bài 8 · Thể thao và trò chơi
+WORDS: 🏸 badminton = cầu lông / 🏊 swimming = bơi lội / 🏓 table tennis = bóng bàn / 🥋 karate = võ karate / 🏅 champion = nhà vô địch / ⚽ match = trận đấu
+// Quá khứ đơn: played, went, did, was/were · Câu mệnh lệnh: Don't…
+DABAO: What sports do you play? | Bạn chơi môn thể thao nào?
+KID: I play football and badminton. / I do karate. / I go swimming.
+IF football, soccer: Football is the most popular sport in the world! | Bóng đá là môn thể thao phổ biến nhất thế giới!
+IF badminton, table tennis, tennis: Great! You need fast hands for that. | Tuyệt! Môn đó cần đôi tay nhanh nhẹn.
+IF karate, judo, taekwondo: Martial arts make you strong and confident! | Võ thuật giúp bạn mạnh mẽ và tự tin!
+IF swim, swimming: Swimming is a useful life skill! | Bơi là một kỹ năng sống hữu ích!
+DABAO: Who is your favourite sports star? | Ngôi sao thể thao bạn thích nhất là ai?
+KID: My favourite sports star is Quang Hai. / I like Messi. / I like Ronaldo.
+IF quang hai, cong phuong, nguyen: Great choice! A Vietnamese star! | Lựa chọn hay! Một ngôi sao Việt Nam!
+IF messi, ronaldo: A world champion! | Một nhà vô địch thế giới!
+DABAO: What did you do last weekend? | Cuối tuần trước bạn đã làm gì?
+KID: I played football with my friends. / I went swimming with my dad. / I watched a match on TV.
+IF played, went, watched, did, visited: Great! You used the past simple. | Tuyệt! Bạn đã dùng thì quá khứ đơn.
+IF play, go, watch: Remember the past: played, went, watched! | Nhớ dùng quá khứ nhé: played, went, watched!
+DABAO: Was the match exciting? Who won? | Trận đấu có hấp dẫn không? Ai thắng?
+KID: Yes, it was very exciting. My team won! / It was boring. / We lost, but it was fun.
+IF won, win: Congratulations! | Chúc mừng!
+IF lost, lose: Never mind! Next time you'll do better. | Không sao! Lần sau bạn sẽ làm tốt hơn.
+IF exciting, fun, great: That sounds like a great game! | Nghe như một trận đấu tuyệt vời!
+IF boring, bored: Oh well, not every match is exciting! | Ồ, không phải trận nào cũng hấp dẫn!
+DABAO: What are some rules in the swimming pool? | Có những quy định gì ở hồ bơi?
+KID: Don't run near the pool. / Don't swim alone. / Listen to the lifeguard.
+IF dont, do not, listen, wear: Good! Safety first. | Tốt! An toàn là trên hết.
+DABAO: Why is playing sport good for us? | Tại sao chơi thể thao lại tốt cho chúng ta?
+KID: It keeps us healthy and strong. / We can make new friends. / It helps us relax.
+IF healthy, health, strong, fit: Exactly! Sport keeps your body fit. | Chính xác! Thể thao giữ cho cơ thể khỏe mạnh.
+IF friend, team: Yes, and you learn teamwork too! | Đúng vậy, bạn còn học được tinh thần đồng đội!
+IF relax, happy, stress: Sport is good for your mind too! | Thể thao cũng tốt cho tinh thần nữa!
+
+== Unit 9 · Cities of the world | Bài 9 · Các thành phố trên thế giới
+WORDS: 🗼 Paris = Pa-ri / 🇬🇧 London = Luân Đôn / 🗽 New York = Niu Oóc / 🇯🇵 Tokyo = Tô-ky-ô / 🏙️ landmark = địa danh / 🌍 continent = châu lục
+// So sánh nhất: the biggest, the most beautiful · Thì hiện tại hoàn thành: Have you ever been to …?
+DABAO: Which city in the world would you like to visit? | Bạn muốn đến thăm thành phố nào trên thế giới?
+KID: I'd like to visit Tokyo. / I want to go to London. / I'd like to visit Paris.
+IF tokyo, japan: Tokyo is big, busy and very clean! | Tô-ky-ô to, nhộn nhịp và rất sạch!
+IF london, england, uk: London has Big Ben and red buses! | Luân Đôn có Big Ben và xe buýt đỏ!
+IF paris, france: Paris has the Eiffel Tower! | Pa-ri có tháp Eiffel!
+IF new york, america, usa: New York has the Statue of Liberty! | Niu Oóc có tượng Nữ thần Tự do!
+IF sydney, australia, singapore, seoul, korea, bangkok: That's an amazing city! | Đó là một thành phố tuyệt vời!
+DABAO: Have you ever been to another city? | Bạn đã bao giờ đến một thành phố khác chưa?
+KID: Yes, I have. I've been to Da Nang. / Yes, I've been to Ha Noi. / No, I haven't.
+IF yes, have, been: Wow! Did you enjoy it? | Ồ! Bạn có thích ở đó không?
+IF no, havent, never: Maybe you can travel soon! | Có lẽ bạn sẽ sớm được đi du lịch!
+DABAO: What is the biggest city in Viet Nam? | Thành phố lớn nhất Việt Nam là thành phố nào?
+KID: Ho Chi Minh City is the biggest city. / I think it's Ho Chi Minh City. / Ha Noi.
+IF ho chi minh, saigon, sai gon: Correct! It's the biggest city in Viet Nam. | Đúng rồi! Đó là thành phố lớn nhất Việt Nam.
+IF ha noi, hanoi: Ha Noi is the capital, but Ho Chi Minh City is bigger! | Hà Nội là thủ đô, nhưng TP Hồ Chí Minh lớn hơn!
+DABAO: What is the most beautiful place in your city or town? | Nơi đẹp nhất ở thành phố hay thị trấn của bạn là đâu?
+KID: The most beautiful place is the lake. / I think the old town is the most beautiful. / It's the park near the river.
+IF the most, most: Great superlative! | So sánh nhất rất tốt!
+IF lake, river, park, old town, bridge, beach: That sounds lovely! | Nghe thật đẹp!
+DABAO: What's the weather like in your city? | Thời tiết ở thành phố của bạn thế nào?
+KID: It's hot and sunny. / It's rainy in summer. / It's cold in winter.
+IF hot, sunny, warm: Don't forget your hat and water! | Đừng quên mũ và nước nhé!
+IF rain, rainy, wet: Take an umbrella! | Nhớ mang ô nhé!
+IF cold, cool, winter: Wear a warm coat! | Mặc áo khoác ấm nhé!
+DABAO: Would you like to live in a big city or a small town? Why? | Bạn muốn sống ở thành phố lớn hay thị trấn nhỏ? Tại sao?
+KID: A big city, because there are many things to do. / A small town, because it's quieter. / A big city, because it's exciting.
+IF big, city, exciting: Big cities are full of opportunities! | Thành phố lớn có rất nhiều cơ hội!
+IF small, town, quiet, peaceful: Small towns are calm and friendly. | Thị trấn nhỏ yên bình và thân thiện.
+
+== Unit 10 · Our houses in the future | Bài 10 · Ngôi nhà tương lai
+WORDS: 🤖 robot = rô-bốt / 🛰️ space = không gian / 🌞 solar energy = năng lượng mặt trời / 📱 smart = thông minh / 🌊 ocean = đại dương / 🧺 dishwasher = máy rửa bát
+// Tương lai đơn: will / won't · Might cho khả năng có thể xảy ra
+DABAO: Where will your house be in the future? | Ngôi nhà của bạn trong tương lai sẽ ở đâu?
+KID: It will be by the sea. / It will be in the mountains. / It will be on the Moon!
+IF sea, ocean, beach: A house by the sea! You can hear the waves. | Một ngôi nhà bên biển! Bạn có thể nghe tiếng sóng.
+IF mountain: A house in the mountains! The air will be so fresh. | Một ngôi nhà trên núi! Không khí sẽ rất trong lành.
+IF moon, space, mars: Wow, a house in space! That's exciting! | Ồ, một ngôi nhà trong vũ trụ! Thật thú vị!
+IF city, countryside: Sounds like a nice place to live. | Nghe như một nơi sống dễ chịu.
+DABAO: What will your future house look like? | Ngôi nhà tương lai của bạn sẽ trông như thế nào?
+KID: It will be big and have a garden. / It will look like a UFO. / It will be very modern.
+IF will: Great! You used "will" correctly. | Tuyệt! Bạn dùng "will" đúng rồi.
+IF ufo, big, modern, garden, glass: That sounds amazing! | Nghe thật tuyệt vời!
+DABAO: What appliances will there be in your house? | Trong nhà bạn sẽ có những thiết bị nào?
+KID: There will be a robot to help me. / There will be a smart TV. / There will be a dishwasher.
+IF robot: A robot helper! It can do the housework for you. | Rô-bốt giúp việc! Nó có thể làm việc nhà cho bạn.
+IF tv, smart, computer, phone: Smart devices will make life easy. | Thiết bị thông minh sẽ giúp cuộc sống dễ dàng.
+IF dishwasher, washing machine, fridge: Good idea! No more washing dishes! | Ý hay đấy! Không phải rửa bát nữa!
+DABAO: What will your robot do? | Rô-bốt của bạn sẽ làm gì?
+KID: It will cook meals for my family. / It will clean the house. / It might help me with my homework.
+IF cook, meal: Delicious meals every day! | Bữa ăn ngon mỗi ngày!
+IF clean, wash: A clean house without hard work! | Nhà sạch mà không vất vả!
+IF homework, help, might: Nice use of "might"! But you still need to think yourself! | Dùng "might" hay đấy! Nhưng bạn vẫn phải tự suy nghĩ nhé!
+DABAO: Will your house use solar energy? | Nhà bạn sẽ dùng năng lượng mặt trời chứ?
+KID: Yes, it will. It's good for the environment. / Yes, it will have solar panels. / I'm not sure. It might.
+IF yes, will, solar, environment: Great choice for our planet! | Lựa chọn tuyệt vời cho hành tinh của chúng ta!
+IF might, not sure, maybe: Maybe! Solar energy will be very popular in the future. | Có thể! Năng lượng mặt trời sẽ rất phổ biến trong tương lai.
+
+== Unit 11 · Our greener world | Bài 11 · Thế giới xanh hơn
+WORDS: ♻️ recycle = tái chế / 🔁 reuse = tái sử dụng / ⬇️ reduce = giảm thiểu / 🛍️ plastic bag = túi ni lông / 🌳 plant trees = trồng cây / 🗑️ rubbish = rác
+// Câu điều kiện loại 1: If we …, we will … · Mạo từ a, an, the
+DABAO: What can we do to make our world greener? | Chúng ta có thể làm gì để thế giới xanh hơn?
+KID: We can plant more trees. / We can recycle paper and bottles. / We can use less plastic.
+IF tree, plant: Trees give us fresh air! | Cây xanh cho chúng ta không khí trong lành!
+IF recycle, reuse, reduce: The three Rs! Reduce, reuse, recycle! | Quy tắc 3R! Giảm thiểu, tái sử dụng, tái chế!
+IF plastic, less: Less plastic means a cleaner ocean! | Ít nhựa hơn nghĩa là đại dương sạch hơn!
+DABAO: What do you recycle at home? | Ở nhà bạn tái chế những gì?
+KID: We recycle paper and plastic bottles. / I reuse old notebooks. / We recycle cans.
+IF paper, bottle, can, glass, notebook, box: Great! Every little bit helps. | Tuyệt! Mỗi việc nhỏ đều có ích.
+DABAO: What will happen if we use too many plastic bags? | Chuyện gì sẽ xảy ra nếu chúng ta dùng quá nhiều túi ni lông?
+KID: If we use too many plastic bags, the environment will be polluted. / The sea will be dirty. / Animals will be in danger.
+IF if, will: Perfect! That's a first conditional sentence. | Hoàn hảo! Đó là câu điều kiện loại 1.
+IF pollute, polluted, dirty, animal, danger, fish: That's right. We must protect them. | Đúng vậy. Chúng ta phải bảo vệ chúng.
+DABAO: If you go shopping, what will you take with you? | Nếu đi mua sắm, bạn sẽ mang theo gì?
+KID: I will take a reusable bag. / If I go shopping, I'll bring a cloth bag. / I'll take my own basket.
+IF reusable, cloth, basket, own, bag: Smart! No plastic bags needed. | Thông minh! Không cần túi ni lông.
+DABAO: How do you save water and electricity at home? | Bạn tiết kiệm nước và điện ở nhà bằng cách nào?
+KID: I turn off the lights when I leave the room. / I turn off the tap when I brush my teeth. / I take short showers.
+IF turn off, light, tap, switch: Great habit! Small actions make a big difference. | Thói quen tốt! Hành động nhỏ tạo nên khác biệt lớn.
+IF shower, short: Shorter showers save lots of water! | Tắm nhanh hơn tiết kiệm được nhiều nước!
+DABAO: Is your school green? What does it do for the environment? | Trường bạn có xanh không? Trường làm gì cho môi trường?
+KID: Yes, we have a school garden. / We collect rubbish every month. / We have recycling bins.
+IF garden, tree, plant: A school garden is a great idea! | Vườn trường là một ý tưởng tuyệt vời!
+IF rubbish, collect, clean, bin: Well done to your school! | Trường bạn làm tốt lắm!
+
+== Unit 12 · Robots | Bài 12 · Rô-bốt
+WORDS: 🤖 robot = rô-bốt / 🧑‍🔧 guard = bảo vệ / 🧹 housework = việc nhà / 👨‍⚕️ look after = chăm sóc / 🔌 machine = máy móc / 🗣️ understand = hiểu
+// Can / could cho khả năng hiện tại và quá khứ · Câu hỏi Wh- với "can"
+DABAO: Imagine you have a robot. What can it do? | Hãy tưởng tượng bạn có một rô-bốt. Nó có thể làm gì?
+KID: It can do the housework. / My robot can cook and clean. / It can help me with my homework.
+IF can: Good! You used "can" for ability. | Tốt! Bạn dùng "can" để nói khả năng.
+IF housework, cook, clean, wash, homework: That would be very useful! | Như vậy sẽ rất hữu ích!
+DABAO: Can robots understand our feelings? | Rô-bốt có hiểu được cảm xúc của chúng ta không?
+KID: No, they can't. / Not yet, but they might in the future. / I think some robots can.
+IF no, cant, cannot, not yet: Right, not yet. Humans are still special! | Đúng, chưa đâu. Con người vẫn rất đặc biệt!
+IF might, future, some, yes, can: Maybe! Robots are getting smarter every year. | Có thể! Rô-bốt ngày càng thông minh hơn.
+DABAO: Could you ride a bike when you were five? | Năm 5 tuổi bạn có biết đi xe đạp không?
+KID: Yes, I could. / No, I couldn't. I learnt at seven. / I could ride a bike with small wheels.
+IF yes, could: Wow, you started early! | Ồ, bạn bắt đầu sớm thật!
+IF no, couldnt, could not: That's fine! You can ride well now. | Không sao! Giờ bạn đi giỏi rồi.
+DABAO: What can you do now that you couldn't do before? | Bây giờ bạn làm được gì mà trước đây không làm được?
+KID: I can swim now, but I couldn't before. / I can speak English better now. / I can cook simple meals.
+IF swim: Swimming is a great skill! | Bơi là một kỹ năng tuyệt vời!
+IF english, speak: Yes! Your English is improving every day. | Đúng vậy! Tiếng Anh của bạn tiến bộ mỗi ngày.
+IF cook, ride, play, draw: Great progress! | Tiến bộ tuyệt vời!
+DABAO: Where can robots work? | Rô-bốt có thể làm việc ở đâu?
+KID: They can work in factories. / Robots can work in hospitals. / They can work as guards.
+IF factory, factories: Yes! Many cars are built by robots. | Đúng! Nhiều xe ô tô được rô-bốt lắp ráp.
+IF hospital, doctor, nurse: Robots can help doctors and look after patients. | Rô-bốt có thể giúp bác sĩ và chăm sóc bệnh nhân.
+IF guard, space, school, home, house: Interesting idea! | Ý tưởng thú vị!
+DABAO: Do you think robots will replace teachers? Why or why not? | Bạn có nghĩ rô-bốt sẽ thay thế giáo viên không? Tại sao?
+KID: No, because teachers understand students. / No, robots can't be kind like teachers. / Maybe, because robots know a lot.
+IF no, because, understand, kind, care: Good point! Teachers are irreplaceable. | Ý hay! Không gì thay thế được thầy cô.
+IF maybe, yes, know: Interesting opinion! Robots might help teachers, too. | Quan điểm thú vị! Có thể rô-bốt sẽ giúp thầy cô.
+
+// ============ CHỦ ĐỀ CHUNG (luyện nói thêm) ============
+
+== Introduce yourself | Giới thiệu bản thân
+WORDS: 👋 introduce = giới thiệu / 🎂 years old = tuổi / 🏠 live in = sống ở / ❤️ hobby = sở thích / 🎯 dream = ước mơ
+DABAO: Hi! I'm Siro. Could you introduce yourself? | Chào bạn! Mình là Siro. Bạn có thể giới thiệu về bản thân không?
+KID: Hi, my name is Minh. I'm eleven years old. / Hello, I'm Lan. I'm in grade six. / My name is Huy. I live in Da Nang.
+IF name, im, i am: Nice to meet you! | Rất vui được gặp bạn!
+DABAO: How old are you, and what grade are you in? | Bạn bao nhiêu tuổi và học lớp mấy?
+KID: I'm eleven, and I'm in grade six. / I'm twelve years old. I'm in grade six. / I'm eleven.
+IF eleven, twelve, 11, 12, grade, six: Grade six is a big step! | Lớp 6 là một bước tiến lớn!
+DABAO: What are your hobbies? | Sở thích của bạn là gì?
+KID: I like reading and playing chess. / My hobby is drawing. / I enjoy listening to music.
+IF read, book: Reading opens new worlds! | Đọc sách mở ra những thế giới mới!
+IF draw, paint, art: You must be very creative! | Chắc hẳn bạn rất sáng tạo!
+IF music, sing, piano, guitar: Music makes life better! | Âm nhạc làm cuộc sống tươi đẹp hơn!
+IF chess, game, sport, football: That's a cool hobby! | Sở thích hay đấy!
+DABAO: What do you want to be in the future? | Bạn muốn làm nghề gì trong tương lai?
+KID: I want to be a doctor. / I'd like to be an engineer. / I want to be a teacher.
+IF doctor, nurse: You will help many people! | Bạn sẽ giúp được nhiều người!
+IF engineer, scientist, programmer: You'll build amazing things! | Bạn sẽ tạo ra những điều tuyệt vời!
+IF teacher: Teachers change the world! | Thầy cô thay đổi thế giới!
+IF pilot, singer, artist, footballer, player, chef: What a great dream! | Ước mơ thật tuyệt!
+
+== Daily routine | Thói quen hằng ngày
+WORDS: ⏰ get up = thức dậy / 🪥 brush teeth = đánh răng / 🍳 breakfast = bữa sáng / 🚌 go to school = đi học / 😴 go to bed = đi ngủ
+DABAO: What time do you usually get up? | Bạn thường thức dậy lúc mấy giờ?
+KID: I usually get up at six o'clock. / I get up at half past five. / At six thirty.
+IF six, five, seven, 6, 5, 7, oclock, half: That's early! Good for you. | Sớm đấy! Giỏi quá.
+DABAO: What do you have for breakfast? | Bạn ăn gì vào bữa sáng?
+KID: I have bread and milk. / I usually eat pho. / I have sticky rice.
+IF pho, noodle: Pho is a great breakfast! | Phở là bữa sáng tuyệt vời!
+IF bread, banh mi, milk, egg, rice, sticky: Yummy! A good breakfast gives you energy. | Ngon! Bữa sáng ngon cho bạn năng lượng.
+DABAO: How do you go to school? | Bạn đi học bằng gì?
+KID: I go to school by bike. / My mum takes me by motorbike. / I walk to school.
+IF bike, bicycle, cycle: Cycling is healthy and green! | Đạp xe vừa khỏe vừa xanh!
+IF motorbike, car, bus: Be careful on the road! | Đi đường cẩn thận nhé!
+IF walk: Walking is good exercise! | Đi bộ là cách tập thể dục tốt!
+DABAO: What do you do in the evening? | Buổi tối bạn làm gì?
+KID: I do my homework and watch TV. / I help my mum wash the dishes. / I read books before bed.
+IF homework: Studying in the evening, well done! | Học bài buổi tối, giỏi lắm!
+IF help, wash, dish, clean: You're a great helper at home! | Bạn là người giúp việc nhà tuyệt vời!
+IF read, book, tv: A nice way to end the day. | Một cách hay để kết thúc ngày.
+DABAO: What time do you go to bed? | Bạn đi ngủ lúc mấy giờ?
+KID: I go to bed at ten o'clock. / At half past nine. / Around ten.
+IF nine, ten, 9, 10, half, oclock: Good! Sleep is important for students. | Tốt! Ngủ đủ rất quan trọng với học sinh.
+IF eleven, twelve, 11, 12, late: That's a bit late. Try to sleep earlier! | Hơi muộn đấy. Cố ngủ sớm hơn nhé!
+
+== Food and drink | Đồ ăn và thức uống
+WORDS: 🍜 noodles = mì, bún / 🥗 healthy = lành mạnh / 🍟 fast food = đồ ăn nhanh / 🥤 juice = nước ép / 🍲 delicious = ngon
+DABAO: What's your favourite food? | Món ăn yêu thích của bạn là gì?
+KID: My favourite food is pho. / I love fried chicken. / I like spring rolls.
+IF pho, bun, noodle: Vietnamese noodles are the best! | Món bún phở Việt Nam là tuyệt nhất!
+IF chicken, pizza, burger, chip: Tasty! But not too often. | Ngon đấy! Nhưng đừng ăn thường xuyên quá.
+IF spring roll, roll, rice, fish, vegetable: Delicious and healthy! | Ngon và lành mạnh!
+DABAO: What do you usually drink? | Bạn thường uống gì?
+KID: I usually drink water. / I like orange juice. / I drink milk every morning.
+IF water: Water is the healthiest drink! | Nước là thức uống lành mạnh nhất!
+IF juice, orange, milk, tea: Good choice! | Lựa chọn tốt!
+IF soda, cola, coke, bubble: Yummy, but too much sugar isn't good! | Ngon, nhưng nhiều đường quá thì không tốt!
+DABAO: Can you cook? What can you make? | Bạn có biết nấu ăn không? Bạn nấu được món gì?
+KID: Yes, I can make fried eggs. / I can cook rice. / No, I can't, but I want to learn.
+IF egg, rice, noodle, salad, soup: Great! That's a useful skill. | Tuyệt! Đó là kỹ năng hữu ích.
+IF no, cant, learn: You can learn! Start with something easy. | Bạn sẽ học được! Bắt đầu với món dễ nhé.
+DABAO: Do you think fast food is healthy? Why? | Bạn có nghĩ đồ ăn nhanh tốt cho sức khỏe không? Tại sao?
+KID: No, because it has too much fat. / No, it isn't healthy. / It's OK sometimes.
+IF no, fat, sugar, salt, unhealthy, because: Right. We should eat more fruit and vegetables. | Đúng. Chúng ta nên ăn nhiều rau quả hơn.
+IF sometimes, ok, okay: Yes, sometimes is fine! | Đúng, thỉnh thoảng thì được!
+
+== Holidays and travel | Kỳ nghỉ và du lịch
+WORDS: ✈️ travel = du lịch / 🏨 hotel = khách sạn / 🏖️ beach = bãi biển / 📸 take photos = chụp ảnh / 🗺️ trip = chuyến đi
+DABAO: Where did you go last summer? | Hè vừa rồi bạn đã đi đâu?
+KID: I went to Nha Trang with my family. / I visited my grandparents in the countryside. / I stayed at home.
+IF went, visited, nha trang, da nang, beach, sea: Sounds like a great trip! | Nghe như một chuyến đi tuyệt vời!
+IF stayed, home: Staying home can be relaxing too! | Ở nhà cũng thư giãn mà!
+DABAO: How did you get there? | Bạn đến đó bằng gì?
+KID: We went by plane. / We travelled by car. / We took a train.
+IF plane, fly, flew: Flying is fast and exciting! | Đi máy bay nhanh và thú vị!
+IF car, bus, train, coach, motorbike: A road trip! You can see a lot on the way. | Đi đường bộ! Bạn ngắm được nhiều cảnh trên đường.
+DABAO: What did you do there? | Bạn đã làm gì ở đó?
+KID: I swam in the sea and built sandcastles. / We visited a museum. / I ate a lot of seafood.
+IF swam, swim, sandcastle: Fun in the sun! | Vui chơi dưới nắng!
+IF museum, visited: You learnt a lot, I'm sure! | Chắc chắn bạn đã học được nhiều điều!
+IF ate, seafood, food: Delicious! | Ngon quá!
+DABAO: Where will you go next summer? | Hè tới bạn sẽ đi đâu?
+KID: I will go to Da Lat. / I'd like to go to Phu Quoc. / I don't know yet.
+IF will, like, da lat, phu quoc, sapa, hoi an: That's a lovely place! Have a good trip! | Đó là nơi rất đẹp! Chúc bạn đi vui!
+IF dont know, not sure, maybe: Maybe you'll have a surprise trip! | Có thể bạn sẽ có chuyến đi bất ngờ!

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi" data-grade="6">
+<head>
+<meta charset="utf-8">
+<script>
+/* Hiện lỗi ngay trên màn hình để phụ huynh chụp lại gửi người hỗ trợ */
+window.__errs=[];
+window.onerror=function(msg,src,line,col){
+  try{
+    window.__errs.push(msg+" (dòng "+line+":"+col+")");
+    var b=document.getElementById("errBox");
+    if(!b){b=document.createElement("div");b.id="errBox";b.setAttribute("style","position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap");(document.body||document.documentElement).appendChild(b)}
+    b.textContent="Siro gặp lỗi – hãy chụp màn hình gửi người hỗ trợ:\n"+window.__errs.slice(-3).join("\n")+"\n"+navigator.userAgent.slice(0,90);
+  }catch(e){}
+};
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk with Siro – Lớp 6</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Siro 6">
+<meta name="theme-color" content="#7cc6ff">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, patient friend for a 7-year-old
+   IDEA: a picture-book page where Siro the round bird talks back
+   PICTURE: Siro on a sunny hill, speech balloons below
+   COLOUR and TYPE: sky blue, sunshine yellow, coral; Baloo 2 + Nunito
+   LAYOUT: one column, phone first: Siro header, topics, chat, big mic dock */
+:root{--ld0:#e6f4ff;--ld1:#7cc6ff;--ld2:#17324d;--ld3:#5a7590;--ld4:#ffffff;--ld5:#ffe58a;--ld6:#cfe3f5;--ld7:#fff1ef;--ld8:#e3f7e7;--ld9:#1d6b33;--ld10:#fff1ef}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#0f1c2e;--ld1:#1d3a5c;--ld2:#eaf3ff;--ld3:#9fb6cf;--ld4:#18283d;--ld5:#5a4a12;--ld6:#2a3f58;--ld7:#3a2220;--ld8:#173a22;--ld9:#a6e8b6;--ld10:#3a2220}}
+:root[data-theme=dark]{--ld0:#0f1c2e;--ld1:#1d3a5c;--ld2:#eaf3ff;--ld3:#9fb6cf;--ld4:#18283d;--ld5:#5a4a12;--ld6:#2a3f58;--ld7:#3a2220;--ld8:#173a22;--ld9:#a6e8b6;--ld10:#3a2220}
+
+:root{color-scheme:light dark;
+--bg:var(--ld0);--sky:var(--ld1);--sun:#ffd23f;--coral:#ff6b5a;
+--ink:var(--ld2);--soft:var(--ld3);
+--card:var(--ld4);--me:var(--ld5);--line:var(--ld6)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{height:100vh;height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--sky);padding:calc(10px + env(safe-area-inset-top)) 16px 0;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto}
+.top h1{font:800 28px/1.05 "Baloo 2",sans-serif;margin:0;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.top p{margin:2px 0 0;color:#fff;font-size:14px}
+.right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.stars{background:#fff;color:#17324d;border-radius:99px;padding:4px 12px;font:700 17px "Baloo 2";white-space:nowrap}
+.parent{color:#fff;font-size:12px;text-decoration:underline;min-height:28px}
+#pip{width:80px;height:80px;flex:none}
+#pip.talk .beak{animation:beak .25s infinite alternate}
+@keyframes beak{to{transform:translateY(.6px)}}
+#pip.listen{animation:bob .6s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.hill{height:20px;background:var(--bg);border-radius:60% 60% 0 0/100% 100% 0 0;margin:0 -20px}
+.bar{max-width:720px;margin:0 auto;width:100%;padding:4px 12px 0}
+.nav{display:flex;gap:8px;align-items:stretch;padding:4px 0 8px}
+.nav .arrow{flex:none;width:48px;min-height:52px;border-radius:18px;background:var(--card);border:2px solid var(--line);font:800 24px "Baloo 2"}
+.nav .arrow:disabled{opacity:.35}
+#pick{flex:1;min-height:52px;padding:6px 14px;border-radius:18px;background:var(--sun);color:#17324d;text-align:left;box-shadow:0 3px 0 #e5ad12;display:flex;align-items:center;gap:10px}
+#pick b{display:block;font:800 18px/1.15 "Baloo 2"}
+#pick small{display:block;font-size:13px;color:#5a4a12}
+#pick .dd{margin-left:auto;font:800 14px Nunito;white-space:nowrap;background:#fff;border-radius:99px;padding:4px 10px}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 2px 8px}
+.prog i{display:block;height:100%;width:0;background:var(--coral);border-radius:99px;transition:width .4s}
+.words{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wc{flex:none;scroll-snap-align:start;width:96px;min-height:88px;border-radius:20px;background:var(--card);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;text-align:center;box-shadow:0 3px 0 var(--line)}
+.wc .pic{font-size:30px;line-height:1.1}
+.wc .w{font:800 18px/1.1 "Baloo 2";margin-top:2px;overflow-wrap:anywhere}
+.wc .m{font-size:13px;color:var(--soft);line-height:1.2;margin-top:2px}
+.wc.done{border-color:var(--sun)}
+.wc.done .w::after{content:" ✓";color:#2a9d4a;font-size:16px}
+.wc.hop{animation:hop .35s ease-out}
+@keyframes hop{40%{transform:translateY(-8px) scale(1.06)}}
+.wlabel{font:800 15px "Baloo 2";color:var(--soft);margin:0 2px 4px;min-height:32px;display:flex;align-items:center;cursor:pointer;list-style:none}
+.wlabel::-webkit-details-marker{display:none}
+.wlabel::after{content:"▴";margin-left:6px}
+details:not([open]) .wlabel::after{content:"▾"}
+.opts{display:flex;gap:8px;align-items:center;padding:0 2px 6px;overflow-x:auto;scrollbar-width:none}
+.tog{flex:none;min-height:40px;padding:2px 12px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:15px;color:var(--soft)}
+.tog[aria-pressed=true]{border-color:var(--coral);color:var(--coral)}
+.speed{flex:none;display:flex;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.speed button{min-height:36px;padding:2px 10px;font-weight:700;font-size:15px;color:var(--soft)}
+.speed button[aria-pressed=true]{background:var(--coral);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.grid button{min-height:76px;border-radius:18px;background:var(--bg);border:2px solid var(--line);padding:8px 12px;text-align:left;line-height:1.2}
+.grid button b{display:block;font:800 17px "Baloo 2"}
+.grid button small{display:block;font-size:13px;color:var(--soft)}
+.grid button[aria-current=true]{border-color:var(--coral);background:var(--ld7)}
+.grid button.done b::after{content:" ⭐"}
+.card h3{font:800 19px "Baloo 2";margin:10px 0 0}
+.good{font-size:15px;font-weight:700;background:var(--ld8);color:var(--ld9);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:center}
+main{flex:1;overflow-y:auto;max-width:720px;width:100%;margin:0 auto;padding:6px 12px 16px;-webkit-overflow-scrolling:touch}
+.msg{display:flex;margin:10px 0;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.msg.me{justify-content:flex-end}
+.bub{max-width:86%;background:var(--card);border-radius:20px 20px 20px 6px;padding:10px 14px;box-shadow:0 2px 0 var(--line)}
+.me .bub{background:var(--me);border-radius:20px 20px 6px 20px}
+.en{font:700 23px/1.3 "Baloo 2",sans-serif}
+.vi{color:var(--soft);font-size:15px;margin-top:2px}
+.say{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.say button{min-height:40px;padding:2px 14px;border-radius:99px;background:var(--bg);font-size:14px;font-weight:700}
+.sugg{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin:8px 0 4px}
+.sugl{font-size:13px;color:var(--soft);font-weight:700}
+.sg{display:flex;gap:6px;max-width:92%}
+.sg .pick{min-height:52px;padding:8px 16px;border-radius:18px;border:2px dashed var(--sky);background:var(--card);font:700 19px/1.25 "Baloo 2";text-align:left}
+.sg .ear{flex:none;width:52px;min-height:52px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:22px}
+.note{font-size:14px;color:var(--soft);text-align:center;margin:10px 0}
+.hint{font-size:14px;background:var(--ld10);border-radius:12px;padding:8px 12px;margin:8px 0}
+.dock{background:var(--card);border-top:2px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.dock form{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center}
+#txt{flex:1;font:16px Nunito,sans-serif;min-height:48px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+#send{min-height:48px;padding:0 16px;border-radius:24px;background:#2b8fd6;color:#fff;font-weight:800}
+#mic{width:72px;height:72px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center;box-shadow:0 4px 0 #c94a3c}
+#mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,107,90,.25),0 4px 0 #c94a3c}}
+.over{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,28,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.over[hidden]{display:none}
+.card{background:var(--card);border-radius:24px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.card h2{font:800 26px/1.1 "Baloo 2";margin:0 0 6px}
+.big{display:block;width:100%;min-height:56px;border-radius:18px;background:var(--coral);color:#fff;font:800 22px "Baloo 2";margin-top:14px;box-shadow:0 4px 0 #c94a3c}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{min-height:44px;padding:6px 14px;border-radius:12px;background:var(--bg);font-weight:700;font-size:14px}
+.row button.pri{background:#2b8fd6;color:#fff}
+textarea{width:100%;height:50vh;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-top:8px}
+.gate input{font:16px Nunito;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:120px}
+.kbtip{max-width:720px;margin:0 auto 8px;background:var(--sun);color:#17324d;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.35}
+.kbtip a{color:#17324d;font-weight:800;margin-left:4px}
+.steps{padding-left:22px;margin:8px 0}.steps li{margin:8px 0}
+.small{font-size:14px;color:var(--soft)}
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+.sheet[hidden]{display:none}
+.sheet>*{max-width:680px;margin-left:auto;margin-right:auto}
+.shead{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 10px;border-bottom:2px solid var(--line)}
+.shead h2{font:800 24px/1.1 "Baloo 2";margin:0}
+.shead .x{margin-left:auto;min-height:44px;padding:0 16px;border-radius:99px;background:var(--coral);color:#fff;font-weight:800;flex:none}
+.ptabs{position:sticky;top:68px;z-index:1;background:var(--card);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0}
+.ptabs button{min-height:46px;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:15px}
+.ptabs button[aria-selected=true]{background:var(--sun);border-color:var(--sun);color:#17324d}
+.ppane h3{margin-top:14px}
+.out{font-size:14px;white-space:pre-wrap;margin-top:8px;font-weight:700}
+.out:empty{display:none}
+.out{background:var(--bg);border-radius:12px;padding:8px 12px}
+#check{font-size:13px;color:var(--soft);white-space:pre-wrap;margin-top:8px}
+
+/* Màn hình thấp (iPhone 7/8/SE, Safari có thanh công cụ): thu gọn phần trên để chừa chỗ cho hội thoại */
+@media (max-height:700px),(max-width:380px){
+  header{padding-top:calc(4px + env(safe-area-inset-top))}
+  .top{gap:8px}
+  header #pip{width:44px;height:44px}
+  header .top h1{font-size:19px}
+  .top p{display:none}
+  .right{flex-direction:row;align-items:center;gap:8px}
+  .stars{font-size:15px;padding:2px 10px}
+  .parent{font-size:12px;min-height:32px}
+  .hill{height:10px}
+  .bar{padding-top:2px}
+  .nav{gap:6px;padding:2px 0 6px}
+  .nav .arrow{width:40px;min-height:44px;font-size:20px;border-radius:14px}
+  #pick{min-height:44px;padding:4px 10px;border-radius:14px}
+  #pick b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick>span:first-child{min-width:0;flex:1}
+  .prog{height:6px;margin-bottom:4px}
+  .wlabel{font-size:13px;min-height:26px;margin-bottom:2px}
+  .words{gap:6px;padding-bottom:6px}
+  .words .wc{width:auto;height:44px;min-height:44px;flex-direction:row;gap:6px;padding:4px 12px;border-radius:99px;border-width:2px;box-shadow:none}
+  .wc .pic{font-size:20px}
+  .wc .w{font-size:16px;margin:0;white-space:nowrap;overflow-wrap:normal}
+  .wc>*{flex:none}
+  .top h1,.parent{white-space:nowrap}
+  .top>div:nth-child(2){min-width:0}
+  .top h1{overflow:hidden;text-overflow:ellipsis}
+  .wc .m{font-size:12px;margin:0;white-space:nowrap}
+  .opts{gap:6px;padding-bottom:4px}
+  .tog{min-height:34px;font-size:13px;padding:0 10px}
+  .speed button{min-height:30px;font-size:13px;padding:0 8px}
+  main{padding:2px 10px 8px}
+  .msg{margin:6px 0}
+  .bub{padding:8px 12px}
+  .en{font-size:19px}
+  .vi{font-size:13px}
+  .say{margin-top:4px}
+  .say button{min-height:34px;font-size:13px;padding:0 10px}
+  .sugg{gap:6px;margin:6px 0 2px}
+  .sg .pick{min-height:44px;padding:6px 12px;font-size:17px;border-radius:14px}
+  .sg .ear{width:44px;min-height:44px;font-size:18px;border-radius:14px}
+  .dock{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  #mic{width:56px;height:56px}
+  #mic svg{width:24px;height:24px}
+  #txt{min-height:44px}
+  #send{min-height:44px;padding:0 14px}
+  .kbtip{font-size:13px;padding:6px 10px;margin-bottom:6px}
+  .card{padding:16px}
+  .card h2{font-size:22px}
+  .big{min-height:50px;font-size:20px}
+}
+
+/* iPhone 7/8/SE (rộng ≤ 380): biểu tượng nhỏ hơn nữa */
+@media (max-width:380px){
+  header #pip{width:36px;height:36px}
+  header .top h1{font-size:18px}
+  .stars{font-size:14px;padding:1px 8px}
+  .nav .arrow{width:34px;min-height:40px;font-size:18px}
+  #pick{min-height:40px}
+  #pick .dd{padding:2px 7px;font-size:12px}
+  .words .wc{height:40px;min-height:40px;padding:2px 10px;gap:4px}
+  .wc .pic{font-size:16px}
+  .wc .w{font-size:15px}
+  .sg .ear{width:40px;min-height:40px;font-size:15px}
+  .sg .pick{min-height:40px;font-size:16px;padding:4px 12px}
+  .say button{min-height:32px;font-size:12px;padding:0 9px}
+  .tog{min-height:32px}
+  .speed button{min-height:28px}
+  #mic{width:48px;height:48px;box-shadow:0 3px 0 #c94a3c}
+  #mic svg{width:20px;height:20px}
+  #txt{min-height:40px;font-size:16px}
+  #send{min-height:40px;padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:430px){.top p{display:none}.parent{min-height:24px}.dd .lb{display:none}#pick b{font-size:17px}}
+@media(max-width:400px){.top h1{font-size:24px}#pip{width:64px;height:64px}.en{font-size:21px}.wc{width:100px;min-height:104px}}
+.row select{font:16px Nunito;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg id="pip" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="1.02" height="1.02" fill="#ff2e7e"/><rect x="8" y="1" width="1.02" height="1.02" fill="#ff2e7e"/><rect x="6" y="2" width="1.02" height="1.02" fill="#ff2e7e"/><rect x="7" y="2" width="1.02" height="1.02" fill="#ff2e7e"/><rect x="8" y="2" width="1.02" height="1.02" fill="#ff2e7e"/><rect x="4" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="5" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="3" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="4" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="5" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="12" y="4" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="2" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="4" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="5" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="12" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="13" y="5" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="2" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="6" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="4" y="6" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="6" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="12" y="6" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="6" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="2" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="7" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="4" y="7" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="5" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="7" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="12" y="7" width="1.02" height="1.02" fill="#0c0c0e"/><rect x="13" y="7" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="1" y="8" width="1.02" height="1.02" fill="#ec80a0"/><rect x="2" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="8" width="1.02" height="1.02" fill="#ff5a96"/><rect x="4" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="5" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="8" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="7" y="8" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="8" y="8" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="9" y="8" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="10" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="12" y="8" width="1.02" height="1.02" fill="#ff5a96"/><rect x="13" y="8" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="14" y="8" width="1.02" height="1.02" fill="#ec80a0"/><rect x="1" y="9" width="1.02" height="1.02" fill="#ec80a0"/><rect x="2" y="9" width="1.02" height="1.02" fill="#ec80a0"/><rect x="3" y="9" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="4" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="5" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="6" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="7" y="9" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="8" y="9" width="1.02" height="1.02" fill="#161618" class="beak"/><rect x="9" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="10" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="11" y="9" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="12" y="9" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="13" y="9" width="1.02" height="1.02" fill="#ec80a0"/><rect x="14" y="9" width="1.02" height="1.02" fill="#ec80a0"/><rect x="2" y="10" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="4" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="5" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="6" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="7" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="8" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="9" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="10" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="11" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="12" y="10" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="13" y="10" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="2" y="11" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="11" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="4" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="5" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="6" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="7" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="8" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="9" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="10" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="11" y="11" width="1.02" height="1.02" fill="#ffe4ec"/><rect x="12" y="11" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="13" y="11" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="3" y="12" width="1.02" height="1.02" fill="#d66c8c"/><rect x="4" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="5" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="6" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="7" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="8" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="9" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="10" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="11" y="12" width="1.02" height="1.02" fill="#f7a8b8"/><rect x="12" y="12" width="1.02" height="1.02" fill="#d66c8c"/><rect x="4" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="5" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="6" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="7" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="8" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="9" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="10" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="11" y="13" width="1.02" height="1.02" fill="#d66c8c"/><rect x="5" y="14" width="1.02" height="1.02" fill="#161618"/><rect x="10" y="14" width="1.02" height="1.02" fill="#161618"/></svg>
+    <div>
+      <h1>Siro · Lớp 6</h1>
+      <p>Luyện nói tiếng Anh 6 cùng Siro</p>
+    </div>
+    <div class="right">
+      <div class="stars" aria-live="polite">⭐ <span id="starN">0</span></div>
+      <button class="parent" id="openParent">Phụ huynh</button>
+    </div>
+  </div>
+  <div class="hill"></div>
+</header>
+
+<div class="bar">
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="Bài trước">‹</button>
+    <button id="pick" aria-label="Chọn bài"><span><b id="pickT">…</b><small id="pickV"></small></span><span class="dd"><span class="lb">Chọn bài </span>▾</span></button>
+    <button class="arrow" id="next" aria-label="Bài sau">›</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  <details id="wordsBox" open hidden>
+    <summary class="wlabel">Từ mới của bài (chạm để nghe)</summary>
+    <div class="words" id="words"></div>
+  </details>
+  <div class="opts">
+    <button class="tog" id="tVi" aria-pressed="false">Tiếng Việt</button>
+    <div class="speed" role="group" aria-label="Tốc độ đọc">
+      <button data-r="0.7">🐢 Chậm</button><button data-r="0.85">Vừa</button><button data-r="1">Nhanh</button>
+    </div>
+  </div>
+</div>
+
+<main id="chat" aria-live="polite"></main>
+
+<div class="dock">
+  <div class="kbtip" id="kbTip" hidden>
+    <b>Bấm nút 🎤 trên bàn phím</b> (cạnh phím cách) rồi nói tiếng Anh. Nói xong ngừng một chút, Siro tự gửi.
+    <a href="#" id="kbHelp">Chưa thấy nút 🎤?</a>
+  </div>
+  <form id="f">
+    <button type="button" id="mic" aria-label="Bấm để nói">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <input id="txt" autocomplete="off" autocapitalize="sentences" placeholder="Bấm 🎤 rồi nói tiếng Anh…" aria-label="Câu trả lời của em">
+    <button id="send">Gửi</button>
+  </form>
+</div>
+
+<div class="over" id="startOv">
+  <div class="card" style="text-align:center">
+    <img src="icon-180.png" width="110" height="110" alt="" style="border-radius:26px">
+    <h2>Hello! I'm Siro!</h2>
+    <p><b>Tiếng Anh lớp 6</b></p>
+    <p>Chọn một bài, bấm nút 🎤 màu cam rồi trả lời Siro bằng một câu tiếng Anh đầy đủ. Cần gợi ý thì chạm vào câu mẫu; cần nghĩa thì bật nút "Tiếng Việt".</p>
+    <button class="big" id="go" type="button" onclick="document.getElementById('startOv').hidden=true">Let's talk!</button>
+  </div>
+</div>
+
+<div class="over" id="kbOv" hidden>
+  <div class="card">
+    <h2>Nói bằng micro trên iPhone</h2>
+    <p>Trong app Claude, iPhone không cho trang dùng micro trực tiếp. Siro dùng <b>đọc chính tả của bàn phím</b> – cài một lần là xong:</p>
+    <ol class="steps">
+      <li><b>Bật đọc chính tả:</b> Cài đặt › Cài đặt chung › Bàn phím › bật <b>Bật Đọc chính tả</b>.</li>
+      <li><b>Thêm bàn phím tiếng Anh:</b> Cài đặt › Cài đặt chung › Bàn phím › Bàn phím › Thêm bàn phím mới… › <b>English (US)</b>.</li>
+      <li>Trong app, bấm nút 🎤 <b>màu cam</b>. Bàn phím hiện lên: chạm 🌐 (quả địa cầu) cho tới khi phím cách ghi <b>English</b>.</li>
+      <li>Bấm 🎤 <b>trên bàn phím</b>, nói câu tiếng Anh, rồi ngừng khoảng 2 giây – Siro tự gửi.</li>
+    </ol>
+    <p class="small">Mẹo: iPhone sẽ nhớ bàn phím English cho lần sau. Nếu mở app bằng <b>Safari</b> (không phải trong app Claude), nút 🎤 cam có thể nghe trực tiếp mà không cần bàn phím.</p>
+    <button class="big" id="kbClose">Đã hiểu!</button>
+  </div>
+</div>
+
+<div class="over" id="topicOv" hidden>
+  <div class="card">
+    <h2>Chọn bài nào?</h2>
+    <h3>Theo sách Tiếng Anh 6 (Global Success)</h3>
+    <div class="grid" id="gBook"></div>
+    <h3>Luyện nói thêm</h3>
+    <div class="grid" id="gFun"></div>
+    <div class="row"><button id="tClose">Đóng</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="parentOv" hidden>
+  <div class="shead">
+    <h2>Dành cho phụ huynh</h2>
+    <button class="x" id="pX">Đóng ✕</button>
+  </div>
+  <div class="gate" id="gate">
+    <p>Để học sinh không vào nhầm: <b id="gq"></b> = ?</p>
+    <div class="row"><input id="ga" inputmode="numeric" aria-label="Đáp án"><button class="pri" id="gok">Mở</button></div>
+  </div>
+  <div id="editor" hidden>
+    <div class="ptabs" role="tablist">
+      <button role="tab" data-t="pSound" aria-selected="true">Âm thanh</button>
+      <button role="tab" data-t="pMic">Micro</button>
+      <button role="tab" data-t="pScript">Kịch bản</button>
+      <button role="tab" data-t="pMore">Khác</button>
+    </div>
+    <div class="ppane" id="pSound">
+      <h3>Kiểm tra âm thanh</h3>
+      <p class="small">Bấm để thử loa và giọng đọc trên máy này. Nếu vẫn không nghe được, bấm Sao chép kết quả và gửi lại cho người hỗ trợ.</p>
+      <div class="row"><button class="pri" id="sTest">Kiểm tra âm thanh</button><button id="sCopy">Sao chép kết quả</button></div>
+      <div id="sInfo" class="out"></div>
+      <h3>Giọng đọc của Siro</h3>
+      <p class="small">Chọn giọng tiếng Anh nghe rõ nhất trên máy này. Trên iPhone, giọng "Samantha" hoặc giọng có chữ "Enhanced/Nâng cao" thường rõ hơn (tải thêm trong Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói).</p>
+      <div class="row"><select id="vSel" aria-label="Giọng đọc"></select><button id="vTest">Nghe thử</button></div>
+    </div>
+    <div class="ppane" id="pMic" hidden>
+      <h3>Micro</h3>
+      <p id="micInfo" class="small"></p>
+      <div class="row"><button class="pri" id="mHelp">Hướng dẫn nói bằng bàn phím iPhone</button></div>
+    </div>
+    <div class="ppane" id="pScript" hidden>
+      <p class="small" style="margin-top:0">Sửa kịch bản ngay tại đây (đọc phần ghi chú ở đầu để biết cách viết). Bấm <b>Lưu trên máy này</b> để dùng ngay trên máy này. Muốn lưu lâu dài và dùng trên máy khác, bấm <b>Sao chép</b> rồi dán vào file <code>lop6/lessons.txt</code> trên GitHub.</p>
+      <div id="check" class="out"></div>
+      <div class="row">
+        <button class="pri" id="eSave">Lưu trên máy này</button>
+        <button id="eReset">Dùng lại file gốc</button>
+        <button id="eCheck">Kiểm tra</button>
+        <button id="eCopy">Sao chép</button>
+      </div>
+      <textarea id="ed" spellcheck="false" aria-label="Kịch bản"></textarea>
+    </div>
+    <div class="ppane" id="pMore" hidden>
+      <h3>Sao và bài đã học</h3>
+      <div class="row">
+        <button id="eStars">Đặt lại số sao về 0</button>
+        <button id="eDone">Xóa đánh dấu bài đã học</button>
+      </div>
+      <div id="moreMsg" class="out"></div>
+      <div id="instBox" hidden>
+        <h3>Cài lên máy tính</h3>
+        <p class="small">Cài Siro thành một app riêng, có biểu tượng và cửa sổ riêng trên máy tính này.</p>
+        <div class="row"><button class="pri" id="instBtn">Cài app Siro</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const chat=$("#chat"),txt=$("#txt"),mic=$("#mic"),pip=$("#pip");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let data=null,fileText="",topic=null,qi=0,stars=+store.get("g6Stars")||0,lastKid=[];
+const opt={vi:store.get("g6Vi")==="1",rate:+store.get("g6Rate")||0.85};
+let done={};try{done=JSON.parse(store.get("g6Done")||"{}")||{}}catch(e){}
+$("#starN").textContent=stars;
+
+/* ---------- parse lessons ---------- */
+function parse(text){
+  const d={praise:[],end:null,topics:[]},errs=[];let t=null,q=null;
+  const pair=s=>{const i=s.indexOf("|");return i<0?{en:s.trim(),vi:""}:{en:s.slice(0,i).trim(),vi:s.slice(i+1).trim()}};
+  text.split(/\r?\n/).forEach((raw,n)=>{
+    const line=raw.trim();if(!line||line.startsWith("//"))return;
+    const ln=n+1;let m;
+    if(line.startsWith("==")){const p=pair(line.slice(2));t={en:p.en,vi:p.vi,qs:[],words:[]};d.topics.push(t);q=null;return}
+    if(m=line.match(/^(PRAISE|END|DABAO|PIP|KID|IF|WORDS)\b(.*)$/i)){
+      const key=m[1].toUpperCase(),rest=m[2];
+      if(key==="IF"){
+        const c=rest.indexOf(":");
+        if(!q){errs.push(`Dòng ${ln}: IF phải nằm sau một dòng DABAO`);return}
+        if(c<0){errs.push(`Dòng ${ln}: IF thiếu dấu ":"`);return}
+        const kws=rest.slice(0,c).split(",").map(norm).filter(Boolean),p=pair(rest.slice(c+1));
+        if(!kws.length||!p.en){errs.push(`Dòng ${ln}: IF thiếu từ khóa hoặc câu đáp`);return}
+        q.ifs.push({kws,...p});return;
+      }
+      const body=rest.replace(/^\s*:/,"");
+      if(!/^\s*:/.test(rest)){errs.push(`Dòng ${ln}: thiếu dấu ":" sau ${key}`);return}
+      if(key==="PRAISE"){d.praise.push(pair(body));return}
+      if(key==="END"){d.end=pair(body);return}
+      if(!t){errs.push(`Dòng ${ln}: ${key} phải nằm trong một chủ đề (dòng ==)`);return}
+      if(key==="WORDS"){t.words=body.split(" / ").map(s=>{s=s.trim();const e=s.indexOf("=");let w=(e<0?s:s.slice(0,e)).trim(),pic="";const sp=w.indexOf(" ");if(sp>0&&!/[a-z]/i.test(w.slice(0,sp))){pic=w.slice(0,sp);w=w.slice(sp+1).trim()}return {pic,en:w,vi:e<0?"":s.slice(e+1).trim()}}).filter(x=>x.en);return}
+      if(key==="DABAO"||key==="PIP"){q={...pair(body),kid:[],ifs:[]};t.qs.push(q);return}
+      if(key==="KID"){if(!q){errs.push(`Dòng ${ln}: KID phải nằm sau DABAO`);return}q.kid=body.split(" / ").map(s=>s.trim()).filter(Boolean);return}
+    }
+    errs.push(`Dòng ${ln}: không hiểu "${line.slice(0,40)}"`);
+  });
+  d.topics=d.topics.filter(x=>{if(!x.qs.length){errs.push(`Chủ đề "${x.en}" chưa có câu DABAO nào`);return false}return true});
+  if(!d.praise.length)d.praise=[{en:"Great job!",vi:"Giỏi lắm!"}];
+  if(!d.end)d.end={en:"That was fun! Let's pick another topic!",vi:"Vui quá! Mình chọn chủ đề khác nhé!"};
+  return {d,errs};
+}
+
+/* ---------- matching ---------- */
+function norm(s){return String(s).toLowerCase().replace(/[’'`]/g,"").replace(/[^a-z0-9à-ỹđ ]+/g," ").replace(/\s+/g," ").trim()}
+const VI=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const SUF=["","s","es","y","ny","ing","ies"];
+function hit(words,kw){
+  const k=kw.split(" ");
+  for(let i=0;i+k.length<=words.length;i++){
+    let ok=true;
+    for(let j=0;j<k.length;j++){const w=words[i+j];if(j<k.length-1?w!==k[j]:!SUF.some(x=>w===k[j]+x)){ok=false;break}}
+    if(ok)return true;
+  }
+  return false;
+}
+function react(q,alts){
+  for(const r of q.ifs)for(const a of alts){const w=norm(a).split(" ");if(r.kws.some(k=>hit(w,k)))return r}
+  return data.praise[Math.floor(Math.random()*data.praise.length)];
+}
+
+/* ---------- speaking ---------- */
+let voice=null,enVoices=[],talkId=0;
+const GOOD=/(enhanced|premium|natural|neural|samantha|ava|allison|susan|jenny|aria|google us english)/i;
+const ONLINE_V=v=>!v.localService||/online|google/i.test(v.name);
+function localVoice(){
+  const us=enVoices.filter(v=>/^en[-_]US/i.test(v.lang)&&!ONLINE_V(v)),en=enVoices.filter(v=>!ONLINE_V(v));
+  return us.find(v=>/samantha|zira|aria|jenny|ava|allison|susan/i.test(v.name))||us[0]||en[0]||null;
+}
+function pickVoice(){
+  try{
+    enVoices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+    const off=navigator.onLine===false||store.get("g6LocalOnly")==="1";
+    const pool=off?enVoices.filter(v=>!ONLINE_V(v)):enVoices;
+    const us=pool.filter(v=>/^en[-_]US/i.test(v.lang)),want=store.get("g6Voice");
+    voice=pool.find(v=>v.name===want)||us.find(v=>GOOD.test(v.name)&&/(enhanced|premium|natural|neural)/i.test(v.name))||us.find(v=>/samantha/i.test(v.name))||us.find(v=>GOOD.test(v.name))||us.find(v=>v.localService)||us[0]||pool[0]||localVoice()||null;
+    fillVoices();
+  }catch(e){}
+}
+window.addEventListener("online",pickVoice);window.addEventListener("offline",pickVoice);
+function fillVoices(){
+  const s=$("#vSel");if(!s)return;s.textContent="";
+  if(!enVoices.length){s.append(new Option("Giọng mặc định của máy",""));return}
+  enVoices.forEach(v=>{const o=new Option(v.name+" ("+v.lang+")"+(ONLINE_V(v)?" – cần Internet":""),v.name);o.selected=voice&&v.name===voice.name;s.append(o)});
+}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+/* đọc từng câu một, nghỉ giữa các câu cho bé kịp nghe.
+   Lưu ý iPhone/Safari: gọi cancel() rồi speak() ngay sẽ bị câm -> chỉ cancel khi đang đọc, rồi chờ một nhịp.
+   Nếu máy không đọc được (không có giọng, app chặn), dùng giọng của Claude (tts) thay thế. */
+const SS=window.speechSynthesis||null;
+let tts=null,useTts=!SS,keep=[],dog=0,warned=false;
+try{if(window.claude&&claude.use)claude.use("tts").then(x=>{if(x){tts=x;x.onState(({state})=>pip.classList.toggle("talk",state==="speaking"))}}).catch(()=>{})}catch(e){}
+function noSound(){
+  if(warned)return;warned=true;
+  hint(IOS?"Siro chưa phát được tiếng. Hãy tăng âm lượng, gạt nút im lặng bên hông iPhone sang chế độ chuông, rồi bấm 🔊 Nghe lại. Vẫn không được: vào Phụ huynh › Kiểm tra âm thanh."
+    :"Siro chưa phát được tiếng. Hãy kiểm tra loa/âm lượng của máy và tab trình duyệt không bị tắt tiếng, rồi bấm 🔊 Nghe lại. Vẫn không được: vào Phụ huynh › Kiểm tra âm thanh.");
+}
+function ttsSay(text,r){
+  if(!tts){noSound();return}
+  tts.speak(text,{language:"en",rate:Math.max(0.7,Math.min(1.5,r)),voice:"airy"}).catch(err=>{if(err&&err.code==="not_granted"){tts=null;noSound()}});
+}
+/* Mở khóa âm thanh của iPhone ở lần chạm đầu tiên:
+   - audioSession "playback": để tiếng phát cả khi iPhone đang gạt im lặng (Safari 17+)
+   - phát một đoạn im lặng ngắn qua thẻ audio và Web Audio cho iOS cũ hơn */
+let unlocked=false,silentUrl="",keepAlive=null;
+document.addEventListener("visibilitychange",()=>{try{if(document.hidden){keepAlive&&keepAlive.pause()}else if(unlocked&&keepAlive){const p=keepAlive.play();p&&p.catch&&p.catch(()=>{})}}catch(e){}});
+function silentWav(){
+  const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+}
+function unlockAudio(){
+  if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  /* phát lặp một đoạn im lặng: iPhone giữ chế độ "phát nhạc" nên tiếng vẫn ra khi gạt im lặng */
+  try{silentUrl=silentUrl||silentWav();if(!keepAlive){keepAlive=new Audio(silentUrl);keepAlive.loop=true;keepAlive.playsInline=true;keepAlive.setAttribute("playsinline","");keepAlive.setAttribute("x-webkit-airplay","deny")}
+    const p=keepAlive.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const c=new AC(),s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);c.resume&&c.resume()}}catch(e){}
+}
+document.addEventListener("pointerdown",unlockAudio,{capture:true,once:true});
+document.addEventListener("keydown",unlockAudio,{capture:true,once:true});
+
+/* tryNo 0: giọng đã chọn; 1: giọng mặc định của máy (một số giọng iPhone/Mac bị câm) */
+let plainVoice=false;
+function ssSay(parts,r,id,text,tryNo){
+  tryNo=tryNo||0;
+  let started=false,t0=0,silent=false;keep=[];
+  const v=tryNo===0?(plainVoice?localVoice():voice):localVoice();
+  parts.forEach((s,i)=>{
+    const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=r;u.pitch=1.1;u.volume=1;
+    u.onstart=()=>{started=true;if(!t0)t0=Date.now();clearTimeout(dog);if(id===talkId)pip.classList.add("talk")};
+    u.onend=()=>{
+      started=true;
+      /* "đọc xong" quá nhanh so với độ dài câu = giọng không phát ra tiếng (vd. giọng Online khi mất mạng) */
+      if(i===0&&t0&&s.length>=12&&Date.now()-t0<s.length*18/r&&tryNo===0&&!silent){
+        silent=true;
+        if(v&&ONLINE_V(v)){plainVoice=true;try{SS.cancel()}catch(e){}setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text,1)},150);return}
+      }
+      if(id===talkId&&i===parts.length-1)pip.classList.remove("talk");
+    };
+    u.onerror=ev=>{if(id!==talkId)return;pip.classList.remove("talk");
+      if(!started&&ev.error!=="interrupted"&&ev.error!=="canceled"){clearTimeout(dog);fail()}};
+    keep.push(u);/* giữ tham chiếu để Safari không xóa câu giữa chừng */
+    SS.speak(u);
+  });
+  try{SS.resume()}catch(e){}
+  function fail(){
+    if(id!==talkId)return;
+    if(tryNo===0){plainVoice=true;try{SS.cancel()}catch(e){}setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text,1)},150);return}
+    if(tts){useTts=true;ttsSay(text,r)}else noSound();
+  }
+  clearTimeout(dog);
+  dog=setTimeout(()=>{
+    if(id!==talkId||started)return;
+    if(SS.speaking){started=true;return}/* Safari đôi khi không báo onstart dù vẫn đang đọc */
+    fail();
+  },3000);
+}
+function speak(t,rate){
+  if(!t)return;
+  unlockAudio();
+  const id=++talkId,r=rate||opt.rate,text=t.replace(/Siro/g,"Seero");
+  if(useTts||!SS){try{SS&&SS.cancel()}catch(e){}return ttsSay(text,r)}
+  const parts=(text.match(/[^.!?]+[.!?]*/g)||[text]).map(s=>s.trim()).filter(Boolean);
+  try{
+    if(tts&&tts.stop)try{tts.stop()}catch(e){}
+    if(SS.speaking||SS.pending){SS.cancel();setTimeout(()=>{if(id===talkId)ssSay(parts,r,id,text)},120)}
+    else ssSay(parts,r,id,text);
+  }catch(e){if(tts){useTts=true;ttsSay(text,r)}else noSound()}
+}
+function stopTalk(){talkId++;clearTimeout(dog);try{SS&&SS.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}pip.classList.remove("talk")}
+
+/* ---------- bubbles ---------- */
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function scroll(){requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight)}
+function addPip(lines){
+  const m=el("div","msg"),b=el("div","bub");
+  lines.forEach(l=>{b.append(el("div","en",l.en));if(l.vi){const v=el("div","vi",l.vi);v.hidden=!opt.vi;b.append(v)}});
+  const all=lines.map(l=>l.en).join(" "),s=el("div","say"),r=el("button",null,"🔊 Nghe lại"),sl=el("button",null,"🐢 Nghe thật chậm");
+  r.onclick=()=>speak(all);sl.onclick=()=>speak(all,0.55);s.append(r,sl);b.append(s);
+  m.append(b);chat.append(m);scroll();
+  speak(lines.map(l=>l.en).join(" "));
+}
+function addMe(t){const m=el("div","msg me"),b=el("div","bub");b.append(el("div","en",t));m.append(b);chat.append(m);scroll()}
+function sugg(list){
+  document.querySelectorAll(".sugg").forEach(e=>e.remove());
+  if(!list||!list.length)return;
+  const w=el("div","sugg");w.append(el("div","sugl","Em có thể nói (🔊 nghe mẫu trước):"));
+  list.forEach(s=>{const g=el("div","sg"),e=el("button","ear","🔊"),b=el("button","pick",s);e.setAttribute("aria-label","Nghe mẫu: "+s);e.onclick=()=>speak(s);b.onclick=()=>answer(s,[s]);g.append(e,b);w.append(g)});
+  chat.append(w);scroll();
+}
+function hint(t,cls){const h=el("div",cls||"hint",t);chat.append(h);scroll()}
+function addStar(n){stars+=n;$("#starN").textContent=stars;store.set("g6Stars",stars)}
+
+/* ---------- conversation ---------- */
+function renderTopics(){
+  const gb=$("#gBook"),gf=$("#gFun");gb.textContent="";gf.textContent="";
+  data.topics.forEach(t=>{
+    const b=el("button",done[t.en]?"done":null),m=t.en.match(/^Unit\s*(\d+)\s*[·:\-]\s*(.*)$/i);
+    b.append(el("b",null,m?m[1]+". "+m[2]:t.en));if(t.vi)b.append(el("small",null,t.vi));
+    b.setAttribute("aria-current",t===topic);b.onclick=()=>{$("#topicOv").hidden=true;start(t)};
+    (m?gb:gf).append(b);
+  });
+  $("#gBook").previousElementSibling.hidden=!gb.children.length;
+}
+function showTopic(){
+  if(!topic)return;
+  $("#pickT").textContent=topic.en;$("#pickV").textContent=topic.vi;
+  const i=data.topics.indexOf(topic);$("#prev").disabled=i<=0;$("#next").disabled=i>=data.topics.length-1;
+  const w=$("#words");w.textContent="";$("#wordsBox").hidden=!topic.words.length;
+  topic.words.forEach(x=>{
+    const c=el("button","wc");if(x.pic)c.append(el("span","pic",x.pic));c.append(el("span","w",x.en));if(x.vi)c.append(el("span","m",x.vi));
+    c.setAttribute("aria-label",x.en+(x.vi?", "+x.vi:""));
+    c.onclick=()=>{speak(x.en+". "+x.en+".",Math.min(opt.rate,0.7));c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop");if(!c.classList.contains("done")){c.classList.add("done");addStar(1)}};
+    w.append(c);
+  });
+  w.scrollLeft=0;$("#wordsBox").open=true;prog();
+}
+function prog(){$("#progBar").style.width=topic?Math.min(100,qi/topic.qs.length*100)+"%":"0"}
+function start(t){
+  topic=t;qi=0;chat.textContent="";store.set("g6Topic",t.en);
+  showTopic();renderTopics();
+  ask([]);
+}
+$("#pick").onclick=()=>{renderTopics();$("#topicOv").hidden=false};
+$("#tClose").onclick=()=>{$("#topicOv").hidden=true};
+$("#prev").onclick=()=>{const i=data.topics.indexOf(topic);if(i>0)start(data.topics[i-1])};
+$("#next").onclick=()=>{const i=data.topics.indexOf(topic);if(i<data.topics.length-1)start(data.topics[i+1])};
+function ask(pre){
+  const q=topic.qs[qi];
+  if(!q){done[topic.en]=1;store.set("g6Done",JSON.stringify(done));prog();addPip([...pre,data.end]);sugg([]);
+    const i=data.topics.indexOf(topic),nx=data.topics[i+1];
+    if(nx){const w=el("div","sugg"),g=el("div","sg"),b=el("button","pick","Bài tiếp: "+nx.en+" ›");b.onclick=()=>start(nx);g.append(b);w.append(g);chat.append(w);scroll()}
+    return}
+  addPip([...pre,{en:q.en,vi:q.vi}]);sugg(q.kid);
+}
+function answer(t,alts,spoken){
+  t=(t||"").trim();if(!t||!topic)return;
+  txt.value="";addMe(t);
+  const q=topic.qs[qi];
+  if(!q){start(topic);return}
+  if(VI.test(t.replace(/đá\s*bào/gi,""))){
+    const ex=q.kid[0]||"Yes!";
+    addPip([{en:"Let's try in English! You can say: "+ex,vi:"Mình thử nói bằng tiếng Anh nhé! Bạn có thể nói: "+ex}]);
+    sugg(q.kid);return;
+  }
+  const words=norm(t).split(" ").filter(Boolean).length;
+  addStar(words>=6?3:words>=4?2:1);
+  if(spoken&&q.kid.length){
+    const said=new Set(norm(t).split(" "));let best=0;
+    q.kid.forEach(k=>{const w=norm(k).split(" ").filter(Boolean);if(w.length){const n=w.filter(x=>said.has(x)).length/w.length;if(n>best)best=n}});
+    if(best>=0.99){addStar(1);hint("🎯 Siro nghe rất rõ! Em nói chuẩn quá, thêm 1 sao!","good")}
+    else if(best>=0.6)hint("👍 Gần đúng rồi! Bấm 🔊 cạnh câu gợi ý để nghe mẫu và nói lại nhé.","good");
+  }
+  const r=react(q,alts&&alts.length?alts:[t]);
+  qi++;prog();if(qi===1)$("#wordsBox").open=false;
+  ask([{en:r.en,vi:r.vi}]);
+}
+$("#f").onsubmit=e=>{e.preventDefault();answer(txt.value,[txt.value])};
+
+/* ---------- microphone ----------
+   Ba cách nghe, chọn tự động:
+   1. "claude": giọng nói của Claude (Chrome / máy tính) – không cần quyền micro của trang
+   2. "sr": nhận giọng của trình duyệt (Safari mở trực tiếp, Chrome)
+   3. "kb": đọc chính tả của bàn phím iPhone – luôn dùng được, kể cả trong app Claude */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let inFrame=true;try{inFrame=window.top!==window.self}catch(e){}
+let mode=(IOS&&inFrame)||!SR?"kb":"sr",dict=null,rec=null,on=false,finalAlts=[],kbVoice=false,kbTimer=0,srTimer=0,got=false;
+const kbTip=$("#kbTip");
+function setOn(v){on=v;mic.classList.toggle("on",v);pip.classList.toggle("listen",v);mic.setAttribute("aria-label",v?"Bấm để dừng":"Bấm để nói");txt.placeholder=v?"Siro đang nghe…":"Bấm 🎤 rồi nói tiếng Anh…"}
+function micInfo(){const m=$("#micInfo");if(m)m.textContent={claude:"Đang dùng: micro qua Claude (nghe trực tiếp).",sr:"Đang dùng: micro của trình duyệt (nghe trực tiếp).",kb:"Đang dùng: đọc chính tả của bàn phím iPhone."}[mode]}
+function toKb(why){mode="kb";micInfo();if(why)hint(why)}
+function send(v,alts){v=(v||"").trim();if(v)answer(v,alts&&alts.length?alts:[v],true)}
+
+/* --- 3. bàn phím iPhone --- */
+function kbStart(){
+  stopTalk();
+  kbVoice=true;txt.value="";txt.focus();kbTip.hidden=false;
+}
+function kbEnd(){kbVoice=false;clearTimeout(kbTimer);kbTip.hidden=true}
+txt.addEventListener("input",()=>{
+  if(!kbVoice)return;clearTimeout(kbTimer);
+  kbTimer=setTimeout(()=>{const v=txt.value;if(v.trim()){kbEnd();txt.blur();send(v)}},2200);
+});
+txt.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==txt)kbEnd()},300));
+$("#kbHelp").onclick=e=>{e.preventDefault();$("#kbOv").hidden=false};
+let kbFromMic=false;
+$("#kbClose").onclick=()=>{$("#kbOv").hidden=true;store.set("g6KbSeen","1");if(kbFromMic){kbFromMic=false;kbStart()}};
+
+/* --- 2. nhận giọng của trình duyệt --- */
+function srStart(){
+  stopTalk();
+  pip.classList.remove("talk");
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=false;
+  finalAlts=[];txt.value="";got=false;let failed=false;
+  rec.onresult=e=>{
+    const last=e.results[e.results.length-1];
+    txt.value=last[0].transcript.trim();got=true;
+    if(last.isFinal){finalAlts=[];for(let i=0;i<last.length;i++)finalAlts.push(last[i].transcript)}
+    clearTimeout(srTimer);srTimer=setTimeout(()=>{try{rec.stop()}catch(x){}},2500);
+  };
+  rec.onerror=e=>{
+    failed=true;
+    if(/not-allowed|service-not-allowed|audio-capture|network/.test(e.error)){
+      toKb("Micro trực tiếp chưa dùng được ở đây, nên Siro chuyển sang cách nói qua bàn phím. Bấm nút 🎤 cam lần nữa, rồi bấm 🎤 trên bàn phím iPhone và nói nhé.");
+    }else if(e.error==="no-speech")hint("Siro chưa nghe thấy gì. Bấm 🎤 rồi nói to hơn một chút nhé!");
+  };
+  rec.onend=()=>{
+    clearTimeout(srTimer);setOn(false);
+    const v=txt.value.trim();
+    if(v)send(v,finalAlts);
+    else if(!failed)hint("Siro chưa nghe rõ. Bấm 🎤, chờ nút nhấp nháy rồi mới nói nhé!");
+  };
+  try{rec.start();setOn(true);srTimer=setTimeout(()=>{try{rec.stop()}catch(x){}},9000)}
+  catch(e){toKb();kbStart()}
+}
+
+/* --- 1. giọng nói qua Claude --- */
+let dBase="",dTimer=0,dSend=false;
+function dictSetup(d){
+  dict=d;mode="claude";micInfo();
+  d.onPartial(({text})=>{txt.value=(dBase+" "+text).trim();clearTimeout(dTimer);dTimer=setTimeout(()=>d.stop().catch(()=>{}),2000)});
+  d.onFinal(({text})=>{dBase=(dBase+text).trim();txt.value=dBase;clearTimeout(dTimer);dTimer=setTimeout(()=>d.stop().catch(()=>{}),1500)});
+  d.onState(({state,reason})=>{
+    setOn(state!=="idle");
+    if(state==="idle"){clearTimeout(dTimer);
+      if(dSend&&(reason==="stopped"||reason==="viewer_stopped"))send(txt.value);
+      dSend=false;
+      if(reason==="not_granted"||reason==="unavailable"){dict=null;mode=(IOS&&inFrame)||!SR?"kb":"sr";micInfo()}
+      else if(reason==="rate_limited")hint("Siro đang bận nghe, chờ một chút rồi bấm 🎤 lại nhé.");
+      else if(reason==="upstream_error")hint("Micro vừa bị lỗi. Bấm 🎤 thử lại nhé.");
+    }
+  });
+}
+function dictStart(){
+  if(dict.active()){dict.stop().catch(()=>{});return}
+  stopTalk();
+  dBase="";txt.value="";dSend=true;
+  const p=dict.start({language:"en"});
+  dTimer=setTimeout(()=>dict.stop().catch(()=>{}),12000);
+  p.catch(err=>{dSend=false;clearTimeout(dTimer);
+    if(err&&(err.code==="not_granted"||err.code==="unavailable")){dict=null;mode=(IOS&&inFrame)||!SR?"kb":"sr";micInfo();hint("Chưa dùng được micro qua Claude. Bấm 🎤 lần nữa để thử cách khác nhé.")}
+  });
+}
+try{if(window.claude&&claude.use)claude.use("dictation").then(d=>{if(d)dictSetup(d)}).catch(()=>{})}catch(e){}
+
+mic.onclick=()=>{
+  if(mode==="claude"&&dict)return dictStart();
+  if(mode==="sr"){if(on){try{rec.stop()}catch(e){}return}return srStart()}
+  if(kbVoice&&txt.value.trim()){const v=txt.value;kbEnd();txt.blur();return send(v)}
+  if(!store.get("g6KbSeen")){kbFromMic=true;$("#kbOv").hidden=false;return}
+  kbStart();
+};
+micInfo();
+
+/* ---------- toggles ---------- */
+function tog(id,key,sk){const b=$(id);b.setAttribute("aria-pressed",opt[key]);b.onclick=()=>{opt[key]=!opt[key];b.setAttribute("aria-pressed",opt[key]);store.set(sk,opt[key]?"1":"0");if(key==="vi")document.querySelectorAll(".vi").forEach(e=>e.hidden=!opt.vi)}}
+tog("#tVi","vi","g6Vi");
+{const bs=[...document.querySelectorAll(".speed button")];
+ const mark=()=>bs.forEach(b=>b.setAttribute("aria-pressed",Math.abs(+b.dataset.r-opt.rate)<0.01));
+ if(!bs.some(b=>Math.abs(+b.dataset.r-opt.rate)<0.01))opt.rate=0.85;
+ bs.forEach(b=>b.onclick=()=>{opt.rate=+b.dataset.r;store.set("g6Rate",opt.rate);mark();speak("Hello! I'm Siro.")});mark();}
+
+/* ---------- parent panel ---------- */
+let ans=0;
+$("#openParent").onclick=()=>{const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);ans=a*b;$("#gq").textContent=a+" × "+b;$("#ga").value="";$("#gate").hidden=false;$("#editor").hidden=true;$("#parentOv").hidden=false;$("#parentOv").scrollTop=0};
+$("#pX").onclick=()=>{$("#parentOv").hidden=true};
+function ptab(id){document.querySelectorAll(".ptabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===id));document.querySelectorAll(".ppane").forEach(p=>p.hidden=p.id!==id);$("#parentOv").scrollTop=0}
+document.querySelectorAll(".ptabs button").forEach(b=>b.onclick=()=>ptab(b.dataset.t));
+$("#ga").addEventListener("keydown",e=>{if(e.key==="Enter")$("#gok").click()});
+$("#gok").onclick=()=>{if(+$("#ga").value===ans){$("#gate").hidden=true;$("#editor").hidden=false;ptab("pSound");$("#ga").blur();$("#ed").value=store.get("g6Lessons")||fileText;$("#check").textContent=store.get("g6Lessons")?"Đang dùng bản đã lưu trên máy này.":"Đang dùng file lessons.txt gốc."}else $("#ga").value=""};
+function report(text){const {d,errs}=parse(text);const n=d.topics.reduce((a,t)=>a+t.qs.length,0);$("#check").textContent=`${d.topics.length} chủ đề, ${n} câu hỏi.`+(errs.length?"\nCần sửa:\n• "+errs.slice(0,12).join("\n• "):"\nKhông có lỗi.");return {d,errs}}
+$("#eCheck").onclick=()=>report($("#ed").value);
+$("#eSave").onclick=()=>{const {d}=report($("#ed").value);if(!d.topics.length)return;store.set("g6Lessons",$("#ed").value);use(d);$("#check").textContent+="\nĐã lưu và áp dụng.";};
+$("#eReset").onclick=async()=>{
+  const b=$("#eReset");b.textContent="Đang tải…";
+  try{const r=await fetch("lessons.txt",{cache:"no-store"});if(r.ok){const x=await r.text();if(x.trim())fileText=x}}catch(e){}
+  if(!fileText.trim()){$("#check").textContent="Chưa tải được file lessons.txt gốc. Kiểm tra mạng rồi thử lại.";b.textContent="Dùng lại file gốc";return}
+  store.del("g6Lessons");$("#ed").value=fileText;use(parse(fileText).d);report(fileText);
+  $("#check").textContent="✓ Đã dùng lại file gốc. "+$("#check").textContent;b.textContent="✓ Đã dùng file gốc";
+  setTimeout(()=>b.textContent="Dùng lại file gốc",2500);
+};
+$("#eCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#ed").value);$("#check").textContent="Đã sao chép. Giờ dán vào lessons.txt trên GitHub."}catch(e){$("#ed").select();$("#check").textContent="Hãy bấm giữ vào ô chữ, chọn Chọn tất cả rồi Sao chép."}};
+$("#eStars").onclick=()=>{stars=0;addStar(0);$("#moreMsg").textContent="✓ Đã đặt lại số sao về 0."};
+$("#eDone").onclick=()=>{done={};store.del("g6Done");renderTopics();$("#moreMsg").textContent="✓ Đã xóa đánh dấu bài đã học."};
+$("#vSel").onchange=e=>{store.set("g6Voice",e.target.value);plainVoice=false;pickVoice()};
+/* cài thành app máy tính (chỉ có khi mở trong app Claude trên máy tính) */
+let inst=null;
+async function instCheck(){
+  try{
+    const d=await claude.use("desktop");inst=d&&d.install;if(!inst)return;
+    const s=await inst.state(),b=$("#instBtn");
+    if(s==="available"){$("#instBox").hidden=false;b.textContent="Cài app Siro";b.onclick=async()=>{try{await inst.request()}catch(e){}instCheck()}}
+    else if(s==="installed"&&inst.open){$("#instBox").hidden=false;b.textContent="Mở app Siro đã cài";b.onclick=()=>{try{inst.open()}catch(e){}}}
+    else $("#instBox").hidden=true;
+  }catch(e){}
+}
+try{if(window.claude&&claude.use)instCheck()}catch(e){}
+/* ---------- kiểm tra âm thanh ---------- */
+$("#sTest").onclick=()=>{
+  const out=[],log=s=>{out.push(s);$("#sInfo").textContent=out.join("\n")};
+  $("#sInfo").textContent="";stopTalk();unlocked=false;unlockAudio();
+  log("Trình duyệt: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,120));
+  log("Mở trong khung (app Claude): "+(inFrame?"có":"không"));
+  /* 1. tiếng bíp bằng Web Audio để biết loa có kêu không */
+  log("Chế độ âm thanh: "+(navigator.audioSession?navigator.audioSession.type:"không hỗ trợ"));
+  /* 1. tiếng "tít" bằng thẻ audio (giống phát nhạc) */
+  try{const n=8820,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((ch,i)=>v.setUint8(o+i,ch.charCodeAt(0)));
+    w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i/44100*2*Math.PI*880)*9000*Math.min(1,(n-i)/800),true);
+    const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.playsInline=true;
+    a.play().then(()=>log("1. Tiếng tít (kiểu phát nhạc): đã phát.")).catch(e=>log("1. Tiếng tít: bị chặn ("+e.name+")"));
+  }catch(e){log("1. Tiếng tít: lỗi "+e.message)}
+  /* 1b. tiếng bíp bằng Web Audio */
+  try{const AC=window.AudioContext||window.webkitAudioContext,c=new AC(),o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=520;g.gain.value=0.15;o.connect(g);g.connect(c.destination);
+    (c.resume?c.resume():Promise.resolve()).then(()=>{o.start();o.stop(c.currentTime+0.35);log("1b. Tiếng bíp (Web Audio): trạng thái "+c.state+".")}).catch(e=>log("1b. Tiếng bíp: bị chặn ("+e.name+")"));
+  }catch(e){log("1b. Tiếng bíp: lỗi "+e.message)}
+  /* 2. giọng đọc */
+  if(!SS){log("2. Máy này KHÔNG có giọng đọc (speechSynthesis). "+(tts?"Sẽ dùng giọng Claude.":"Hãy thử Safari/Chrome bản mới."));return}
+  let vs=[];try{vs=SS.getVoices()}catch(e){}
+  const en=vs.filter(v=>/^en/i.test(v.lang));
+  log("2. Số giọng: "+vs.length+" (tiếng Anh: "+en.length+"). Giọng đang chọn: "+(voice?voice.name+" "+voice.lang:"mặc định")+(plainVoice?" – đã tự chuyển sang giọng có sẵn trong máy":""));
+  log("Internet: "+(navigator.onLine===false?"KHÔNG có mạng":"có mạng")+". Giọng có sẵn trong máy (không cần mạng): "+((localVoice()||{}).name||"không có"));
+  const testVoice=(v,label,next)=>{
+    const u=new SpeechSynthesisUtterance("Hello! I am Seero. Can you hear me?");u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=0.9;u.volume=1;
+    let t0=0,done=false;
+    u.onstart=()=>{t0=Date.now()};
+    u.onend=()=>{done=true;const d=t0?Date.now()-t0:0;
+      log(label+": đọc xong sau "+d+" ms"+(d<700?" – QUÁ NHANH, giọng này không phát ra tiếng"+(v&&ONLINE_V(v)?" (giọng Online cần Internet)":""):" – bình thường"));
+      next&&setTimeout(next,400)};
+    u.onerror=e=>{done=true;log(label+": LỖI \""+e.error+"\"");next&&setTimeout(next,400)};
+    keep=[u];SS.speak(u);
+    setTimeout(()=>{if(!t0&&!done){log(label+": sau 4 giây vẫn chưa đọc.");next&&next()}},4000);
+  };
+  setTimeout(()=>{
+    const lv=localVoice();
+    testVoice(voice,"3. Giọng đang chọn ("+(voice?voice.name:"mặc định")+")",
+      lv&&lv!==voice?()=>testVoice(lv,"4. Giọng có sẵn trong máy ("+lv.name+")",tail):tail);
+  },900);
+  function tail(){
+    log(IOS?"Nếu máy đọc bình thường mà không nghe thấy: gạt nút bên hông iPhone sang chế độ CHUÔNG và tăng âm lượng."
+      :"Nếu máy đọc bình thường mà không nghe thấy: kiểm tra âm lượng Windows/Mac, loa hoặc tai nghe Bluetooth, và tab trình duyệt không bị tắt tiếng (chuột phải vào tab › Unmute site).");
+  }
+
+};
+$("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sInfo").textContent);$("#sCopy").textContent="Đã sao chép"}catch(e){}};
+$("#mHelp").onclick=()=>{$("#parentOv").hidden=true;kbFromMic=false;$("#kbOv").hidden=false};
+$("#vTest").onclick=()=>speak("Hello! I'm Siro. Welcome to grade six. What's your favourite subject?");
+
+/* ---------- load ---------- */
+function firstTopic(){const s=store.get("g6Topic");return data.topics.find(x=>x.en===s)||data.topics[0]}
+function use(d){data=d;topic=null;renderTopics();if(data.topics.length)start(firstTopic());}
+$("#go").onclick=()=>{
+  $("#startOv").hidden=true;
+  /* câu chào đầu tiên được đọc ngay trong lần bấm này để iPhone mở khóa âm thanh */
+  if(data&&data.topics.length)start(topic||firstTopic());
+  else speak("Hello!");
+};
+(async()=>{
+  try{const r=await fetch("lessons.txt",{cache:"no-store"});if(!r.ok)throw 0;fileText=await r.text()}catch(e){fileText=""}
+  const saved=store.get("g6Lessons");
+  const {d}=parse(saved||fileText);
+  data=d;renderTopics();
+  if(!d.topics.length){chat.append(el("p","note","Chưa tải được file lessons.txt. Hãy kiểm tra file nằm cùng thư mục với index.html."))}
+  else if($("#startOv").hidden)start(firstTopic());
+  else{topic=firstTopic();showTopic();renderTopics()}
+})();
+})();
+</script>
+</body>
+</html>

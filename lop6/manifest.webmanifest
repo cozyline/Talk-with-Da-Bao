@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Talk with Siro – Lớp 6",
+  "short_name": "Siro 6",
+  "description": "Luyện nói tiếng Anh lớp 6 cùng Siro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "display_override": ["standalone"],
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
