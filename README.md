@@ -12,6 +12,18 @@ App luyện nói tiếng Anh lớp 6 cùng Siro, theo 12 bài của sách Tiến
 - **Mở app lớp 6:** https://cozyline.github.io/Talk-with-Da-Bao/lop6/
 - **Sửa bài học lớp 6:** file `lop6/lessons.txt`
 
+## Hội Tennis: app quản lý hội tennis (12–20 thành viên)
+
+Nằm trong thư mục `tennis/`. Mở: https://cozyline.github.io/Talk-with-Da-Bao/tennis/
+
+- **Thành viên:** họ tên, SĐT, trình độ NTRP, vai trò (chủ nhiệm/thủ quỹ), tạm nghỉ
+- **Lịch chơi:** thêm buổi, tạo lịch lặp hàng tuần, điểm danh, thống kê chuyên cần
+- **Chia cặp đánh đôi:** cân bằng theo trình độ hoặc ngẫu nhiên, theo số sân; người nghỉ lượt được ưu tiên lượt sau
+- **Xếp hạng:** ghi tỉ số từng trận, bảng điểm (thắng 3, thua 1)
+- **Quỹ:** đánh dấu đóng phí theo tháng, thu/chi khác, tiền sân tự trừ vào quỹ
+- **Gửi vào nhóm Zalo:** sao chép lịch, kết quả chia cặp, danh sách chưa đóng quỹ, báo cáo quỹ
+- Dữ liệu lưu trên máy của người dùng. Vào **Cài đặt** để tải bản sao lưu hoặc khôi phục từ file.
+
 ## Các file
 | File | Nội dung |
 |---|---|
