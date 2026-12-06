@@ -108,6 +108,15 @@ details table{margin-top:4px}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 /* ===== Grand Slam hard-court theme ===== */
 #btnCharter{margin-right:6px}
+.skills{border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.sk{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sk:last-child{border-bottom:0}
+.rate{display:flex;gap:6px}
+.rate label{flex:1;margin:0;cursor:pointer}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate b{display:block;text-align:center;padding:6px 0;border:1.5px solid var(--line);border-radius:8px;font-weight:700}
+.rate input:checked+b{background:#0b1d3f;color:var(--ball);border-color:#0b1d3f}
+.rate input:focus-visible+b{outline:2px solid #2b6bd6}
 .tag.soon{background:var(--ball);color:#0b1d3f;font-weight:700}
 .tag.live{background:#c2410c;color:#fff;font-weight:700}
 .row.hl{background:color-mix(in srgb,var(--ball) 22%,transparent);border-radius:10px;padding-left:8px;padding-right:8px;box-shadow:inset 4px 0 0 var(--ball)}
@@ -282,7 +291,29 @@ function werr(e){
   else toast("Chưa lưu được, thử lại sau");
   return false;
 }
-const PRIV = ["phone","gender","age","exp"];
+const PRIV = ["phone","gender","age","exp","skills"];
+/* Khảo sát 12 kỹ thuật khi gia nhập: tự chấm 1–5, gợi ý điểm trình khởi đầu */
+const SKILLS = [
+  ["fh","Thuận tay (forehand) – ổn định khi rally"], ["bh","Trái tay (backhand)"], ["sl","Đánh cắt (slice) trái tay"],
+  ["dir","Đổi hướng bóng (dọc dây / chéo sân)"], ["s1","Giao bóng 1 (lực, chính xác)"], ["s2","Giao bóng 2 (an toàn, có xoáy)"],
+  ["ret","Trả giao bóng"], ["vf","Vô-lê thuận tay"], ["vb","Vô-lê trái tay"], ["sm","Đập bóng (smash)"],
+  ["dr","Bỏ nhỏ (drop shot)"], ["lob","Lốp bóng (lob)"]];
+const SCALE = ["Chưa làm được","Làm được nhưng hay lỗi","Ổn định ở tốc độ chậm","Ổn định khi đánh thật","Là vũ khí ghi điểm"];
+const skillAvg = sk => { const v = SKILLS.map(([k]) => +((sk||{})[k]||0)).filter(Boolean); return v.length ? v.reduce((a,x)=>a+x,0)/v.length : 0; };
+const skillLevel = avg => avg ? String(Math.max(450, Math.min(800, Math.round((410 + 60*avg)/10)*10))) : "";
+const skillTxt = sk => { const a = skillAvg(sk); return a ? `Khảo sát TB ${a.toLocaleString("vi-VN",{maximumFractionDigits:1})}/5 → gợi ý ${skillLevel(a)}` : ""; };
+function skillsForm(){
+  return `<label>Khảo sát 12 kỹ thuật cơ bản</label>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">Tự chấm mỗi kỹ thuật: ${SCALE.map((x,i)=>`<b>${i+1}</b> ${x.toLowerCase()}`).join(" · ")}. App gợi ý điểm trình khởi đầu; Ban điều hành chỉnh lại sau buổi đánh thử.</div>
+    <div class="skills">${SKILLS.map(([k,l],i)=>`<div class="sk"><span>${i+1}. ${l}</span><div class="rate">${[1,2,3,4,5].map(n=>`<label title="${SCALE[n-1]}"><input type="radio" name="sk_${k}" value="${n}" required onchange="skillSuggest(this.form)"><b>${n}</b></label>`).join("")}</div></div>`).join("")}</div>
+    <div class="muted" id="skOut" style="font-size:13px;margin-top:6px"></div>`;
+}
+function readSkills(fd){ const o = {}; SKILLS.forEach(([k]) => { const v = +fd.get("sk_"+k); if(v) o[k] = v; }); return o; }
+function skillSuggest(form){
+  const sk = readSkills(new FormData(form)), a = skillAvg(sk), n = Object.keys(sk).length, out = form.querySelector("#skOut");
+  if(out) out.textContent = n ? `Đã chấm ${n}/12 · trung bình ${a.toLocaleString("vi-VN",{maximumFractionDigits:1})} → gợi ý trình ${skillLevel(a)} (${tierOf(+skillLevel(a)).name})` : "";
+  if(n && form.level && !form.level.dataset.touched) form.level.value = skillLevel(a);
+}
 const GENDERS = ["Nam","Nữ"], AGES = ["Dưới 25","25–34","35–44","45–54","55 trở lên"], EXPS = ["Dưới 1 năm","1–2 năm","3–5 năm","6–10 năm","Trên 10 năm"];
 const optList = (arr, v, ph) => `<option value="">${ph||"— chọn —"}</option>` + arr.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("");
 const profTxt = m => [m.gender, m.age && "tuổi " + m.age, m.exp && "chơi " + m.exp].filter(Boolean).join(" · ");
@@ -407,7 +438,8 @@ const joinFields = () => `
     <label>Đăng ký là</label>
     <div class="seg"><label><input type="radio" name="type" value="cd" checked> <span><b>Thành viên cố định</b><small>Phí tháng ${money(due())}</small></span></label>
       <label><input type="radio" name="type" value="vl"> <span><b>Vãng lai</b><small>${money(S.club.guestFee)}/buổi tham gia</small></span></label></div>
-    <label>Trình tự đánh giá (điểm)</label><select name="level">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
+    ${skillsForm()}
+    <label>Trình tự đánh giá (điểm)</label><select name="level" onchange="this.dataset.touched=1">${TIERS.map(t=>`<optgroup label="${t.name}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${+l===550?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select>
     <label>Giới thiệu ngắn (không bắt buộc)</label><input name="note" placeholder="VD: chơi 2 năm, biết qua bạn A, Facebook…">
     <div class="muted" style="font-size:12px;margin-top:6px">Số Zalo chỉ Ban điều hành thấy, dùng để liên lạc, gửi lịch chơi và nhắc phí. Đơn được Ban điều hành cho ý kiến và Chủ tịch duyệt; nên đọc Điều lệ trước.</div>`;
 function saveJoin(fd){
@@ -417,7 +449,9 @@ function saveJoin(fd){
   if(S.members.some(m => normPhone(m.phone) === phone) || S.joins.some(j => j.phone === phone)){ toast("Số Zalo này đã có trong hội"); return false; }
   const gender = fd.get("gender")||"", age = fd.get("age")||"", exp = fd.get("exp")||"";
   if(!gender || !age || !exp){ toast("Chọn giới tính, độ tuổi và số năm kinh nghiệm"); return false; }
-  const id = uid(), note = (fd.get("note")||"").trim(), app = {name, phone, type, gender, age, exp, level:fd.get("level"), note, at:today()};
+  const skills = readSkills(fd);
+  if(Object.keys(skills).length < SKILLS.length){ toast(`Chấm đủ 12 kỹ thuật (còn ${SKILLS.length - Object.keys(skills).length})`); return false; }
+  const id = uid(), note = (fd.get("note")||"").trim(), app = {name, phone, type, gender, age, exp, skills, level:fd.get("level"), note, at:today()};
   if(readOnly || !db){ joinViaZalo(app); return true; }
   W("joins/"+id, app).then(ok => {
     if(!ok){ joinViaZalo(app); return; }
@@ -429,7 +463,7 @@ function saveJoin(fd){
 /* Người xem qua link công khai (chỉ có quyền xem) không ghi được dữ liệu: gửi đơn qua Zalo cho Ban điều hành nhập hộ */
 function joinViaZalo(a){
   const hot = normPhone(S.club.hotline||""), url = hot ? "https://zalo.me/" + hot : "https://zalo.me/";
-  const text = `🎾 ĐƠN THAM GIA ${S.club.name.toUpperCase()}\nHọ tên: ${a.name}\nZalo: ${a.phone}\nĐăng ký: ${a.type==="vl"?"Vãng lai":"Thành viên cố định"}\nGiới tính: ${a.gender} · Tuổi: ${a.age} · Kinh nghiệm: ${a.exp}\nTrình tự đánh giá: ${a.level}${a.note?"\nGiới thiệu: "+a.note:""}\nNgày: ${fmtDate(a.at)}`;
+  const text = `🎾 ĐƠN THAM GIA ${S.club.name.toUpperCase()}\nHọ tên: ${a.name}\nZalo: ${a.phone}\nĐăng ký: ${a.type==="vl"?"Vãng lai":"Thành viên cố định"}\nGiới tính: ${a.gender} · Tuổi: ${a.age} · Kinh nghiệm: ${a.exp}\nKhảo sát 12 kỹ thuật: ${SKILLS.map(([k,l],i)=>`${i+1}.${(a.skills||{})[k]||"-"}`).join(" ")} (${skillTxt(a.skills)})\nTrình tự đánh giá: ${a.level}${a.note?"\nGiới thiệu: "+a.note:""}\nNgày: ${fmtDate(a.at)}`;
   openDlg(`<h3>Gửi đơn qua Zalo</h3>
     <div class="muted" style="font-size:13px;margin-bottom:6px">Link này chỉ cho xem nên đơn được gửi qua Zalo tới Ban điều hành${hot?` (${esc(S.club.hotline)})`:""}. Ban điều hành sẽ nhập đơn vào app để cho ý kiến và Chủ tịch duyệt.</div>
     <textarea rows="7" readonly id="jzTxt">${esc(text)}</textarea>
@@ -441,6 +475,13 @@ function joinDlg(){
     <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Gửi đăng ký</button></div>`, fd => saveJoin(fd));
 }
 let whoTab = /join|dang-?ky/i.test(location.hash + location.search) ? "moi" : "hoi";
+function skillView(id){
+  const r = S.joins.find(x=>x.id===id) || mem(id); if(!r) return;
+  openDlg(`<h3>Khảo sát kỹ thuật – ${esc(r.name)}</h3>
+    ${SKILLS.map(([k,l],i)=>{ const v = +((r.skills||{})[k]||0); return `<div class="row" style="padding:6px 0"><div class="main" style="font-size:13px">${i+1}. ${l}<small>${v?SCALE[v-1]:"—"}</small></div><b class="score-num">${v||"–"}</b></div>`; }).join("")}
+    <div style="margin-top:8px"><b>${esc(skillTxt(r.skills))}</b> · tự đánh giá ${esc(String(r.level||""))}</div>
+    <div class="act"><button class="btn" value="x">Đóng</button></div>`);
+}
 function approveJoin(id, on){
   if(!isPres()) return toast("Chỉ Chủ tịch được quyết định (phủ quyết) đơn gia nhập");
   const r = S.joins.find(x => x.id === id); if(!r) return;
@@ -449,7 +490,7 @@ function approveJoin(id, on){
   if(!on) return ask(`Từ chối đơn của ${r.name}? (Ban điều hành: ${yes} đồng ý, ${no} không)`, cleanup);
   if(r.type !== "vl" && active().filter(x=>!isGuestMem(x)).length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} thành viên cố định`);
   ask(`Duyệt ${r.name} vào hội? (Ban điều hành: ${yes} đồng ý, ${no} không)`, async () => {
-    const ok = await W("members/"+id, {name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
+    const ok = await W("members/"+id, {name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", skills:r.skills||{}, type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
     if(!ok) return; await cleanup(); toast(`Đã duyệt ${r.name}`); setTimeout(()=>{ if(mem(id)) inviteDlg(id); }, 400);
   });
 }
@@ -460,7 +501,7 @@ function joinCard(){
   const tabs = `<div class="tabs"><button class="${joinTab==="don"?"on":""}" onclick="joinTab='don';render()">Đơn chờ duyệt (${pj.length})</button><button class="${joinTab==="yk"?"on":""}" onclick="joinTab='yk';render()">Ý kiến BĐH</button></div>`;
   const body = joinTab === "don"
     ? pj.map(r => { const vs = votesOf(r.id), yes = vs.filter(v=>v.v==="yes").length, mine = vs.find(v=>v.m===ME);
-        return `<div class="row"><div class="main"><b>${esc(r.name)}</b><small>${r.type==="vl"?"Vãng lai":"Cố định"} · Zalo ${esc(r.phone||"")}${profTxt(r)?" · "+esc(profTxt(r)):""} · trình ${pts(r.level)} · ${fmtDate(r.at||today())}${r.note?`<br>“${esc(r.note)}”`:""}<br>Ý kiến: ${yes} đồng ý · ${vs.length-yes} không${mine?` · bạn: ${mine.v==="yes"?"đồng ý":"không"}`:""}</small></div>
+        return `<div class="row"><div class="main"><b>${esc(r.name)}</b><small>${r.type==="vl"?"Vãng lai":"Cố định"} · Zalo ${esc(r.phone||"")}${profTxt(r)?" · "+esc(profTxt(r)):""} · trình ${pts(r.level)} · ${fmtDate(r.at||today())}${r.note?`<br>“${esc(r.note)}”`:""}${skillTxt(r.skills)?`<br><a href="#" onclick="skillView('${r.id}');return false">${esc(skillTxt(r.skills))}</a>`:""}<br>Ý kiến: ${yes} đồng ý · ${vs.length-yes} không${mine?` · bạn: ${mine.v==="yes"?"đồng ý":"không"}`:""}</small></div>
           <div style="display:flex;flex-direction:column;gap:4px">${isBoard(me)&&!isPres()?`<button class="btn sm sec" onclick="voteJoin('${r.id}','${mine?mine.v:"yes"}')">${mine?"Sửa ý kiến":"Cho ý kiến"}</button>`:""}
           ${isPres()?`<button class="btn sm" onclick="approveJoin('${r.id}',true)">Duyệt</button><button class="btn sm sec" onclick="approveJoin('${r.id}',false)">Từ chối</button>`:""}</div></div>`; }).join("")
     : pj.map(r => `<div style="margin:6px 0 10px"><b>${esc(r.name)}</b>
@@ -668,7 +709,7 @@ function charterDefault(){
 - Khoản chi lớn (giải thưởng, liên hoan, chi khác ngoài tiền sân và banh) phải được Chủ tịch duyệt trước khi chi.
 
 Điều 10. Kết nạp thành viên
-- Người muốn tham gia đăng ký qua link của hội (tên, số Zalo, cố định hoặc vãng lai).
+- Người muốn tham gia đăng ký qua link của hội: tên, số Zalo, giới tính, độ tuổi, số năm kinh nghiệm, cố định hoặc vãng lai, và tự chấm khảo sát 12 kỹ thuật cơ bản (thang 1–5) để gợi ý điểm trình khởi đầu.
 - Ban điều hành cho ý kiến tham khảo; Chủ tịch quyết định cuối cùng và có quyền phủ quyết.`;
 }
 function charterHtml(text){
