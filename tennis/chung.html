@@ -131,7 +131,7 @@ details table{margin-top:4px}
 const LEVELS = Array.from({length:36}, (_,i) => String(450 + i*10)); // 450 … 800, bước 10
 /* Thang trình phong trào (điểm trăm). Dữ liệu cũ dạng NTRP 3.0 được hiểu là 300. */
 /* Trình cá nhân theo thang trăm HCM (500–750+). Dữ liệu cũ: NTRP 3.0 → 600, thang 300 → 600. */
-const pts = v => { const n = parseFloat(v || "600"); return Math.round(n < 10 ? n*200 : n < 450 ? n*2 : n); };
+const pts = v => { const n = parseFloat(v || "550"); return Math.round(n < 10 ? n*200 : n < 450 ? n*2 : n); };
 const DEF_CLUB = {name:"Hội Tennis", fee:200000, guestFee:150000, cap:20, courts:2, place:""};
 const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests"];
 const C = {club:{}, budget:null, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
@@ -314,7 +314,7 @@ function guestsDlg(sid){
   openDlg(`<h3>Vãng lai · ${fmtDate(s.date)}</h3>
     <div class="muted" style="font-size:13px">${s.attendees.length} thành viên đăng ký · ${gs.length} vãng lai · <b>còn ${Math.max(0,left)} chỗ</b> (tối đa ${S.club.cap} người). Phí vãng lai ${money(S.club.guestFee)}/buổi, đánh dấu đã đóng thì tự cộng vào quỹ.</div>
     <div class="list" style="margin-top:8px">${gs.length?gs.map(g=>`<div class="chk"><input type="checkbox" ${g.paid?"checked":""} onchange="payGuest('${g.id}',this.checked)" aria-label="Đã đóng tiền"><span style="flex:1">${esc(g.name)} <small class="muted">${pts(g.level)} · ${tierOf(pts(g.level)).short}</small></span>${g.paid?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa đóng</span>`}<button type="button" class="btn ghost sm" onclick="delGuest('${g.id}')" aria-label="Xoá">✕</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Chưa có ai.</div>`}</div>
-    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${TIERS.map(t=>`<optgroup label="${t.short}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${l==="600"?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div>
+    <label>Thêm người vãng lai</label><div class="score"><input name="gname" placeholder="Tên người chơi"><select name="glevel">${TIERS.map(t=>`<optgroup label="${t.short}">${LEVELS.filter(l=>tierOf(+l)===t).map(l=>`<option value="${l}" ${l==="550"?"selected":""}>${l}</option>`).join("")}</optgroup>`).join("")}</select></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Xong</button><button class="btn" value="ok">+ Thêm</button></div>`,
   fd => {
     const name = fd.get("gname").trim(); if(!name){ toast("Nhập tên người vãng lai"); return false; }
@@ -653,7 +653,7 @@ cf.querySelector("form").onsubmit = e => { if(e.submitter && e.submitter.value==
 function delBtn(fn){ return `<button type="button" class="btn danger" style="margin-right:auto" onclick="ask('Xoá mục này? Mọi người trong hội sẽ không thấy nữa.',()=>{${fn};dlg.close()})">Xoá</button>`; }
 
 function editMember(id){
-  const m = id ? mem(id) : {name:"",phone:"",level:"600",role:"",active:true};
+  const m = id ? mem(id) : {name:"",phone:"",level:"550",role:"",active:true};
   openDlg(`<h3>${id?"Sửa":"Thêm"} thành viên</h3>
     <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
     <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
