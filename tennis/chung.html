@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hội Tennis</title>
-<meta name="apple-mobile-web-app-title" content="Hội Tennis">
+<title>Tenis Group</title>
+<meta name="apple-mobile-web-app-title" content="Tenis Group">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1d3f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -225,7 +225,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <body>
 <header>
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#e3f028"/><path d="M5 6c6 4 6 16 0 20M27 6c-6 4-6 16 0 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
-  <div class="ttl"><h1 id="clubName" title="Bấm để đổi tên hội">Hội Tennis</h1><div class="status" id="status"></div></div>
+  <div class="ttl"><h1 id="clubName" title="Bấm để đổi tên hội">Tenis Group</h1><div class="status" id="status"></div></div>
   <button id="btnIntro" onclick="slideIx=0;go('intro')">Giới thiệu</button><button id="btnCharter" onclick="go('charter')">Điều lệ</button><button id="btnSettings" title="Cài đặt" aria-label="Cài đặt">⚙︎</button>
 </header>
 <main id="view"></main>
@@ -249,7 +249,7 @@ const LEVELS = Array.from({length:36}, (_,i) => String(450 + i*10)); // 450 … 
 /* Thang trình phong trào (điểm trăm). Dữ liệu cũ dạng NTRP 3.0 được hiểu là 300. */
 /* Trình cá nhân theo thang trăm HCM (500–750+). Dữ liệu cũ: NTRP 3.0 → 600, thang 300 → 600. */
 const pts = v => { const n = parseFloat(v || "550"); return Math.round(n < 10 ? n*200 : n < 450 ? n*2 : n); };
-const DEF_CLUB = {name:"Hội Tennis", fee:200000, guestFee:150000, cap:16, courts:2, place:""};
+const DEF_CLUB = {name:"Tenis Group", fee:200000, guestFee:150000, cap:16, courts:2, place:""};
 const COLS = ["members","sessions","rsvp","matches","moneys","dues","guests","confirms","offs","reminds","tourney"];
 const C = {club:{}, budget:null, charter:null, confirms:{}, offs:{}, reminds:{}, tourney:{}, contacts:{}, joins:{}, jvotes:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}, guests:{}};
 let S = {club:{...DEF_CLUB}, members:[], guests:[], confirms:[], offs:[], reminds:[], tourney:{}, joins:[], jvotes:[], charter:null, sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
@@ -265,7 +265,7 @@ function rebuild(){
   S = {
     club: {...DEF_CLUB, ...C.club},
     members: Object.values(C.members).map(m => { const c = C.contacts[m.id] || {}; return {...m, phone: c.phone || m.phone || "", gender: c.gender || "", age: c.age || "", exp: c.exp || ""}; }), guests: gs.filter(g => C.sessions[g.s]),
-    sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || [], guests: gs.filter(g => g.s === s.id).sort((a,b)=>a.name.localeCompare(b.name,"vi"))})),
+    sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || [], guests: gs.filter(g => g.s === s.id).sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true}))})),
     dues, incomes: mv.filter(x => x.kind === "in"), expenses: mv.filter(x => x.kind !== "in"),
     matches: Object.values(C.matches).map(x => ({...x, a: x.a || [], b: x.b || []})),
     pairing: C.pairing, budget: C.budget, charter: C.charter,
@@ -371,7 +371,7 @@ const fmtDate = s => { if(!s) return ""; const [y,m,d]=s.split("-"); const wd=["
 const fmtMonth = s => { const [y,m]=s.split("-"); return `Tháng ${+m}/${y}`; };
 const mem = id => S.members.find(m => m.id === id) || S.guests.find(g => g.id === id);
 const mname = id => { const m = mem(id); return m ? m.name + (m.s ? " (VL)" : "") : "(đã xoá)"; };
-const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true}));
 const initials = n => n.trim().split(/\s+/).slice(-1)[0].slice(0,2).toUpperCase();
 const lvl = id => pts((mem(id)||{}).level) / 100;
 /* Bảng tham chiếu trình phong trào HCM – điểm cá nhân */
@@ -975,7 +975,7 @@ function home(){
 }
 
 function members(){
-  const all = S.members.slice().sort((a,b)=>(b.active!==false)-(a.active!==false) || a.name.localeCompare(b.name,"vi"));
+  const all = S.members.slice().sort((a,b)=>(b.active!==false)-(a.active!==false) || a.name.localeCompare(b.name,"vi",{numeric:true}));
   const n = active().length;
   return `<h2>Thành viên <span class="tag">${n} đang sinh hoạt</span><span class="sp"></span><button class="btn sm sec" onclick="recruitDlg()">Tuyển thành viên</button><button class="btn sm zalo" onclick="inviteDlg()">Mời qua Zalo</button><button class="btn sm" onclick="editMember()">+ Thêm</button></h2>
   ${tierTable()}
@@ -1651,7 +1651,7 @@ function attend(id){
 function editMatch(id, a, b, onSaved){
   const x = id ? S.matches.find(m=>m.id===id) : {date:today(), a:a||[], b:b||[], sa:"", sb:""};
   const dayGuests = S.guests.filter(g => [...x.a,...x.b].includes(g.id) || (S.sessions.find(s=>s.id===g.s)||{}).date === x.date);
-  const opts = sel => `<option value="">— chọn —</option>` + [...S.members.filter(m=>m.active!==false||[...x.a,...x.b].includes(m.id)), ...dayGuests].sort((p,q)=>p.name.localeCompare(q.name,"vi")).map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(mname(m.id))}</option>`).join("");
+  const opts = sel => `<option value="">— chọn —</option>` + [...S.members.filter(m=>m.active!==false||[...x.a,...x.b].includes(m.id)), ...dayGuests].sort((p,q)=>p.name.localeCompare(q.name,"vi",{numeric:true})).map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(mname(m.id))}</option>`).join("");
   openDlg(`<h3>${id?"Sửa":"Ghi"} kết quả trận</h3>
     <label>Ngày</label><input type="date" name="date" value="${esc(x.date)}" required>
     <label>Đội A</label><div class="score"><div class="two"><select name="a1" required>${opts(x.a[0])}</select><select name="a2">${opts(x.a[1])}</select></div><input name="sa" type="number" min="0" inputmode="numeric" placeholder="Game" value="${esc(x.sa)}" required></div>
@@ -1703,7 +1703,7 @@ function settings(){
     <h3 style="margin-top:18px">Tài khoản quỹ công khai</h3>
     <label>Ngân hàng & số tài khoản</label><input name="bank" placeholder="VD: Vietcombank 0123456789" value="${esc(S.club.bank||"")}">
     <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Nguyễn Văn Linh – Phó chủ tịch tài chính" value="${esc(S.club.bankOwner||"")}">
-    <label>MoMo – kênh thu phụ</label><input name="momo" placeholder="VD: Quỹ nhóm MoMo 'Hội Tennis' – SĐT 09xx" value="${esc(S.club.momo||"")}">
+    <label>MoMo – kênh thu phụ</label><input name="momo" placeholder="VD: Quỹ nhóm MoMo 'Tenis Group' – SĐT 09xx" value="${esc(S.club.momo||"")}">
     <label>Zalo nhận đơn tuyển thành viên (hiện trong link quảng bá)</label><input name="hotline" type="tel" placeholder="SĐT Zalo của Chủ tịch hoặc Ủy viên tổ chức" value="${esc(S.club.hotline||"")}">
     <label>Link sao kê công khai tháng gần nhất</label><input name="statement" placeholder="https://…" value="${esc(S.club.statement||"")}">
     <h3 style="margin-top:18px">Dữ liệu chung</h3>
@@ -1713,7 +1713,7 @@ function settings(){
     <button type="button" class="btn danger sm" onclick="resetAll()">Xoá toàn bộ</button></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2)),
+    const c = {name:fd.get("name").trim()||"Tenis Group", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2)),
       dueDay:Math.max(1,Math.min(28,+fd.get("dueDay")||5)), bank:fd.get("bank").trim(), bankOwner:fd.get("bankOwner").trim(),
       momo:fd.get("momo").trim(), hotline:normPhone(fd.get("hotline")), statement:/^https:\/\//.test(fd.get("statement").trim()) ? fd.get("statement").trim() : ""};
     pairState.courts = c.courts;
