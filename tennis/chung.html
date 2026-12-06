@@ -220,8 +220,10 @@ function fundTotals(){
   const otherIn = S.incomes.reduce((a,x)=>a+(+x.amount||0),0);
   const guestIn = S.guests.filter(g=>g.paid).reduce((a,g)=>a+(+g.amount||S.club.guestFee),0);
   const courtOut = S.sessions.reduce((a,x)=>a+(+x.cost||0),0);
-  const otherOut = S.expenses.reduce((a,x)=>a+(+x.amount||0),0);
-  return {duesIn, otherIn, guestIn, courtOut, otherOut, balance: duesIn+otherIn+guestIn-courtOut-otherOut};
+  const otherOut = S.expenses.filter(x=>x.pot!=="party").reduce((a,x)=>a+(+x.amount||0),0);
+  const partyOut = S.expenses.filter(x=>x.pot==="party").reduce((a,x)=>a+(+x.amount||0),0);
+  const op = duesIn+otherIn-courtOut-otherOut, party = guestIn-partyOut;
+  return {duesIn, otherIn, guestIn, courtOut, otherOut, partyOut, op, party, balance: op+party};
 }
 const payers = () => active().filter(m => m.role !== "Vãng lai");
 const unpaid = mo => payers().filter(m => !(S.dues[mo]||{})[m.id]);
@@ -490,9 +492,9 @@ function fund(){
   return `<h2>Quỹ hội</h2>
   <div class="grid">
     <div class="stat"><small>Số dư</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
-    <div class="stat"><small>Đã thu phí</small><b>${money(f.duesIn)}</b></div>
-    <div class="stat"><small>Vãng lai & thu khác</small><b>${money(f.guestIn+f.otherIn)}</b></div>
-    <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.otherOut)}</b></div>
+    <div class="stat"><small>Quỹ sân</small><b style="color:${f.op<0?"var(--warn)":"var(--green)"}">${money(f.op)}</b><small>hội phí − tiền sân, chi</small></div>
+    <div class="stat"><small>Liên hoan & dự phòng</small><b>${money(f.party)}</b><small>tiền vãng lai − chi liên hoan</small></div>
+    <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.otherOut+f.partyOut)}</b></div>
   </div>
   ${budgetCard()}
   <div class="card">
@@ -504,7 +506,7 @@ function fund(){
     ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm sec" onclick="copy(duesText('${mo}'))">Nhắc người chưa đóng</button></div>`:""}
   </div>
   <div class="card"><h2 style="font-size:15px">Thu – chi<span class="sp"></span><button class="btn sm sec" onclick="editMoney('in')">+ Thu</button><button class="btn sm" onclick="editMoney('out')">+ Chi</button></h2>
-    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"&&x.src!=="guest"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":x.src==="guest"?" · phí vãng lai":""}</small></div>
+    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"&&x.src!=="guest"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":x.src==="guest"?" · vào quỹ liên hoan":x.pot==="party"?" · từ quỹ liên hoan":""}</small></div>
       <span class="${x.kind==="in"?"money-in":"money-out"}">${x.kind==="in"?"+":"−"}${money(x.amount)}</span></div>`).join(""):`<div class="muted">Chưa có khoản thu chi nào. Tiền sân nhập trong Lịch chơi sẽ tự trừ vào quỹ.</div>`}
     <div class="toolbar" style="margin:10px 0 0"><button class="btn sm ghost" onclick="copy(fundText())">Gửi báo cáo quỹ vào nhóm</button></div>
   </div>`;
@@ -519,43 +521,41 @@ function budgetCalc(b, guestsOverride){
   const months = Array.from({length:12}, (_,i) => {
     let n = 0; const d = new Date(b.year, i, 1);
     while(d.getMonth() === i){ if(b.days.includes(d.getDay())) n++; d.setDate(d.getDate()+1); }
-    return {m:i+1, n, court:n*perSession, guest:n*g*b.guestFee, balls:+b.balls||0};
+    return {m:i+1, n, court:n*perSession + (+b.balls||0), guest:n*g*b.guestFee};
   });
-  // phí cố định: mỗi nửa năm thu đủ chi + dư reserve% để liên hoan
+  // Hội phí tự đủ tiền sân + dư reserve% mỗi nửa năm; tiền vãng lai KHÔNG dùng để giảm hội phí
   let need = 0;
-  for(const h of [months.slice(0,6), months.slice(6)]){
-    const cost = h.reduce((a,x)=>a+x.court+x.balls,0), gi = h.reduce((a,x)=>a+x.guest,0);
-    need = Math.max(need, (cost*(1+b.reserve/100) - gi) / (b.members*6));
-  }
-  let fee = Math.max(0, Math.ceil(need/10000)*10000);
-  // bảo đảm quỹ không âm tháng nào
-  const sim = f => { let bal = 0, min = Infinity; const rows = months.map(x => {
-      const inc = f*b.members + x.guest, out = x.court + x.balls; bal += inc - out; min = Math.min(min, bal);
-      const r = {...x, dues:f*b.members, inc, out, bal, party: (x.m===6||x.m===12) ? bal : 0};
-      if(x.m===6||x.m===12) bal = 0; return r; }); return {rows, min}; };
+  for(const h of [months.slice(0,6), months.slice(6)]) need = Math.max(need, h.reduce((a,x)=>a+x.court,0)*(1+b.reserve/100)/(b.members*6));
+  let fee = Math.ceil(need/10000)*10000;
+  const sim = f => { let op = 0, gp = 0, min = Infinity; const halves = [];
+    const rows = months.map(x => { op += f*b.members - x.court; gp += x.guest; min = Math.min(min, op);
+      const r = {...x, dues:f*b.members, op, gp};
+      if(x.m===6 || x.m===12){ halves.push({surplus:op, guest:gp}); op = 0; gp = 0; } return r; });
+    return {rows, min, halves}; };
   let res = sim(fee); while(res.min < 0){ fee += 10000; res = sim(fee); }
   const tot = k => res.rows.reduce((a,x)=>a+x[k],0);
-  return {fee, perSession, rows:res.rows, sessions:tot("n"), court:tot("court"), guest:tot("guest"), balls:tot("balls"), dues:tot("dues"), party:res.rows.filter(r=>r.party).map(r=>r.party)};
+  return {fee, perSession, rows:res.rows, halves:res.halves, sessions:tot("n"), court:tot("court"), guest:tot("guest"), dues:tot("dues")};
 }
 function budgetCard(){
   const b = bud(), r = budgetCalc(b);
   const short = n => n>=1e6 ? (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1})+"tr" : Math.round(n/1000)+"k";
+  const party = h => h.surplus + h.guest;
   return `<div class="card"><h2 style="font-size:15px">Dự toán năm ${b.year}<span class="sp"></span><button class="btn sm sec" onclick="editBudget()">Thông số</button></h2>
-    <div class="muted" style="font-size:13px">${b.members} thành viên cố định · ${b.courts} sân × ${b.hours} giờ × ${money(b.perHour)}/giờ${b.perCourt?"/sân":" (cả "+b.courts+" sân)"} = <b>${money(r.perSession)}/buổi</b> · ${r.sessions} buổi (${b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(", ")}) · vãng lai ${b.guests} người/buổi × ${money(b.guestFee)}${b.balls?` · banh ${money(b.balls)}/tháng`:" · chưa tính tiền banh"} · dư ${b.reserve}% để liên hoan</div>
+    <div class="muted" style="font-size:13px">${b.members} thành viên cố định · ${b.courts} sân × ${b.hours} giờ × ${money(b.perHour)}/giờ${b.perCourt?"/sân":" (cả "+b.courts+" sân)"} = <b>${money(r.perSession)}/buổi</b> · ${r.sessions} buổi (${b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(", ")})${b.balls?` · banh ${money(b.balls)}/tháng`:" · chưa tính tiền banh"}. Hội phí tự đủ tiền sân và dư ${b.reserve}%; tiền vãng lai (${b.guests} người/buổi × ${money(b.guestFee)}) cộng dồn riêng cho liên hoan & dự phòng.</div>
     <div class="grid" style="margin:12px 0 8px">
-      <div class="stat"><small>Phí cố định đề xuất</small><b>${money(r.fee)}</b><small>/người/tháng</small></div>
-      <div class="stat"><small>Tiền sân cả năm</small><b style="color:var(--warn)">${money(r.court)}</b></div>
-      <div class="stat"><small>Thu vãng lai cả năm</small><b>${money(r.guest)}</b></div>
-      <div class="stat"><small>Quỹ liên hoan</small><b>${r.party.map(short).join(" + ")}</b><small>cuối T6 + cuối T12</small></div>
+      <div class="stat"><small>Hội phí cố định</small><b>${money(r.fee)}</b><small>/người/tháng</small></div>
+      <div class="stat"><small>Tiền sân cả năm</small><b style="color:var(--warn)">${short(r.court)}</b><small>hội phí thu ${short(r.dues)}</small></div>
+      <div class="stat"><small>Liên hoan 6 tháng đầu</small><b>${short(party(r.halves[0]))}</b><small>dư ${short(r.halves[0].surplus)} + VL ${short(r.halves[0].guest)}</small></div>
+      <div class="stat"><small>Liên hoan 6 tháng cuối</small><b>${short(party(r.halves[1]))}</b><small>dư ${short(r.halves[1].surplus)} + VL ${short(r.halves[1].guest)}</small></div>
     </div>
-    ${r.fee!==S.club.fee?`<div class="toolbar"><button class="btn sm" onclick="applyFee(${r.fee})">Áp dụng ${money(r.fee)} làm phí tháng</button><span class="muted" style="font-size:12px">Đang thu ${money(S.club.fee)}</span></div>`:`<div class="muted" style="font-size:12px;margin-bottom:8px">✓ Phí tháng đang dùng đúng mức này.</div>`}
-    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Buổi</th><th class="n">Tiền sân</th><th class="n">Thu phí</th><th class="n">Vãng lai</th><th class="n">Quỹ cuối tháng</th></tr>
-    ${r.rows.map(x=>`<tr><td>T${x.m}</td><td class="n">${x.n}</td><td class="n">${short(x.court+x.balls)}</td><td class="n">${short(x.dues)}</td><td class="n">${short(x.guest)}</td><td class="n"><b>${short(x.bal)}</b>${x.party?" 🎉":""}</td></tr>`).join("")}
-    <tr><th>Cả năm</th><th class="n">${r.sessions}</th><th class="n">${short(r.court+r.balls)}</th><th class="n">${short(r.dues)}</th><th class="n">${short(r.guest)}</th><th></th></tr></table></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">🎉 Cuối tháng 6 và 12: số dư dùng cho liên hoan, sau đó quỹ tính lại từ 0.</div>
-    <h2 style="font-size:14px;margin-top:14px">Nếu số vãng lai khác dự kiến</h2>
-    <table><tr><th>Vãng lai/buổi</th><th class="n">Phí cần thu/tháng</th></tr>
-    ${[0,2,4,6,8].map(g=>`<tr${g===b.guests?' style="font-weight:700"':""}><td>${g} người</td><td class="n">${money(budgetCalc(b,g).fee)}</td></tr>`).join("")}</table>
+    ${r.fee!==S.club.fee?`<div class="toolbar"><button class="btn sm" onclick="applyFee(${r.fee})">Áp dụng ${money(r.fee)} làm hội phí</button><span class="muted" style="font-size:12px">Đang thu ${money(S.club.fee)}</span></div>`:`<div class="muted" style="font-size:12px;margin-bottom:8px">✓ Hội phí đang dùng đúng mức này.</div>`}
+    <div class="scroll"><table><tr><th>Tháng</th><th class="n">Buổi</th><th class="n">Tiền sân</th><th class="n">Hội phí</th><th class="n">Quỹ sân</th><th class="n">Vãng lai cộng dồn</th></tr>
+    ${r.rows.map(x=>`<tr><td>T${x.m}</td><td class="n">${x.n}</td><td class="n">${short(x.court)}</td><td class="n">${short(x.dues)}</td><td class="n"><b>${short(x.op)}</b></td><td class="n">${short(x.gp)}${x.m%6===0?" 🎉":""}</td></tr>`).join("")}
+    <tr><th>Cả năm</th><th class="n">${r.sessions}</th><th class="n">${short(r.court)}</th><th class="n">${short(r.dues)}</th><th></th><th class="n">${short(r.guest)}</th></tr></table></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Quỹ sân không âm tháng nào. 🎉 Cuối tháng 6 và 12: phần dư quỹ sân + tiền vãng lai dùng liên hoan (hoặc giữ dự phòng), sau đó tính lại từ 0.</div>
+    <h2 style="font-size:14px;margin-top:14px">Quỹ liên hoan & dự phòng theo số vãng lai</h2>
+    <table><tr><th>Vãng lai/buổi</th><th class="n">6 tháng đầu</th><th class="n">6 tháng cuối</th></tr>
+    ${[0,2,4,6,8].map(g=>{ const x = budgetCalc(b,g); return `<tr${g===b.guests?' style="font-weight:700"':""}><td>${g} người</td><td class="n">${short(party(x.halves[0]))}</td><td class="n">${short(party(x.halves[1]))}</td></tr>`}).join("")}</table>
   </div>`;
 }
 function editBudget(){
@@ -578,7 +578,7 @@ function editBudget(){
     W("club/budget", d).then(ok=>ok&&toast("Đã tính lại dự toán"));
   });
 }
-function applyFee(f){ ask(`Đặt phí tháng ${money(f)}/người cho cả hội?`, () => W("club/info", {...S.club, fee:f}).then(ok=>ok&&toast("Đã cập nhật phí tháng"))); }
+function applyFee(f){ ask(`Đặt hội phí ${money(f)}/người/tháng cho cả hội?`, () => W("club/info", {...S.club, fee:f}).then(ok=>ok&&toast("Đã cập nhật phí tháng"))); }
 
 /* ============ VĂN BẢN GỬI NHÓM ============ */
 function sessionText(id){
@@ -591,7 +591,7 @@ function duesText(mo){
 }
 function fundText(){
   const f = fundTotals();
-  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nThu phí: ${money(f.duesIn)}\nVãng lai: ${money(f.guestIn)}\nThu khác: ${money(f.otherIn)}\nTiền sân: −${money(f.courtOut)}\nChi khác: −${money(f.otherOut)}\n👉 Số dư: ${money(f.balance)}`;
+  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nQUỸ SÂN: ${money(f.op)}\n  Hội phí: ${money(f.duesIn)}\n  Thu khác: ${money(f.otherIn)}\n  Tiền sân: −${money(f.courtOut)}\n  Chi khác: −${money(f.otherOut)}\nQUỸ LIÊN HOAN & DỰ PHÒNG: ${money(f.party)}\n  Vãng lai: ${money(f.guestIn)}\n  Đã chi: −${money(f.partyOut)}\n👉 Tổng quỹ: ${money(f.balance)}`;
 }
 
 /* ============ HỘP THOẠI ============ */
@@ -723,15 +723,16 @@ function delMatch(id){ D("matches/"+id); }
 function editMoney(kind, id){
   const arr = kind==="in" ? S.incomes : S.expenses;
   const x = id ? arr.find(e=>e.id===id) : {date:today(), desc:"", amount:""};
-  const sug = kind==="in" ? ["Tài trợ","Phạt đến muộn","Thu thêm giải"] : ["Mua bóng","Nước uống","Liên hoan","Giải thưởng"];
+  const sug = kind==="in" ? ["Tài trợ","Phạt đến muộn","Thu thêm giải"] : ["Mua banh","Nước uống","Liên hoan","Giải thưởng"];
   openDlg(`<h3>${id?"Sửa":"Thêm"} khoản ${kind==="in"?"thu":"chi"}</h3>
     <label>Nội dung</label><input name="desc" required value="${esc(x.desc)}" list="sug">
     <datalist id="sug">${sug.map(s=>`<option value="${s}">`).join("")}</datalist>
+    ${kind==="out"?`<label>Chi từ</label><select name="pot"><option value="op">Quỹ sân</option><option value="party" ${x.pot==="party"?"selected":""}>Quỹ liên hoan & dự phòng</option></select>`:""}
     <div class="two"><div><label>Số tiền (đ)</label><input name="amount" type="number" min="0" step="1000" inputmode="numeric" required value="${esc(x.amount)}"></div>
     <div><label>Ngày</label><input name="date" type="date" required value="${esc(x.date)}"></div></div>
     <div class="act">${id?delBtn(`delMoney('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    W("moneys/"+(id||uid()), {kind, desc:fd.get("desc").trim(), amount:+fd.get("amount")||0, date:fd.get("date")}).then(ok=>ok&&toast("Đã lưu"));
+    W("moneys/"+(id||uid()), {kind, desc:fd.get("desc").trim(), amount:+fd.get("amount")||0, date:fd.get("date"), ...(kind==="out"?{pot:fd.get("pot")}:{})}).then(ok=>ok&&toast("Đã lưu"));
   });
 }
 function delMoney(id){ D("moneys/"+id); }
