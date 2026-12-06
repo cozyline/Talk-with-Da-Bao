@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hội Tennis</title>
+<meta name="apple-mobile-web-app-title" content="Hội Tennis">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f5f3f">
+<style>
+/* VOICE: friendly club noticeboard, brisk and practical
+   IDEA: the clubhouse whiteboard by the court – who plays, which court, who paid
+   PICTURE: green court cards with a dashed net line and a tennis-ball VS
+   COLOUR and TYPE: court green, ball yellow, clay orange; system sans
+   LAYOUT: one phone column, sticky header, bottom tab bar */
+:root{color-scheme:light dark;
+  --green:light-dark(#1f5f3f,#7fd1a3); --head:#1f5f3f; --green2:#2e7d55; --ball:#d7e84a; --clay:#c8643c;
+  --bg:light-dark(#f3f5f0,#121814); --card:light-dark(#fff,#1b231e); --ink:light-dark(#1d2a22,#e6ede8); --muted:light-dark(#66736b,#9aa89f); --line:light-dark(#e1e6df,#2c3830);
+  --soft:light-dark(#e8efe9,#24332a); --ok:light-dark(#2e7d55,#7fd1a3); --warn:light-dark(#b4532d,#f0a07c); --r:14px;
+  --tag:light-dark(#eef3d0,#33391a); --tagk:light-dark(#56601a,#d7e84a); --okbg:light-dark(#e0f1e6,#1e3a2a); --nobg:light-dark(#fbe9e3,#3d241a);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{background:var(--head);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header .logo{width:30px;height:30px;border-radius:50%;background:var(--ball);box-shadow:inset -4px -3px 0 rgba(0,0,0,.12);flex:none}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:8px 2px 9px;font:inherit;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px;line-height:1}
+nav button.on{color:var(--green);font-weight:700}
+h2{font-size:17px;margin:4px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font-size:22px;color:var(--green)}
+.stat small{color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:var(--head);color:#fff;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--green)}
+.btn.ghost{background:none;color:var(--green);padding:6px 8px}
+.btn.danger{background:var(--nobg);color:var(--warn)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .main small{color:var(--muted)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:700;flex:none}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--tag);color:var(--tagk);font-weight:600}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.no{background:var(--nobg);color:var(--warn)}
+.tag.off{background:var(--soft);color:var(--muted)}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:20px 8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);color:var(--ink);font-size:16px;width:100%}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chips label.chip{margin:0;display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.chip.on{background:var(--head);border-color:var(--head);color:#fff}
+.court{border-radius:var(--r);background:var(--green2);color:#fff;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
+.court:before{content:"";position:absolute;left:50%;top:8px;bottom:8px;border-left:2px dashed rgba(255,255,255,.5)}
+.court .t{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;position:relative}
+.court .t div{text-align:center;font-weight:600}
+.court .vs{background:var(--ball);color:#1f5f3f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800}
+.court .n{font-size:12px;opacity:.8;margin-bottom:6px;position:relative}
+.court small{display:block;font-weight:400;opacity:.8;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+.money-in{color:var(--ok);font-weight:600}
+.money-out{color:var(--warn);font-weight:600}
+dialog{border:0;background:var(--card);color:var(--ink);border-radius:18px;padding:0;width:min(520px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 6px}
+dialog .act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+dialog .list{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2a22;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;z-index:20;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.score{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:end}
+.status{font-size:11px;opacity:.85;white-space:nowrap}
+.status[data-k=err],.status[data-k=slow]{color:var(--ball)}
+header .ttl{flex:1;min-width:0}header .ttl h1{display:block}
+.me{font-size:13px;color:var(--muted);margin:-4px 0 10px}.me a{color:var(--green)}
+.banner{background:var(--nobg);color:var(--warn);border-radius:var(--r);padding:10px 12px;font-size:14px;margin-bottom:12px}
+.medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"></div>
+  <div class="ttl"><h1 id="clubName" title="Bấm để đổi tên hội">Hội Tennis</h1><div class="status" id="status"></div></div>
+  <button id="btnSettings">⚙︎ Cài đặt</button>
+</header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-tab="home"><span>🏠</span>Tổng quan</button>
+  <button data-tab="members"><span>👥</span>Thành viên</button>
+  <button data-tab="sessions"><span>📅</span>Lịch chơi</button>
+  <button data-tab="pair"><span>🎾</span>Chia cặp</button>
+  <button data-tab="matches"><span>🏆</span>Xếp hạng</button>
+  <button data-tab="fund"><span>💰</span>Quỹ</button>
+</nav>
+<dialog id="dlg"></dialog>
+<dialog id="cf"><form method="dialog"><h3>Xác nhận</h3><p></p><div class="act"><button class="btn sec" value="no">Thôi</button><button class="btn danger" value="yes">Đồng ý</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ============ DỮ LIỆU DÙNG CHUNG (db) ============ */
+const LEVELS = ["2.5","3.0","3.5","4.0","4.5","5.0"];
+const DEF_CLUB = {name:"Hội Tennis", fee:200000, courts:2, place:""};
+const COLS = ["members","sessions","rsvp","matches","moneys","dues"];
+const C = {club:{}, pairing:null, members:{}, sessions:{}, rsvp:{}, matches:{}, moneys:{}, dues:{}};
+let S = {club:{...DEF_CLUB}, members:[], sessions:[], dues:{}, incomes:[], expenses:[], matches:[], pairing:null};
+let db = null, ready = false, readOnly = false, offline = false;
+const loaded = new Set();
+let ME = null; try{ ME = localStorage.getItem("hoiTennis.me"); }catch(e){}
+function setMe(id){ ME = id || null; try{ id ? localStorage.setItem("hoiTennis.me", id) : localStorage.removeItem("hoiTennis.me"); }catch(e){} render(); }
+
+function rebuild(){
+  const att = {}; Object.values(C.rsvp).forEach(r => { if(C.members[r.m]) (att[r.s] = att[r.s] || []).push(r.m); });
+  const dues = {}; Object.values(C.dues).forEach(d => { (dues[d.mo] = dues[d.mo] || {})[d.m] = +d.amount || true; });
+  const mv = Object.values(C.moneys);
+  S = {
+    club: {...DEF_CLUB, ...C.club},
+    members: Object.values(C.members),
+    sessions: Object.values(C.sessions).map(s => ({...s, attendees: att[s.id] || []})),
+    dues, incomes: mv.filter(x => x.kind === "in"), expenses: mv.filter(x => x.kind !== "in"),
+    matches: Object.values(C.matches).map(x => ({...x, a: x.a || [], b: x.b || []})),
+    pairing: C.pairing
+  };
+  const p = S.pairing;
+  if(p && p.date === today()){ pairState.games = (p.games || []).map(g => ({a:[...g.a], b:[...g.b]})); pairState.rest = [...(p.rest || [])]; }
+  else { pairState.games = []; pairState.rest = []; }
+}
+let rq = 0;
+function schedule(){ if(rq) return; rq = requestAnimationFrame(() => { rq = 0; rebuild(); render(); }); }
+function setStatus(k){
+  const t = {wait:"Đang kết nối…", ok:"● Đã đồng bộ", slow:"Mạng chậm – dữ liệu có thể cũ", err:"Mất kết nối dữ liệu", off:"Không có dữ liệu chung"}[k];
+  const el = $("#status"); el.textContent = readOnly && k === "ok" ? "● Chỉ xem" : t; el.dataset.k = k;
+}
+async function connect(){
+  setStatus("wait");
+  try{ db = window.claude && window.claude.use ? await window.claude.use("db") : null; }catch(e){ db = null; }
+  if(!db){ offline = true; ready = true; setStatus("off"); render(); return; }
+  const timer = setTimeout(() => { if(!ready) setStatus("slow"); }, 10000);
+  const fail = () => { clearTimeout(timer); ready = true; setStatus("err"); schedule(); };
+  const done = (k, snap) => {
+    if(!snap.metadata.fromCache) loaded.add(k);
+    if(!ready && loaded.size >= COLS.length + 2){ ready = true; clearTimeout(timer); setStatus("ok"); }
+    schedule();
+  };
+  COLS.forEach(c => db.collection(c).onSnapshot(snap => {
+    const o = {}; snap.docs.forEach(d => o[d.id] = {...d.data(), id:d.id}); C[c] = o; done(c, snap);
+  }, fail));
+  db.doc("club/info").onSnapshot(s => { C.club = s.exists ? {...s.data()} : {}; done("club", s); }, fail);
+  db.doc("live/pairing").onSnapshot(s => { C.pairing = s.exists ? s.data() : null; done("pairing", s); }, fail);
+  try{
+    const u = await window.claude.use("user");
+    if(u && u.can){ const ok = await u.can("data.write"); if(ok === false){ readOnly = true; setStatus(ready ? "ok" : "wait"); render(); } }
+  }catch(e){}
+}
+const clean = o => { const r = JSON.parse(JSON.stringify(o)); delete r.id; delete r.attendees; return r; };
+function werr(e){
+  const c = e && e.code;
+  if(c === "invalid_argument" || c === "not_granted"){ readOnly = true; setStatus("ok"); render(); toast("Bạn chỉ có quyền xem – nhờ chủ hội mời với quyền chỉnh sửa"); }
+  else if(c === "quota_exceeded") toast("Kho dữ liệu đã đầy – hãy xoá bớt trận cũ");
+  else toast("Chưa lưu được, thử lại sau");
+  return false;
+}
+async function W(path, data){
+  if(!db){ toast("Bản này chỉ lưu được khi mở trên claude.ai"); return false; }
+  try{ await db.doc(path).set(clean(data)); return true; }catch(e){ return werr(e); }
+}
+async function D(path){
+  if(!db) return false;
+  try{ await db.doc(path).delete(); return true; }catch(e){ return werr(e); }
+}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (Math.round(n)||0).toLocaleString("vi-VN") + "đ";
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const thisMonth = () => today().slice(0,7);
+const fmtDate = s => { if(!s) return ""; const [y,m,d]=s.split("-"); const wd=["CN","T2","T3","T4","T5","T6","T7"][new Date(+y,+m-1,+d).getDay()]; return `${wd}, ${d}/${m}/${y}`; };
+const fmtMonth = s => { const [y,m]=s.split("-"); return `Tháng ${+m}/${y}`; };
+const mem = id => S.members.find(m => m.id === id);
+const mname = id => (mem(id)||{name:"(đã xoá)"}).name;
+const active = () => S.members.filter(m => m.active !== false).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+const initials = n => n.trim().split(/\s+/).slice(-1)[0].slice(0,2).toUpperCase();
+const lvl = id => parseFloat((mem(id)||{}).level || "3.0");
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),1800); }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast("Đã sao chép – dán vào nhóm Zalo nhé"); }
+  catch(e){ openDlg(`<h3>Sao chép nội dung</h3><textarea rows="10" readonly>${esc(text)}</textarea><div class="act"><button class="btn" value="x">Đóng</button></div>`); }
+}
+
+/* ============ QUỸ ============ */
+function fundTotals(){
+  let duesIn = 0;
+  for(const mo in S.dues) for(const id in S.dues[mo]) if(S.dues[mo][id]) duesIn += (typeof S.dues[mo][id]==="number" ? S.dues[mo][id] : S.club.fee);
+  const otherIn = S.incomes.reduce((a,x)=>a+(+x.amount||0),0);
+  const courtOut = S.sessions.reduce((a,x)=>a+(+x.cost||0),0);
+  const otherOut = S.expenses.reduce((a,x)=>a+(+x.amount||0),0);
+  return {duesIn, otherIn, courtOut, otherOut, balance: duesIn+otherIn-courtOut-otherOut};
+}
+const unpaid = mo => active().filter(m => !(S.dues[mo]||{})[m.id]);
+
+/* ============ XẾP HẠNG ============ */
+function standings(){
+  const t = {};
+  S.members.forEach(m => t[m.id] = {id:m.id, p:0, w:0, l:0, gf:0, ga:0});
+  for(const x of S.matches){
+    const aWin = +x.sa > +x.sb;
+    for(const id of x.a){ if(!t[id]) continue; t[id].p++; t[id].gf+=+x.sa; t[id].ga+=+x.sb; aWin?t[id].w++:t[id].l++; }
+    for(const id of x.b){ if(!t[id]) continue; t[id].p++; t[id].gf+=+x.sb; t[id].ga+=+x.sa; aWin?t[id].l++:t[id].w++; }
+  }
+  return Object.values(t).filter(r=>r.p>0).sort((a,b)=> (b.w*3+b.l)-(a.w*3+a.l) || (b.w/b.p)-(a.w/a.p) || (b.gf-b.ga)-(a.gf-a.ga));
+}
+
+/* ============ CHIA CẶP ============ */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function makePairs(ids, courts, mode){
+  // Ưu tiên người đã nghỉ lượt trước được vào sân
+  const prevRest = new Set(pairState.rest || []);
+  let pool = shuffle(ids).sort((a,b)=> (prevRest.has(b)?1:0)-(prevRest.has(a)?1:0));
+  const slots = Math.min(courts*4, Math.floor(pool.length/4)*4);
+  const playing = pool.slice(0,slots), rest = pool.slice(slots);
+  const games = [];
+  if(mode==="random"){
+    const p = shuffle(playing);
+    for(let i=0;i<p.length;i+=4) games.push({a:[p[i],p[i+1]], b:[p[i+2],p[i+3]]});
+  }else{
+    // Cân bằng: xếp theo trình độ (có chút ngẫu nhiên), mỗi nhóm 4 người: mạnh nhất + yếu nhất vs 2 người giữa
+    const p = playing.map(id=>({id, k:lvl(id)+Math.random()*0.4})).sort((x,y)=>y.k-x.k).map(x=>x.id);
+    for(let i=0;i<p.length;i+=4) games.push({a:[p[i],p[i+3]], b:[p[i+1],p[i+2]]});
+  }
+  return {games, rest};
+}
+let pairState = {sel:null, courts:null, mode:"balance", games:[], rest:[]};
+
+/* ============ GIAO DIỆN ============ */
+let tab = location.hash.slice(1) || "home";
+let fundMonth = thisMonth();
+function go(t){ tab=t; history.replaceState(null,"","#"+t); render(); window.scrollTo(0,0); }
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
+
+function render(){
+  $("#clubName").textContent = S.club.name; document.title = S.club.name;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
+  if(!ready && !S.members.length){ $("#view").innerHTML = `<div class="card empty">Đang tải dữ liệu của hội…</div>`; return; }
+  const note = offline ? `<div class="banner">Bản dùng chung chỉ lưu được khi mở trên claude.ai. Ở đây bạn chỉ xem giao diện.</div>`
+    : readOnly ? `<div class="banner">Bạn đang ở chế độ chỉ xem. Nhờ chủ hội mời bạn với quyền Editor để đăng ký, ghi tỉ số, đóng quỹ.</div>` : "";
+  const v = ({home, members, sessions, pair, matches, fund}[tab] || home)();
+  $("#view").innerHTML = note + v;
+}
+
+function home(){
+  const f = fundTotals(), act = active(), up = unpaid(thisMonth());
+  const next = S.sessions.filter(s=>s.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  const st = standings().slice(0,3);
+  if(!S.members.length) return `
+    <div class="card" style="text-align:center;padding:28px 16px">
+      <div style="font-size:44px">🎾</div>
+      <h2 style="justify-content:center">Chào mừng đến ${esc(S.club.name)}!</h2>
+      <p class="muted">Bắt đầu bằng việc thêm thành viên của hội (12–20 người). Dữ liệu lưu chung trên mạng, cả hội cùng xem và cập nhật.</p>
+      <button class="btn" onclick="editMember()">+ Thêm thành viên</button>
+      <p class="muted" style="font-size:13px;margin-top:14px">Đã dùng bản trên máy trước đây? <a href="#" onclick="importData();return false">Nhập từ file sao lưu</a></p>
+    </div>`;
+  return whoAmI() + `
+  <div class="grid">
+    <div class="stat"><small>Thành viên</small><b>${act.length}</b></div>
+    <div class="stat"><small>Quỹ hiện có</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
+    <div class="stat"><small>Chưa đóng ${fmtMonth(thisMonth()).toLowerCase()}</small><b style="color:${up.length?"var(--warn)":"var(--green)"}">${up.length}</b></div>
+    <div class="stat"><small>Trận đã ghi</small><b>${S.matches.length}</b></div>
+  </div>
+  <div class="card">
+    <h2>📅 Buổi chơi sắp tới<span class="sp"></span><button class="btn sm sec" onclick="editSession()">+ Thêm</button></h2>
+    ${next ? `<b>${fmtDate(next.date)} · ${esc(next.time)}</b><div class="muted">${esc(next.court||S.club.place||"")}</div>
+      <div style="margin-top:6px"><span class="tag">${next.attendees.length} người đăng ký</span></div>
+      <div class="toolbar" style="margin:10px 0 0">${joinBtn(next)}<button class="btn sm sec" onclick="attend('${next.id}')">Điểm danh</button>
+      <button class="btn sm sec" onclick="copy(sessionText('${next.id}'))">Gửi lịch vào nhóm</button></div>`
+      : `<div class="muted">Chưa có buổi nào. Thêm lịch để mọi người cùng biết.</div>`}
+  </div>
+  ${up.length ? `<div class="card"><h2>💰 Chưa đóng quỹ ${fmtMonth(thisMonth()).toLowerCase()}<span class="sp"></span><button class="btn sm sec" onclick="copy(duesText('${thisMonth()}'))">Nhắc nhóm</button></h2>
+    <div class="chips">${up.map(m=>`<span class="chip">${esc(m.name)}</span>`).join("")}</div></div>` : ""}
+  <div class="card"><h2>🏆 Dẫn đầu bảng xếp hạng</h2>
+    ${st.length ? st.map((r,i)=>`<div class="row"><div class="medal">${["🥇","🥈","🥉"][i]}</div><div class="main"><b>${esc(mname(r.id))}</b><small>${r.w} thắng · ${r.l} thua</small></div></div>`).join("")
+      : `<div class="muted">Chưa có kết quả trận nào.</div>`}
+  </div>`;
+}
+
+function members(){
+  const all = S.members.slice().sort((a,b)=>(b.active!==false)-(a.active!==false) || a.name.localeCompare(b.name,"vi"));
+  const n = active().length;
+  return `<h2>Thành viên <span class="tag">${n} đang sinh hoạt</span><span class="sp"></span><button class="btn sm" onclick="editMember()">+ Thêm</button></h2>
+  ${n>20?`<div class="card muted" style="font-size:13px">Hội đang có hơn 20 thành viên – nhớ cân nhắc thêm sân hoặc chia ca.</div>`:""}
+  <div class="card">${all.length ? all.map(m=>`
+    <div class="row" onclick="editMember('${m.id}')" style="cursor:pointer">
+      <div class="av">${esc(initials(m.name))}</div>
+      <div class="main"><b>${esc(m.name)}${m.role?` <span class="tag">${esc(m.role)}</span>`:""}</b><small>${esc(m.phone||"Chưa có SĐT")}</small></div>
+      ${m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`<span class="tag">NTRP ${esc(m.level||"3.0")}</span>`}
+    </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
+}
+
+function sessions(){
+  const up = S.sessions.filter(s=>s.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const past = S.sessions.filter(s=>s.date<today()).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const item = s => `<div class="row">
+      <div class="main" onclick="editSession('${s.id}')" style="cursor:pointer"><b>${fmtDate(s.date)} · ${esc(s.time)}</b>
+      <small>${esc(s.court||S.club.place||"")}${s.cost?` · tiền sân ${money(s.cost)}`:""}</small></div>
+      ${s.date>=today()?joinBtn(s):""}<button class="btn sm sec" onclick="attend('${s.id}')">${s.attendees.length} 👤</button>
+    </div>`;
+  return `<h2>Lịch chơi<span class="sp"></span><button class="btn sm sec" onclick="repeatSessions()">Lặp hàng tuần</button><button class="btn sm" onclick="editSession()">+ Thêm</button></h2>
+  <div class="card"><h2 style="font-size:15px">Sắp tới</h2>${up.length?up.map(item).join(""):`<div class="muted">Chưa có buổi nào sắp tới.</div>`}</div>
+  <div class="card"><h2 style="font-size:15px">Đã chơi</h2>${past.length?past.slice(0,30).map(item).join(""):`<div class="muted">Chưa có.</div>`}</div>
+  ${active().length?`<div class="card"><h2 style="font-size:15px">Chuyên cần (số buổi có mặt)</h2>${attendanceTable()}</div>`:""}`;
+}
+function attendanceTable(){
+  const past = S.sessions.filter(s=>s.date<=today());
+  if(!past.length) return `<div class="muted">Chưa có dữ liệu.</div>`;
+  const rows = active().map(m=>({m, n: past.filter(s=>s.attendees.includes(m.id)).length})).sort((a,b)=>b.n-a.n);
+  return `<table><tr><th>Thành viên</th><th class="n">Có mặt</th><th class="n">Tỉ lệ</th></tr>${rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${r.n}/${past.length}</td><td class="n">${Math.round(r.n*100/past.length)}%</td></tr>`).join("")}</table>`;
+}
+
+function pair(){
+  const act = active();
+  if(act.length<4) return `<div class="card empty">Cần ít nhất 4 thành viên để chia cặp đánh đôi.</div>`;
+  if(!pairState.sel){
+    const s = S.sessions.filter(x=>x.date===today())[0];
+    pairState.sel = new Set(s && s.attendees.length ? s.attendees : act.map(m=>m.id));
+  }
+  if(!pairState.courts) pairState.courts = S.club.courts || 2;
+  const n = [...pairState.sel].filter(mem).length;
+  return `<h2>Chia cặp đánh đôi</h2>
+  <div class="card">
+    <div class="toolbar"><b style="flex:1">Ai có mặt hôm nay? (${n})</b>
+      <button class="btn ghost sm" onclick="selAll(1)">Chọn hết</button><button class="btn ghost sm" onclick="selAll(0)">Bỏ hết</button></div>
+    <div class="chips">${act.map(m=>`<button class="chip ${pairState.sel.has(m.id)?"on":""}" onclick="togSel('${m.id}')">${esc(m.name)}</button>`).join("")}</div>
+    <div class="two" style="margin-top:10px">
+      <div><label>Số sân</label><select onchange="pairState.courts=+this.value">${[1,2,3,4,5].map(c=>`<option ${c==pairState.courts?"selected":""}>${c}</option>`).join("")}</select></div>
+      <div><label>Cách ghép</label><select onchange="pairState.mode=this.value">
+        <option value="balance" ${pairState.mode==="balance"?"selected":""}>Cân bằng</option>
+        <option value="random" ${pairState.mode==="random"?"selected":""}>Ngẫu nhiên</option></select></div>
+    </div>
+    <div class="toolbar" style="margin:12px 0 0"><button class="btn" onclick="doPair()">🎾 ${pairState.games.length?"Ghép lượt mới":"Ghép cặp"}</button>
+      ${pairState.games.length?`<button class="btn sec" onclick="copy(pairText())">Gửi vào nhóm</button>`:""}</div>
+  </div>
+  ${pairState.games.map((g,i)=>`<div class="court"><div class="n">Sân ${i+1}</div><div class="t">
+      <div>${g.a.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div><span class="vs">VS</span>
+      <div>${g.b.map(id=>`${esc(mname(id))}<small>${esc(mem(id)?.level||"")}</small>`).join("")}</div></div>
+      <div style="text-align:center;margin-top:8px;position:relative"><button class="btn sm" style="background:var(--ball);color:#1f5f3f" onclick="scoreGame(${i})">Ghi tỉ số</button></div></div>`).join("")}
+  ${pairState.rest.length?`<div class="card"><b>Nghỉ lượt này:</b> ${pairState.rest.map(id=>esc(mname(id))).join(", ")}<div class="muted" style="font-size:13px">Lượt sau sẽ được ưu tiên vào sân.</div></div>`:""}`;
+}
+function togSel(id){ pairState.sel.has(id)?pairState.sel.delete(id):pairState.sel.add(id); render(); }
+function selAll(on){ pairState.sel = new Set(on?active().map(m=>m.id):[]); render(); }
+function doPair(){
+  const ids = [...pairState.sel].filter(mem);
+  if(ids.length<4) return toast("Cần chọn ít nhất 4 người");
+  const r = makePairs(ids, pairState.courts, pairState.mode); Object.assign(pairState, r); render();
+  W("live/pairing", {date:today(), games:r.games, rest:r.rest});
+}
+function pairText(){
+  return `🎾 ${S.club.name} – chia cặp ${fmtDate(today())}\n` + pairState.games.map((g,i)=>`Sân ${i+1}: ${g.a.map(mname).join(" & ")}  vs  ${g.b.map(mname).join(" & ")}`).join("\n")
+    + (pairState.rest.length?`\nNghỉ: ${pairState.rest.map(mname).join(", ")}`:"");
+}
+function scoreGame(i){ const g = pairState.games[i]; editMatch(null, g.a, g.b); }
+
+function matches(){
+  const st = standings();
+  const list = S.matches.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  return `<h2>Bảng xếp hạng<span class="sp"></span><button class="btn sm" onclick="editMatch()">+ Ghi trận</button></h2>
+  <div class="card">${st.length?`<table><tr><th></th><th>Thành viên</th><th class="n">Trận</th><th class="n">T-B</th><th class="n">Game</th><th class="n">Điểm</th></tr>
+    ${st.map((r,i)=>`<tr><td class="medal">${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(mname(r.id))}</td><td class="n">${r.p}</td><td class="n">${r.w}-${r.l}</td><td class="n">${r.gf-r.ga>0?"+":""}${r.gf-r.ga}</td><td class="n"><b>${r.w*3+r.l}</b></td></tr>`).join("")}</table>
+    <div class="muted" style="font-size:12px;margin-top:8px">Thắng 3 điểm, thua 1 điểm (khuyến khích ra sân). Bằng điểm xét tỉ lệ thắng, rồi hiệu số game.</div>`
+    :`<div class="empty">Chưa có trận nào. Ghi tỉ số ngay sau khi chơi, hoặc từ màn hình Chia cặp.</div>`}</div>
+  ${list.length?`<div class="card"><h2 style="font-size:15px">Các trận gần đây</h2>${list.slice(0,40).map(x=>{
+    const aw = +x.sa > +x.sb;
+    return `<div class="row" onclick="editMatch('${x.id}')" style="cursor:pointer"><div class="main">
+      <b style="white-space:normal">${aw?"🏅 ":""}${x.a.map(id=>esc(mname(id))).join(" & ")} <span class="muted">vs</span> ${!aw?"🏅 ":""}${x.b.map(id=>esc(mname(id))).join(" & ")}</b>
+      <small>${fmtDate(x.date)}</small></div><b style="font-size:17px">${x.sa}–${x.sb}</b></div>`}).join("")}</div>`:""}`;
+}
+
+function fund(){
+  const f = fundTotals(), mo = fundMonth, paid = S.dues[mo] || {}, act = active();
+  const nPaid = act.filter(m=>paid[m.id]).length;
+  const moves = [
+    ...S.incomes.map(x=>({...x, kind:"in", src:"incomes"})),
+    ...S.expenses.map(x=>({...x, kind:"out", src:"expenses"})),
+    ...S.sessions.filter(s=>+s.cost).map(s=>({id:s.id, date:s.date, desc:"Tiền sân "+(s.court||""), amount:s.cost, kind:"out", src:"session"}))
+  ].sort((a,b)=>b.date.localeCompare(a.date));
+  const shift = d => { const [y,m]=mo.split("-").map(Number); const t=new Date(y,m-1+d,1); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`; };
+  return `<h2>Quỹ hội</h2>
+  <div class="grid">
+    <div class="stat"><small>Số dư</small><b style="color:${f.balance<0?"var(--warn)":"var(--green)"}">${money(f.balance)}</b></div>
+    <div class="stat"><small>Đã thu phí</small><b>${money(f.duesIn)}</b></div>
+    <div class="stat"><small>Thu khác</small><b>${money(f.otherIn)}</b></div>
+    <div class="stat"><small>Đã chi</small><b style="color:var(--warn)">${money(f.courtOut+f.otherOut)}</b></div>
+  </div>
+  <div class="card">
+    <div class="toolbar"><button class="btn sm sec" onclick="fundMonth='${shift(-1)}';render()">‹</button>
+      <b style="flex:1;text-align:center">Phí ${fmtMonth(mo).toLowerCase()} · ${money(S.club.fee)}/người</b>
+      <button class="btn sm sec" onclick="fundMonth='${shift(1)}';render()">›</button></div>
+    <div class="muted" style="font-size:13px;margin-bottom:4px">Đã đóng ${nPaid}/${act.length} · thu được ${money(act.reduce((a,m)=>a+(paid[m.id]?(typeof paid[m.id]==="number"?paid[m.id]:S.club.fee):0),0))}. Bấm tên để đánh dấu.</div>
+    ${act.map(m=>`<label class="chk"><input type="checkbox" ${paid[m.id]?"checked":""} onchange="payDues('${mo}','${m.id}',this.checked)"><span style="flex:1">${esc(m.name)}</span>${paid[m.id]?`<span class="tag ok">Đã đóng</span>`:`<span class="tag no">Chưa</span>`}</label>`).join("")}
+    ${nPaid<act.length?`<div class="toolbar" style="margin:10px 0 0"><button class="btn sm sec" onclick="copy(duesText('${mo}'))">Nhắc người chưa đóng</button></div>`:""}
+  </div>
+  <div class="card"><h2 style="font-size:15px">Thu – chi<span class="sp"></span><button class="btn sm sec" onclick="editMoney('in')">+ Thu</button><button class="btn sm" onclick="editMoney('out')">+ Chi</button></h2>
+    ${moves.length?moves.slice(0,60).map(x=>`<div class="row" ${x.src!=="session"?`onclick="editMoney('${x.kind}','${x.id}')" style="cursor:pointer"`:""}><div class="main"><b>${esc(x.desc)}</b><small>${fmtDate(x.date)}${x.src==="session"?" · từ lịch chơi":""}</small></div>
+      <span class="${x.kind==="in"?"money-in":"money-out"}">${x.kind==="in"?"+":"−"}${money(x.amount)}</span></div>`).join(""):`<div class="muted">Chưa có khoản thu chi nào. Tiền sân nhập trong Lịch chơi sẽ tự trừ vào quỹ.</div>`}
+    <div class="toolbar" style="margin:10px 0 0"><button class="btn sm ghost" onclick="copy(fundText())">Gửi báo cáo quỹ vào nhóm</button></div>
+  </div>`;
+}
+
+/* ============ VĂN BẢN GỬI NHÓM ============ */
+function sessionText(id){
+  const s = S.sessions.find(x=>x.id===id);
+  return `🎾 ${S.club.name}\n📅 ${fmtDate(s.date)} lúc ${s.time}\n📍 ${s.court||S.club.place||""}\n${s.note?"📝 "+s.note+"\n":""}Đã đăng ký (${s.attendees.length}): ${s.attendees.map(mname).join(", ")||"chưa có"}\nAi tham gia thả ❤️ nhé!`;
+}
+function duesText(mo){
+  const u = unpaid(mo);
+  return `💰 ${S.club.name} – quỹ ${fmtMonth(mo).toLowerCase()}: ${money(S.club.fee)}/người\nCòn ${u.length} bạn chưa đóng: ${u.map(m=>m.name).join(", ")}\nCảm ơn cả nhà! 🎾`;
+}
+function fundText(){
+  const f = fundTotals();
+  return `💰 Báo cáo quỹ ${S.club.name} (${fmtDate(today())})\nThu phí: ${money(f.duesIn)}\nThu khác: ${money(f.otherIn)}\nTiền sân: −${money(f.courtOut)}\nChi khác: −${money(f.otherOut)}\n👉 Số dư: ${money(f.balance)}`;
+}
+
+/* ============ HỘP THOẠI ============ */
+function payDues(mo,id,on){ on ? W(`dues/${mo}__${id}`, {mo, m:id, amount:S.club.fee}) : D(`dues/${mo}__${id}`); }
+function joinBtn(s){
+  if(!ME || !mem(ME)) return "";
+  const j = s.attendees.includes(ME);
+  return `<button class="btn sm ${j?"sec":""}" onclick="toggleJoin('${s.id}')">${j?"✓ Đã đăng ký":"Tôi tham gia"}</button>`;
+}
+function toggleJoin(sid){
+  const s = S.sessions.find(x=>x.id===sid); if(!s || !ME) return;
+  if(s.attendees.includes(ME)){ D(`rsvp/${sid}__${ME}`); toast("Đã huỷ đăng ký"); }
+  else { W(`rsvp/${sid}__${ME}`, {s:sid, m:ME}); toast("Đã đăng ký tham gia"); }
+}
+function whoAmI(){
+  const act = active(); if(!act.length) return "";
+  if(ME && mem(ME)) return `<div class="me">Bạn là <b>${esc(mname(ME))}</b> · <a href="#" onclick="setMe(null);return false">đổi</a></div>`;
+  return `<div class="card"><h2 style="font-size:15px">Bạn là ai trong hội?</h2><div class="muted" style="font-size:13px;margin-bottom:8px">Chọn tên mình để tự đăng ký buổi chơi bằng một chạm (chỉ nhớ trên máy này).</div>
+    <div class="chips">${act.map(m=>`<button class="chip" onclick="setMe('${m.id}')">${esc(m.name)}</button>`).join("")}</div></div>`;
+}
+
+/* ============ HỘP THOẠI ============ */
+const dlg = $("#dlg"), cf = $("#cf");
+let onOk = null, onYes = null;
+function openDlg(html, ok){
+  dlg.innerHTML = `<form method="dialog">${html}</form>`; onOk = ok || null;
+  dlg.querySelector("form").onsubmit = e => {
+    const v = e.submitter && e.submitter.value;
+    if(v==="ok" && onOk){ if(onOk(new FormData(e.target), e.target)===false){ e.preventDefault(); return; } }
+  };
+  dlg.showModal();
+}
+function ask(msg, yes){ cf.querySelector("p").textContent = msg; onYes = yes; cf.showModal(); }
+cf.querySelector("form").onsubmit = e => { if(e.submitter && e.submitter.value==="yes" && onYes) onYes(); onYes = null; };
+function delBtn(fn){ return `<button type="button" class="btn danger" style="margin-right:auto" onclick="ask('Xoá mục này? Mọi người trong hội sẽ không thấy nữa.',()=>{${fn};dlg.close()})">Xoá</button>`; }
+
+function editMember(id){
+  const m = id ? mem(id) : {name:"",phone:"",level:"3.0",role:"",active:true};
+  openDlg(`<h3>${id?"Sửa":"Thêm"} thành viên</h3>
+    <label>Họ tên</label><input name="name" required value="${esc(m.name)}" autofocus>
+    <div class="two"><div><label>Số điện thoại</label><input name="phone" type="tel" value="${esc(m.phone)}"></div>
+    <div><label>Trình độ (NTRP)</label><select name="level">${LEVELS.map(l=>`<option ${l===m.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div class="two"><div><label>Vai trò</label><select name="role">${["","Chủ nhiệm","Thủ quỹ","Thư ký"].map(r=>`<option value="${r}" ${r===(m.role||"")?"selected":""}>${r||"Thành viên"}</option>`).join("")}</select></div>
+    <div><label>Trạng thái</label><select name="active"><option value="1">Đang sinh hoạt</option><option value="0" ${m.active===false?"selected":""}>Tạm nghỉ</option></select></div></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">NTRP: 2.5 mới chơi · 3.0–3.5 phong trào · 4.0+ khá/giỏi. Dùng để chia cặp cân bằng.</div>
+    <div class="act">${id?delBtn(`delMember('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
+  fd => {
+    const d = {name:fd.get("name").trim(), phone:fd.get("phone").trim(), level:fd.get("level"), role:fd.get("role"), active:fd.get("active")==="1"};
+    if(!d.name) return false;
+    W("members/"+(id||uid()), d).then(ok=>ok&&toast("Đã lưu"));
+  });
+}
+function delMember(id){ D("members/"+id); Object.values(C.rsvp).filter(r=>r.m===id).forEach(r=>D("rsvp/"+r.id)); pairState.sel&&pairState.sel.delete(id); if(ME===id) setMe(null); }
+
+function editSession(id){
+  const last = S.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))[0] || {};
+  const s = id ? S.sessions.find(x=>x.id===id) : {date:today(), time:last.time||"17:30", court:last.court||S.club.place||"", cost:last.cost||"", note:""};
+  openDlg(`<h3>${id?"Sửa":"Thêm"} buổi chơi</h3>
+    <div class="two"><div><label>Ngày</label><input name="date" type="date" required value="${esc(s.date)}"></div>
+    <div><label>Giờ</label><input name="time" type="time" required value="${esc(s.time)}"></div></div>
+    <label>Sân / địa điểm</label><input name="court" value="${esc(s.court)}" placeholder="VD: Sân Lan Anh, sân 3-4">
+    <label>Tiền sân buổi này (trừ vào quỹ)</label><input name="cost" type="number" inputmode="numeric" min="0" step="1000" value="${esc(s.cost)}" placeholder="0">
+    <label>Ghi chú</label><input name="note" value="${esc(s.note)}" placeholder="VD: mang bóng mới">
+    <div class="act">${id?delBtn(`delSession('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
+  fd => {
+    const d = {date:fd.get("date"), time:fd.get("time"), court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:fd.get("note").trim()};
+    W("sessions/"+(id||uid()), d).then(ok=>ok&&toast("Đã lưu lịch"));
+  });
+}
+function delSession(id){ D("sessions/"+id); Object.values(C.rsvp).filter(r=>r.s===id).forEach(r=>D("rsvp/"+r.id)); }
+function repeatSessions(){
+  openDlg(`<h3>Tạo lịch lặp hàng tuần</h3>
+    <label>Các thứ trong tuần</label><div class="chips">${["T2","T3","T4","T5","T6","T7","CN"].map((d,i)=>`<label class="chip"><input type="checkbox" name="wd" value="${(i+1)%7}" style="width:auto"> ${d}</label>`).join("")}</div>
+    <div class="two"><div><label>Giờ</label><input name="time" type="time" value="17:30" required></div><div><label>Số tuần</label><input name="weeks" type="number" value="4" min="1" max="26"></div></div>
+    <label>Sân / địa điểm</label><input name="court" value="${esc(S.club.place)}">
+    <label>Tiền sân mỗi buổi</label><input name="cost" type="number" step="1000" min="0" placeholder="0">
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Tạo lịch</button></div>`,
+  fd => {
+    const wds = fd.getAll("wd").map(Number); if(!wds.length){ toast("Chọn ít nhất 1 thứ"); return false; }
+    (async () => {
+    const weeks = Math.min(26, +fd.get("weeks")||4), time = fd.get("time"), list = [];
+    const d = new Date(); d.setHours(12);
+    for(let i=0;i<weeks*7;i++){ if(wds.includes(d.getDay())){
+      const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      if(!S.sessions.some(s=>s.date===ds && s.time===time)) list.push({date:ds, time, court:fd.get("court").trim(), cost:+fd.get("cost")||0, note:""});
+    } d.setDate(d.getDate()+1); }
+    for(const s of list) if(!await W("sessions/"+uid(), s)) return;
+    toast(`Đã tạo ${list.length} buổi`);
+    })();
+  });
+}
+function attend(id){
+  const s = S.sessions.find(x=>x.id===id);
+  openDlg(`<h3>Điểm danh · ${fmtDate(s.date)}</h3><div class="muted" style="font-size:13px">${esc(s.time)} · ${esc(s.court||"")}</div>
+    <div class="toolbar" style="margin:8px 0"><button type="button" class="btn ghost sm" onclick="dlg.querySelectorAll('[name=a]').forEach(c=>c.checked=true)">Chọn hết</button>
+    <button type="button" class="btn ghost sm" onclick="dlg.querySelectorAll('[name=a]').forEach(c=>c.checked=false)">Bỏ hết</button></div>
+    <div class="list">${active().map(m=>`<label class="chk"><input type="checkbox" name="a" value="${m.id}" ${s.attendees.includes(m.id)?"checked":""}>${esc(m.name)}</label>`).join("")}</div>
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
+  async fd => {
+    const now = new Set(fd.getAll("a")), was = new Set(s.attendees);
+    for(const m of now) if(!was.has(m)) await W(`rsvp/${id}__${m}`, {s:id, m});
+    for(const m of was) if(!now.has(m)) await D(`rsvp/${id}__${m}`);
+    if(s.date===today() && now.size) pairState.sel = new Set(now);
+    toast(`${now.size} người có mặt`);
+  });
+}
+
+function editMatch(id, a, b){
+  const x = id ? S.matches.find(m=>m.id===id) : {date:today(), a:a||[], b:b||[], sa:"", sb:""};
+  const opts = sel => `<option value="">— chọn —</option>` + S.members.filter(m=>m.active!==false||[...x.a,...x.b].includes(m.id)).sort((p,q)=>p.name.localeCompare(q.name,"vi")).map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(m.name)}</option>`).join("");
+  openDlg(`<h3>${id?"Sửa":"Ghi"} kết quả trận</h3>
+    <label>Ngày</label><input type="date" name="date" value="${esc(x.date)}" required>
+    <label>Đội A</label><div class="score"><div class="two"><select name="a1" required>${opts(x.a[0])}</select><select name="a2">${opts(x.a[1])}</select></div><input name="sa" type="number" min="0" inputmode="numeric" placeholder="Game" value="${esc(x.sa)}" required></div>
+    <label>Đội B</label><div class="score"><div class="two"><select name="b1" required>${opts(x.b[0])}</select><select name="b2">${opts(x.b[1])}</select></div><input name="sb" type="number" min="0" inputmode="numeric" placeholder="Game" value="${esc(x.sb)}" required></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Đánh đơn thì để trống người thứ 2. Tỉ số tính theo game (VD 6–4).</div>
+    <div class="act">${id?delBtn(`delMatch('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
+  fd => {
+    const A=[fd.get("a1"),fd.get("a2")].filter(Boolean), B=[fd.get("b1"),fd.get("b2")].filter(Boolean);
+    if(new Set([...A,...B]).size !== A.length+B.length){ toast("Một người không thể ở cả hai đội"); return false; }
+    if(+fd.get("sa")===+fd.get("sb")){ toast("Tỉ số không được hoà"); return false; }
+    W("matches/"+(id||uid()), {date:fd.get("date"), a:A, b:B, sa:+fd.get("sa"), sb:+fd.get("sb")}).then(ok=>ok&&toast("Đã ghi kết quả"));
+  });
+}
+function delMatch(id){ D("matches/"+id); }
+
+function editMoney(kind, id){
+  const arr = kind==="in" ? S.incomes : S.expenses;
+  const x = id ? arr.find(e=>e.id===id) : {date:today(), desc:"", amount:""};
+  const sug = kind==="in" ? ["Tài trợ","Phạt đến muộn","Thu thêm giải"] : ["Mua bóng","Nước uống","Liên hoan","Giải thưởng"];
+  openDlg(`<h3>${id?"Sửa":"Thêm"} khoản ${kind==="in"?"thu":"chi"}</h3>
+    <label>Nội dung</label><input name="desc" required value="${esc(x.desc)}" list="sug">
+    <datalist id="sug">${sug.map(s=>`<option value="${s}">`).join("")}</datalist>
+    <div class="two"><div><label>Số tiền (đ)</label><input name="amount" type="number" min="0" step="1000" inputmode="numeric" required value="${esc(x.amount)}"></div>
+    <div><label>Ngày</label><input name="date" type="date" required value="${esc(x.date)}"></div></div>
+    <div class="act">${id?delBtn(`delMoney('${id}')`):""}<button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Lưu</button></div>`,
+  fd => {
+    W("moneys/"+(id||uid()), {kind, desc:fd.get("desc").trim(), amount:+fd.get("amount")||0, date:fd.get("date")}).then(ok=>ok&&toast("Đã lưu"));
+  });
+}
+function delMoney(id){ D("moneys/"+id); }
+
+/* ============ CÀI ĐẶT / SAO LƯU ============ */
+function settings(){
+  openDlg(`<h3>Cài đặt hội</h3>
+    <label>Tên hội</label><input name="name" required value="${esc(S.club.name)}">
+    <label>Sân quen / địa điểm mặc định</label><input name="place" value="${esc(S.club.place)}">
+    <div class="two"><div><label>Phí hàng tháng (đ/người)</label><input name="fee" type="number" step="1000" min="0" value="${S.club.fee}"></div>
+    <div><label>Số sân thường thuê</label><input name="courts" type="number" min="1" max="5" value="${S.club.courts}"></div></div>
+    <h3 style="margin-top:18px">Dữ liệu chung</h3>
+    <div class="muted" style="font-size:13px">Mọi thay đổi được lưu lên mạng và hiện ngay trên máy của các thành viên khác. Chủ hội mời thành viên ở nút <b>Share</b> của trang này, chọn quyền <b>Editor</b> để họ sửa được.</div>
+    <div class="toolbar" style="margin-top:8px"><button type="button" class="btn sec sm" onclick="exportData()">Sao chép bản sao lưu</button>
+    <button type="button" class="btn sec sm" onclick="importData()">Nhập từ file sao lưu</button>
+    <button type="button" class="btn danger sm" onclick="resetAll()">Xoá toàn bộ</button></div>
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Lưu</button></div>`,
+  fd => {
+    const c = {name:fd.get("name").trim()||"Hội Tennis", place:fd.get("place").trim(), fee:+fd.get("fee")||0, courts:Math.max(1,Math.min(5,+fd.get("courts")||2))};
+    pairState.courts = c.courts;
+    W("club/info", c).then(ok=>ok&&toast("Đã lưu cài đặt"));
+  });
+}
+$("#btnSettings").onclick = settings; $("#clubName").onclick = settings;
+function exportData(){
+  const {pairing, ...out} = S;
+  copy(JSON.stringify(out));
+}
+function importData(){ $("#fileIn").value=""; $("#fileIn").click(); }
+$("#fileIn").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  let d; try{ d = JSON.parse(await f.text()); if(!Array.isArray(d.members)) throw 0; }catch(err){ toast("File không đúng định dạng sao lưu"); return; }
+  ask(`Nhập "${d.club?.name||"hội"}" với ${d.members.length} thành viên vào dữ liệu chung? Mục trùng sẽ được ghi đè.`, async () => {
+    dlg.open && dlg.close(); toast("Đang nhập…"); let n = 0;
+    const put = async (p,o) => { if(await W(p,o)) n++; };
+    if(d.club) await put("club/info", {...DEF_CLUB, ...d.club});
+    for(const m of d.members) await put("members/"+m.id, m);
+    for(const s of d.sessions||[]){ await put("sessions/"+s.id, s); for(const a of s.attendees||[]) await put(`rsvp/${s.id}__${a}`, {s:s.id, m:a}); }
+    for(const x of d.matches||[]) await put("matches/"+x.id, x);
+    for(const x of d.incomes||[]) await put("moneys/"+x.id, {...x, kind:"in"});
+    for(const x of d.expenses||[]) await put("moneys/"+x.id, {...x, kind:"out"});
+    for(const mo in d.dues||{}) for(const m in d.dues[mo]) if(d.dues[mo][m]) await put(`dues/${mo}__${m}`, {mo, m, amount: typeof d.dues[mo][m]==="number" ? d.dues[mo][m] : (d.club?.fee ?? S.club.fee)});
+    toast(`Đã nhập ${n} mục`);
+  });
+};
+function resetAll(){
+  ask("Xoá TOÀN BỘ dữ liệu của hội cho tất cả mọi người? Nên sao chép bản sao lưu trước. Không hoàn tác được.", async () => {
+    dlg.open && dlg.close();
+    for(const c of COLS) for(const id in C[c]) await D(`${c}/${id}`);
+    await D("club/info"); await D("live/pairing"); toast("Đã xoá");
+  });
+}
+
+render();
+connect();
+
+</script>
+</body>
+</html>

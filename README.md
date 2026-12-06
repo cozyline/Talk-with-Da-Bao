@@ -24,6 +24,8 @@ Nằm trong thư mục `tennis/`. Mở: https://cozyline.github.io/Talk-with-Da-
 - **Gửi vào nhóm Zalo:** sao chép lịch, kết quả chia cặp, danh sách chưa đóng quỹ, báo cáo quỹ
 - Dữ liệu lưu trên máy của người dùng. Vào **Cài đặt** để tải bản sao lưu hoặc khôi phục từ file.
 
+**Bản dùng chung qua mạng:** `tennis/chung.html` (mã nguồn). Bản này chạy trên claude.ai, dữ liệu lưu chung cho cả hội: ai được mời cũng thấy và cập nhật ngay, tự bấm "Tôi tham gia" buổi chơi. Mở trực tiếp file trên GitHub Pages thì chỉ xem được giao diện, không lưu được.
+
 ## Các file
 | File | Nội dung |
 |---|---|
