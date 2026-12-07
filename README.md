@@ -12,22 +12,12 @@ App luyện nói tiếng Anh lớp 6 cùng Siro, theo 12 bài của sách Tiến
 - **Mở app lớp 6:** https://cozyline.github.io/Talk-with-Da-Bao/lop6/
 - **Sửa bài học lớp 6:** file `lop6/lessons.txt`
 
-## Tennis Group: app quản lý hội tennis
+## Tennis Group (đã chuyển repo)
 
-Nằm trong thư mục `tennis/`. Một file `tennis/index.html` chạy được ở hai nơi:
-- **Bản web và điện thoại** (giống Đá Bào): https://cozyline.github.io/Talk-with-Da-Bao/tennis/. Cài lên màn hình chính được. Dữ liệu chung lưu trên Firebase (miễn phí). Đăng nhập bằng Google hoặc email, chủ app cấp quyền ghi. Hướng dẫn bật Firebase: [`tennis/HUONG-DAN-FIREBASE.md`](tennis/HUONG-DAN-FIREBASE.md).
-- **Bản trên claude.ai**: https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz (phát hành lại `tennis/index.html` lên artifact).
-
-Chức năng: thành viên, Ban điều hành, lịch chơi, chia cặp ngẫu nhiên, xếp hạng (thắng 3, hòa 1), hội phí và tiền banh, quỹ minh bạch, tournament, đơn gia nhập (khảo sát 12 kỹ thuật), nhắc phí qua Zalo, slide giới thiệu.
-
-| File trong `tennis/` | Nội dung |
-|---|---|
-| `index.html` | App Tennis Group |
-| `firebase-config.js` | Cấu hình Firebase của hội (không phải mật khẩu) |
-| `firestore.rules` | Quy tắc bảo mật dữ liệu: dán vào Firebase Console |
-| `HUONG-DAN-FIREBASE.md` | Hướng dẫn bật bản web từng bước |
-| `manifest.webmanifest`, `icon-*.png` | Tên và biểu tượng khi cài lên điện thoại |
-| `ban-cu.html` | Bản cũ chỉ lưu trên máy (giữ lại để lấy dữ liệu cũ nếu cần) |
+App quản lý hội tennis đã chuyển sang repo riêng **[cozyline/tenis-group](https://github.com/cozyline/tenis-group)**.
+- Bản web/điện thoại: https://cozyline.github.io/tenis-group/. Link cũ `…/Talk-with-Da-Bao/tennis/` tự chuyển sang link này.
+- Bản claude.ai: https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
+- `tennis/ban-cu.html`: bản cũ chỉ lưu trên máy, giữ lại để lấy dữ liệu cũ nếu cần.
 
 ## Các file
 | File | Nội dung |
