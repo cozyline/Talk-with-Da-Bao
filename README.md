@@ -14,8 +14,8 @@ App luyện nói tiếng Anh lớp 6 cùng Siro, theo 12 bài của sách Tiến
 
 ## Tennis Group (đã chuyển repo)
 
-App quản lý hội tennis đã chuyển sang repo riêng **[cozyline/tenis-group](https://github.com/cozyline/tenis-group)**.
-- Bản web/điện thoại: https://cozyline.github.io/tenis-group/. Link cũ `…/Talk-with-Da-Bao/tennis/` tự chuyển sang link này.
+App quản lý hội tennis đã chuyển sang repo riêng **[cozyline/tennis-group](https://github.com/cozyline/tennis-group)**.
+- Bản web/điện thoại: https://cozyline.github.io/tennis-group/. Link cũ `…/Talk-with-Da-Bao/tennis/` tự chuyển sang link này.
 - Bản claude.ai: https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
 - `tennis/ban-cu.html`: bản cũ chỉ lưu trên máy, giữ lại để lấy dữ liệu cũ nếu cần.
 
